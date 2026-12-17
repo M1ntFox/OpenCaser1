@@ -4374,17 +4374,20 @@
     </div>
   </div>
 
+  <!-- Общий каталог игры (кейсы, цены, награды) — тот же файл использует сервер -->
+  <script src="./shared/catalog.js"></script>
   <script>
     const SUPABASE_URL = 'https://jbywybwncekaoawzqury.supabase.co';
+    // Публичный ключ: с ним можно ТОЛЬКО читать публичные данные (рейтинг, витрины, трейды).
+    // Любые изменения баланса и инвентаря делает сервер /api/game.
     const SUPABASE_KEY = 'sb_publishable_WAL11ngzElD9llZZKnpJ9g_cWMgT1kz';
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     const tg = window.Telegram.WebApp;
     tg.expand();
 
-    let userId = tg.initDataUnsafe?.user?.id
-      ? String(tg.initDataUnsafe.user.id)
-      : 'guest_user_' + Math.floor(Math.random() * 1000);
+    // Кто играет — сервер узнаёт по подписанным Telegram данным (initData), а не по этому полю
+    let userId = tg.initDataUnsafe?.user?.id ? String(tg.initDataUnsafe.user.id) : '';
 
     let userFirstName = tg.initDataUnsafe?.user?.first_name || 'Игрок';
 
@@ -4443,334 +4446,12 @@
       osc.stop(audioCtx.currentTime + 0.1);
     }
 
-    const casesData = {
-      bomj: {
-        name: 'Бомж',
-        price: 0,
-        pool: [
-          { name: 'Шапка шута', rarity: 'legendary', price: 500, chance: 0.5, icon: './images/case_bomj/item6.png' },
-          { name: 'Лол-поп', rarity: 'epic', price: 325, chance: 6.5, icon: './images/case_bomj/item5.png' },
-          { name: 'Кольцо', rarity: 'rare', price: 100, chance: 3.0, icon: './images/case_bomj/item3.png' },
-          { name: 'Алмаз', rarity: 'rare', price: 100, chance: 8.0, icon: './images/case_bomj/item2.png' },
-          { name: 'Роза', rarity: 'common', price: 25, chance: 17.0, icon: './images/case_bomj/item4.png' },
-          { name: 'Сердце', rarity: 'common', price: 15, chance: 65.0, icon: './images/case_bomj/item1.png' }
-        ]
-      },
-      standart: {
-        name: 'Бедняк',
-        price: 200,
-        pool: [
-          { name: 'Снуп Дог', rarity: 'legendary', price: 2075, chance: 0.5, icon: './images/case_standart/item3.png' },
-          { name: 'Плюшевый Пепе', rarity: 'epic', price: 925, chance: 2.0, icon: './images/case_standart/item1.png' },
-          { name: 'Медведь Террорист', rarity: 'epic', price: 725, chance: 5.0, icon: './images/case_standart/item4.png' },
-          { name: 'Надувной Фламинго', rarity: 'rare', price: 450, chance: 10.0, icon: './images/case_standart/item9.png' },
-          { name: 'Золотые Polex', rarity: 'rare', price: 450, chance: 12.0, icon: './images/case_standart/item7.png' },
-          { name: 'Шляпа Шута', rarity: 'rare', price: 350, chance: 15.0, icon: './images/case_standart/item5.png' },
-          { name: 'Шляпа', rarity: 'common', price: 325, chance: 16.0, icon: './images/case_standart/item6.png' },
-          { name: 'Лепесток Сакуры', rarity: 'common', price: 100, chance: 18.5, icon: './images/case_standart/item8.png' },
-          { name: 'Злой Глаз', rarity: 'common', price: 100, chance: 21.0, icon: './images/case_standart/item2.png' }
-        ]
-      },
-      romance: {
-        name: 'Романтика',
-        price: 420,
-        pool: [
-          { name: 'Духи №5', rarity: 'legendary', price: 17350, chance: 0.1, icon: './images/case_romance/item1.png' },
-          { name: 'Сигара Снупа', rarity: 'legendary', price: 8625, chance: 0.6, icon: './images/case_romance/item2.png' },
-          { name: 'Вечная Роза', rarity: 'epic', price: 3325, chance: 3.0, icon: './images/case_romance/item7.png' },
-          { name: 'Подвесная Звезда', rarity: 'epic', price: 1225, chance: 4.0, icon: './images/case_romance/item6.png' },
-          { name: 'Золотое Кольцо', rarity: 'epic', price: 1075, chance: 6.0, icon: './images/case_romance/item8.png' },
-          { name: 'Ведьмин Котёл', rarity: 'rare', price: 700, chance: 7.0, icon: './images/case_romance/item9.png' },
-          { name: 'Кейс', rarity: 'rare', price: 450, chance: 8.0, icon: './images/case_romance/item11.png' },
-          { name: 'Питомец Змейка', rarity: 'rare', price: 450, chance: 8.0, icon: './images/case_romance/item10.png' },
-          { name: 'Шляпа Ведьмы', rarity: 'rare', price: 350, chance: 12.0, icon: './images/case_romance/item3.png' },
-          { name: 'Новогодняя Змея 2025', rarity: 'common', price: 325, chance: 15.0, icon: './images/case_romance/item5.png' },
-          { name: 'Шапка Санта Клауса', rarity: 'common', price: 100, chance: 36.3, icon: './images/case_romance/item4.png' }
-        ]
-      },
-      manager: {
-        name: 'Менеджер',
-        price: 830,
-        pool: [
-          { name: 'Подвесная Звезда (This Is Fine)', rarity: 'legendary', price: 19250, chance: 0.3, icon: './images/case_manager/item10.png' },
-          { name: 'Кольцо (Пиксель)', rarity: 'legendary', price: 14825, chance: 0.7, icon: './images/case_manager/item9.png' },
-          { name: 'Джингл Беллс (Золотые игральные кости)', rarity: 'epic', price: 8150, chance: 1.5, icon: './images/case_manager/item6.png' },
-          { name: 'Домашний Торт (Шаловливый)', rarity: 'epic', price: 3025, chance: 2.5, icon: './images/case_manager/item8.png' },
-          { name: 'Имбирьное Печенье (Санта)', rarity: 'epic', price: 2350, chance: 4.0, icon: './images/case_manager/item3.png' },
-          { name: 'Пасхальное Яйцо (Крипер)', rarity: 'rare', price: 1425, chance: 7.0, icon: './images/case_manager/item4.png' },
-          { name: 'Кристальный Шар (Череп)', rarity: 'rare', price: 1150, chance: 9.0, icon: './images/case_manager/item5.png' },
-          { name: 'Конфета (Вишневый шарп)', rarity: 'common', price: 675, chance: 20.0, icon: './images/case_manager/item2.png' },
-          { name: 'Джек в Коробке (Иннопланеятни)', rarity: 'common', price: 475, chance: 25.0, icon: './images/case_manager/item1.png' },
-          { name: 'Лоли-Поп', rarity: 'common', price: 325, chance: 30.0, icon: './images/case_manager/item7.png' }
-        ]
-      },
-      rich: {
-        name: 'На богатом',
-        price: 1365,
-        pool: [
-          { name: 'Героический шлем', rarity: 'legendary', price: 48625, chance: 0.15, icon: './images/case_/item1.png' },
-          { name: 'Драгоценный значок', rarity: 'legendary', price: 14775, chance: 0.85, icon: './images/case_/item2.png' },
-          { name: 'Шлем неко', rarity: 'epic', price: 5750, chance: 4.0, icon: './images/case_/item3.png' },
-          { name: 'Ионный сушильник', rarity: 'epic', price: 3850, chance: 5.0, icon: './images/case_/item4.png' },
-          { name: 'Безумная тыква', rarity: 'epic', price: 3500, chance: 9.0, icon: './images/case_/item5.png' },
-          { name: 'Злой глаз', rarity: 'rare', price: 925, chance: 21.0, icon: './images/case_/item6.png' },
-          { name: 'Мармеладный зайчик', rarity: 'rare', price: 800, chance: 25.0, icon: './images/case_/item7.png' },
-          { name: 'Роскошный букет', rarity: 'common', price: 650, chance: 35.0, icon: './images/case_/item8.png' }
-        ]
-      },
-      night: {
-        name: 'Ночь',
-        price: 5000,
-        pool: [
-          { name: 'Плюшевый Медведь (Темный Рыцарь)', rarity: 'legendary', price: 112050, chance: 0.4, icon: './images/case_night/item4.png' },
-          { name: 'Шлем Неко (Чернота)', rarity: 'legendary', price: 74075, chance: 0.6, icon: './images/case_night/item11.png' },
-          { name: 'Школьный рюкзак (Девушка-гот)', rarity: 'epic', price: 34225, chance: 1.0, icon: './images/case_night/item3.png' },
-          { name: 'Сумка с Добычей (Черный Кошелек)', rarity: 'epic', price: 22625, chance: 1.75, icon: './images/case_night/item2.png' },
-          { name: 'Polex (Bruce Wayne)', rarity: 'epic', price: 11775, chance: 3.5, icon: './images/case_night/item9.png' },
-          { name: 'Перстень-Кольцо (Кольцо Настроения)', rarity: 'epic', price: 7975, chance: 6.0, icon: './images/case_night/item8.png' },
-          { name: 'Проигрыватель (Черный Нуар)', rarity: 'rare', price: 5825, chance: 8.0, icon: './images/case_night/item10.png' },
-          { name: 'Безумная Тыква (Темный Ритуал)', rarity: 'rare', price: 4600, chance: 9.0, icon: './images/case_night/item7.png' },
-          { name: 'Шляпа Ведьмы (Черная Дыра)', rarity: 'rare', price: 3925, chance: 12.0, icon: './images/case_night/item5.png' },
-          { name: 'Подвесная Звезда (Черная Дыра)', rarity: 'common', price: 3125, chance: 20.0, icon: './images/case_night/item6.png' },
-          { name: 'Испуганный Кот (Салем)', rarity: 'common', price: 1725, chance: 37.75, icon: './images/case_night/item1.png' }
-        ]
-      },
-      summer: {
-        name: 'Лето',
-        price: 13999,
-        pool: [
-          { name: 'Драгоценный Персик (Шмель)', rarity: 'legendary', price: 211725, chance: 0.3, icon: './images/case_summer/item6.png' },
-          { name: "Астральный осколок (Яблоко Евы)", rarity: 'legendary', price: 117250, chance: 0.6, icon: './images/case_summer/item1.png' },
-          { name: 'Духи (Розе Торн)', rarity: 'epic', price: 83225, chance: 2.4, icon: './images/case_summer/item10.png' },
-          { name: 'Кольцо (Утка)', rarity: 'epic', price: 31825, chance: 5.2, icon: './images/case_summer/item3.png' },
-          { name: 'Доска Для Серфинга', rarity: 'rare', price: 21750, chance: 10.0, icon: './images/case_summer/item9.png' },
-          { name: 'Лягушка (Дерево)', rarity: 'rare', price: 18975, chance: 11.0, icon: './images/case_summer/item4.png' },
-          { name: 'Лепесток Сакуры (Подсолнух)', rarity: 'rare', price: 12275, chance: 13.0, icon: './images/case_summer/item2.png' },
-          { name: 'Любовное Зелье (Банан)', rarity: 'common', price: 8225, chance: 16.0, icon: './images/case_summer/item7.png' },
-          { name: 'Амулет Купидона (Сердце Друида)', rarity: 'common', price: 5275, chance: 18.0, icon: './images/case_summer/item5.png' },
-          { name: 'Кристальный Шар (Круг Друидов)', rarity: 'common', price: 3125, chance: 23.5, icon: './images/case_summer/item8.png' }
-        ]
-      },
-      bourgeois: {
-        name: 'Буржуй',
-        price: 37999,
-        pool: [
-          { name: 'Плюшевый Пепе (Хью Джестер)', rarity: 'legendary', price: 1337250, chance: 0.3, icon: './images/case_bourgeois/item2.png' },
-          { name: 'Кепка Дурова (Пчелиный Мед)', rarity: 'legendary', price: 305750, chance: 0.6, icon: './images/case_bourgeois/item1.png' },
-          { name: 'Мощная Рука (Кристальный Кулак)', rarity: 'epic', price: 132175, chance: 2.0, icon: './images/case_bourgeois/item8.png' },
-          { name: 'Сумка с Добычей (Кондуктор)', rarity: 'epic', price: 84225, chance: 4.0, icon: './images/case_bourgeois/item3.png' },
-          { name: 'Ионный Камень (Призматик)', rarity: 'rare', price: 56250, chance: 5.0, icon: './images/case_bourgeois/item4.png' },
-          { name: 'Лампа Джина (Лава Лампа)', rarity: 'rare', price: 42875, chance: 10.0, icon: './images/case_bourgeois/item7.png' },
-          { name: 'Астральный Осколок (Богартит)', rarity: 'common', price: 15000, chance: 15.0, icon: './images/case_bourgeois/item9.png' },
-          { name: 'Алмазное Кольцо (Черная Дыра)', rarity: 'common', price: 23250, chance: 25.0, icon: './images/case_bourgeois/item5.png' },
-          { name: 'Перстень-Кольцо', rarity: 'common', price: 17225, chance: 38.1, icon: './images/case_bourgeois/item6.png' }
-        ]
-      },
-      lux: {
-        name: 'Люкс',
-        price: 120000,
-        pool: [
-          { name: 'Плюшевый Пепе (Санта Пепе)', rarity: 'legendary', price: 6985225, chance: 0.1, icon: './images/case_lux/item10.png' },
-          { name: 'Медальон Cердца (Цирк)', rarity: 'legendary', price: 1135075, chance: 0.2, icon: './images/case_lux/item1.png' },
-          { name: 'Кепка Дурова (Сокол)', rarity: 'epic', price: 545725, chance: 1.0, icon: './images/case_lux/item2.png' },
-          { name: 'Драгоценный Персик (Ангел)', rarity: 'epic', price: 245050, chance: 3.0, icon: './images/case_lux/item3.png' },
-          { name: 'Браслет Из Гвоздя (Интерстеллар)', rarity: 'rare', price: 197425, chance: 5.0, icon: './images/case_lux/item4.png' },
-          { name: 'Героический Шлем (Киберпанк)', rarity: 'rare', price: 147250, chance: 7.0, icon: './images/case_lux/item5.png' },
-          { name: 'Кирпич (Бойцовский Клуб)', rarity: 'common', price: 112400, chance: 8.7, icon: './images/case_lux/item6.png' },
-          { name: 'Мини Оскар (Огненно-Жаркий)', rarity: 'common', price: 87550, chance: 18.0, icon: './images/case_lux/item7.png' },
-          { name: 'Электрический Череп (Терминатор)', rarity: 'common', price: 70225, chance: 25.0, icon: './images/case_lux/item8.png' },
-          { name: 'Перстень-Кольцо (Звезда Смерти)', rarity: 'common', price: 49575, chance: 32.0, icon: './images/case_lux/item9.png' }
-        ]
-      },
-      frosty: {
-        name: 'Морозный',
-        price: 4500,
-        pool: [
-          { name: 'Драгоценный Персик (Метель)', rarity: 'legendary', price: 202750, chance: 0.6, icon: './images/case_frosty/item2.png' },
-          { name: 'Астральный Осколок (Арктика)', rarity: 'legendary', price: 28950, chance: 1.6, icon: './images/case_frosty/item4.png' },
-          { name: 'Лягушка (Ледянная Жаба)', rarity: 'epic', price: 10500, chance: 4.0, icon: './images/case_frosty/item7.png' },
-          { name: 'Безумная Тыква (Обморожение)', rarity: 'rare', price: 6025, chance: 10.0, icon: './images/case_frosty/item3.png' },
-          { name: 'Амулет Купидона (Ледянное Стекло)', rarity: 'rare', price: 3375, chance: 23.0, icon: './images/case_frosty/item1.png' },
-          { name: 'Любовное Зелье (Снежная Королева)', rarity: 'rare', price: 2550, chance: 15.0, icon: './images/case_frosty/item5.png' },
-          { name: 'Вечная Свеча (Айсберг)', rarity: 'common', price: 1775, chance: 45.8, icon: './images/case_frosty/item6.png' }
-        ]
-      },
-      pink: {
-        name: 'Розовый Взрыв',
-        price: 12000,
-        pool: [
-          { name: "Кепка Дурова (Розовая Кепка)", rarity: 'legendary', price: 374025, chance: 0.25, icon: './images/case_pink/item1.png' },
-          { name: 'Плюшевый Медведь (Фазбер)', rarity: 'legendary', price: 261750, chance: 0.35, icon: './images/case_pink/item4.png' },
-          { name: 'Лягушка (Прудовая Фея)', rarity: 'legendary', price: 105275, chance: 1.0, icon: './images/case_pink/item8.png' },
-          { name: 'Кирпич (Свитч)', rarity: 'epic', price: 74750, chance: 1.5, icon: './images/case_pink/item9.png' },
-          { name: 'Астральный Осколок (Нектарин)', rarity: 'epic', price: 37050, chance: 3.0, icon: './images/case_pink/item5.png' },
-          { name: 'Перстень-Кольцо (Радуга)', rarity: 'rare', price: 21075, chance: 5.0, icon: './images/case_pink/item6.png' },
-          { name: 'Факел Свободы (Хватит-огонь)', rarity: 'rare', price: 13750, chance: 8.0, icon: './images/case_pink/item10.png' },
-          { name: 'Злой Глаз (Розовый Глаз)', rarity: 'rare', price: 8350, chance: 17.0, icon: './images/case_pink/item2.png' },
-          { name: 'Лоу Райдер (Фламинго)', rarity: 'common', price: 6025, chance: 25.9, icon: './images/case_pink/item3.png' },
-          { name: 'Носки (Страсть)', rarity: 'common', price: 4465, chance: 38.0, icon: './images/case_pink/item7.png' }
-        ]
-      },
-      chernuar: {
-        name: 'Чернуар',
-        price: 135000,
-        pool: [
-          { name: 'Медальон Сердца (Черепахи)', rarity: 'legendary', price: 12330325, chance: 0.1, icon: './images/case_chernuar/item8.png' },
-          { name: 'Плюшевый Пепе (Эмо Бой)', rarity: 'legendary', price: 5036225, chance: 0.3, icon: './images/case_chernuar/item5.png' },
-          { name: 'Медальон Сердца (Ночной Клуб)', rarity: 'legendary', price: 607050, chance: 2.0, icon: './images/case_chernuar/item4.png' },
-          { name: 'Кепка Дурова (Тень)', rarity: 'epic', price: 225000, chance: 5.0, icon: './images/case_chernuar/item3.png' },
-          { name: 'Сумка с Добычей (Черная Кошка)', rarity: 'epic', price: 112050, chance: 20.0, icon: './images/case_chernuar/item1.png' },
-          { name: 'Драгоценный Персик (Черный Персик)', rarity: 'epic', price: 110725, chance: 20.0, icon: './images/case_chernuar/item2.png' },
-          { name: 'Героический Шлем (Преторианец)', rarity: 'rare', price: 74025, chance: 22.6, icon: './images/case_chernuar/item7.png' },
-          { name: 'Кирпич (Бетон)', rarity: 'common', price: 41250, chance: 30.0, icon: './images/case_chernuar/item6.png' }
-        ]
-      },
-      mechta: {
-        name: 'Мечта',
-        price: 250000,
-        pool: [
-          { name: 'Плюшевый Пепе (Аква)', rarity: 'legendary', price: 3625000, chance: 1.5, icon: './images/case_mechta/item3.png' },
-          { name: 'Кепка Дурова (RGB)', rarity: 'legendary', price: 1075025, chance: 3.0, icon: './images/case_mechta/item2.png' },
-          { name: 'Кирпич (USBrick)', rarity: 'epic', price: 360500, chance: 7.0, icon: './images/case_mechta/item4.png' },
-          { name: 'Кепка Дурова (Восход)', rarity: 'epic', price: 237050, chance: 10.5, icon: './images/case_mechta/item1.png' },
-          { name: 'Мощная Рука (Гладиатор)', rarity: 'rare', price: 133200, chance: 35.0, icon: './images/case_mechta/item6.png' },
-          { name: 'Драгоценный Персик (Импичмент)', rarity: 'common', price: 30325, chance: 43.0, icon: './images/case_mechta/item5.png' }
-        ]
-      },
-      snoop: {
-        name: 'Снуп Дог',
-        price: 1000000,
-        pool: [
-          { name: 'Снуп Дог (Кароль Snoop)', rarity: 'legendary', price: 120000000, chance: 0.2, icon: './images/case_snoop/item8.png' },
-          { name: 'Снуп Дог (Голдиззл)', rarity: 'legendary', price: 30000000, chance: 0.5, icon: './images/case_snoop/item7.png' },
-          { name: 'Снуп Дог (ДогФазер)', rarity: 'legendary', price: 12000000, chance: 1.0, icon: './images/case_snoop/item6.png' },
-          { name: 'Lowrider (Золотая лихорадка)', rarity: 'legendary', price: 4500000, chance: 2.0, icon: './images/case_snoop/item10.png' },
-          { name: 'Lowrider (Дорожная Обезьяна)', rarity: 'epic', price: 1500000, chance: 4.0, icon: './images/case_snoop/item13.png' },
-          { name: 'Lowrider (Сухость Глаз)', rarity: 'epic', price: 900000, chance: 6.0, icon: './images/case_snoop/item12.png' },
-          { name: 'Lowrider (Бомбей)', rarity: 'epic', price: 550000, chance: 8.0, icon: './images/case_snoop/item11.png' },
-          { name: 'Снуп Дог (ИИ Дог)', rarity: 'rare', price: 300000, chance: 12.0, icon: './images/case_snoop/item9.png' },
-          { name: 'Сигара Снупа (Snoop Graffiti)', rarity: 'rare', price: 175000, chance: 15.0, icon: './images/case_snoop/item13.png' },
-          { name: 'Сигара Снупа (Позолоченная медь)', rarity: 'rare', price: 100000, chance: 18.0, icon: './images/case_snoop/item3.png' },
-          { name: 'Сигара Снупа (Шоссе)', rarity: 'common', price: 65000, chance: 13.0, icon: './images/case_snoop/item2.png' },
-          { name: 'Сигара Снупа (Фанк Данк)', rarity: 'common', price: 45000, chance: 10.0, icon: './images/case_snoop/item4.png' },
-          { name: 'Lowrider', rarity: 'common', price: 35000, chance: 10.3, icon: './images/case_snoop/item1.png' }
-        ]
-      },
-      pepe: {
-        name: 'Пепе',
-        price: 5000000,
-        pool: [
-          { name: 'Анимированный Пепе', rarity: 'legendary', price: 846461046, chance: 0.1, icon: './images/case_pepe/item11.gif' },
-          { name: 'Плюшевый Пепе (Гуччи Лип)', rarity: 'legendary', price: 237725750, chance: 0.2, icon: './images/case_pepe/item6.png' },
-          { name: 'Плюшевый Пепе (ХотХед)', rarity: 'legendary', price: 58350025, chance: 0.7, icon: './images/case_pepe/item9.png' },
-          { name: 'Плюшевый Пепе (Мидас)', rarity: 'legendary', price: 10086725, chance: 4.0, icon: './images/case_pepe/item5.png' },
-          { name: 'Плюшевый Пепе (Космос)', rarity: 'epic', price: 7425750, chance: 6.0, icon: './images/case_pepe/item7.png' },
-          { name: 'Плюшевый Пепе (Мармелад)', rarity: 'epic', price: 6985225, chance: 8.0, icon: './images/case_pepe/item4.png' },
-          { name: 'Плюшевый Пепе (Эмо Бой)', rarity: 'epic', price: 5036225, chance: 10.0, icon: './images/case_pepe/item2.png' },
-          { name: 'Плюшевый Пепе (Аква)', rarity: 'rare', price: 3625000, chance: 12.0, icon: './images/case_pepe/item1.png' },
-          { name: 'Плюшевый Пепе (Пятьдесят Оттенковм)', rarity: 'rare', price: 1625025, chance: 12.0, icon: './images/case_pepe/item8.png' },
-          { name: 'Плюшевый Пепе (Хью Джестер)', rarity: 'common', price: 1337250, chance: 22.0, icon: './images/case_pepe/item3.png' },
-          { name: 'Плюшевый Пепе (Стальная Лягушка)', rarity: 'common', price: 1205075, chance: 25.0, icon: './images/case_pepe/item10.png' }
-        ]
-      },
-      minicraft: {
-        name: 'Minicraft',
-        price: 199999999,
-        pool: [
-          { name: 'Редкая Птица (Чикен Джоки)', rarity: 'legendary', price: 1255555555555, chance: 0.005, icon: './images/case_minicraft/item2.gif' },
-          { name: 'Клавиша (Крипер)', rarity: 'legendary', price: 56187225060, chance: 0.195, icon: './images/case_minicraft/item4.gif' },
-          { name: 'Испуганная Кошка (Эндеркот)', rarity: 'epic', price: 3564181055, chance: 5.3, icon: './images/case_minicraft/item1.gif' },
-          { name: 'Кирпич (Пчела)', rarity: 'rare', price: 218745615, chance: 19.5, icon: './images/case_minicraft/item5.gif' },
-          { name: 'Испуганная Кошка (Крипер)', rarity: 'common', price: 136505405, chance: 35.0, icon: './images/case_minicraft/item3.gif' },
-          { name: 'Кирпич (Блок Травы)', rarity: 'common', price: 74566005, chance: 40.0, icon: './images/case_minicraft/item6.gif' }
-        ]
-      },
-      gta6: {
-        name: 'GTA VI',
-        price: 999999999,
-        pool: [
-          { name: 'Фигурка Дурова (Джейсон)', rarity: 'legendary', price: 150000000000, chance: 0.05, icon: './images/case_gta6/item1.png' },
-          { name: 'Фигурка Дурова (Люсия)', rarity: 'legendary', price: 35000000000, chance: 0.5, icon: './images/case_gta6/item2.png' },
-          { name: 'Кофта Дурова (Вайс-Сити)', rarity: 'epic', price: 6000000000, chance: 4.5, icon: './images/case_gta6/item3.png' },
-          { name: 'Кепка Дурова (GTA VI)', rarity: 'rare', price: 1800000000, chance: 20.0, icon: './images/case_gta6/item4.png' },
-          { name: 'Очки Дурова (GTA VI)', rarity: 'common', price: 120000000, chance: 74.95, icon: './images/case_gta6/item5.png' }
-        ]
-      },
-      dornado: {
-        name: 'Dorndado Energy',
-        price: 1666666666,
-        pool: [
-          { name: 'Dornado (Bubble)', rarity: 'legendary', price: 276555666555, chance: 0.2, icon: './images/case_dornado/item2.png' },
-          { name: 'Dornado (Mango)', rarity: 'legendary', price: 32050355675, chance: 1.0, icon: './images/case_dornado/item3.png' },
-          { name: 'Dornado (Green Apple)', rarity: 'epic', price: 2784350890, chance: 18.8, icon: './images/case_dornado/item5.png' },
-          { name: 'Dornado (Skill)', rarity: 'rare', price: 2450899300, chance: 20.0, icon: './images/case_dornado/item4.png' },
-          { name: 'Dornado (Storm)', rarity: 'common', price: 834561095, chance: 60.0, icon: './images/case_dornado/item1.png' }
-        ]
-      },
-      autumn: {
-        name: 'Осенний',
-        price: 100,
-        currency: 'leaves',
-        pool: [
-          { name: 'Плюшевый Пепе (Осень)', rarity: 'legendary', price: 8469741220, chance: 1.0, icon: './images/case_autumn/item1.png' },
-          { name: 'Кристальный Шар (Осень)', rarity: 'epic', price: 2998476125, chance: 2.5, icon: './images/case_autumn/item2.png' },
-          { name: 'Лепесток Сакуры (Осень)', rarity: 'rare', price: 491673055, chance: 10.0, icon: './images/case_autumn/item3.png' },
-          { name: 'Подвесная Звезда (Осень)', rarity: 'rare', price: 185934105, chance: 20.0, icon: './images/case_autumn/item4.png' },
-          { name: 'Настольный Календарь (Октябрь)', rarity: 'common', price: 27591195, chance: 66.5, icon: './images/case_autumn/item5.png' }
-        ]
-      },
-      pumpkin: {
-        name: 'Тыквеный Спас',
-        price: 250,
-        currency: 'leaves',
-        pool: [
-          { name: 'Собака В Капюшоне (Осень)', rarity: 'legendary', price: 22641344565, chance: 0.5, icon: './images/case_pumpkin/item5.png' },
-          { name: 'Снуп Дог (Dr. Autumn)', rarity: 'legendary', price: 7945823135, chance: 1.75, icon: './images/case_pumpkin/item2.png' },
-          { name: 'Героический Шлем (Осень)', rarity: 'epic', price: 2045197400, chance: 7.0, icon: './images/case_pumpkin/item4.png' },
-          { name: 'Котел с Зельем (Осень)', rarity: 'rare', price: 791467250, chance: 20.0, icon: './images/case_pumpkin/item1.png' },
-          { name: 'Леденец (Осень)', rarity: 'common', price: 120564325, chance: 70.75, icon: './images/case_pumpkin/item3.png' }
-        ]
-      },
-      ton: {
-        name: 'PON',
-        price: 2,
-        currency: 'ton',
-        pool: [
-          { name: 'Plush Pepe (X-Ray)', rarity: 'legendary', price: 1000206225, chance: 0.05, icon: './images/case_ton/item2.gif' },
-          { name: 'Heart', rarity: 'common', price: 15, chance: 25.0, icon: './images/case_ton/item1.png' },
-          { name: 'Plush Pepe (Hue Jester)', rarity: 'rare', price: 1337250, chance: 74.95, icon: './images/case_ton/item3.png' }
-        ]
-      },
-      ton_whale: {
-        name: 'PON Кит',
-        price: 10,
-        currency: 'ton',
-        pool: [
-          { name: 'Плюшевый Пепе (Щенок Мопса)', rarity: 'legendary', price: 10412223234, chance: 0.01, icon: './images/case_ton_whale/item3.gif' },
-          { name: 'Фигурка Дурова (PON)', rarity: 'legendary', price: 3746634265, chance: 0.05, icon: './images/case_ton_whale/item4.gif' },
-          { name: 'Надувной Круг (Несси)', rarity: 'epic', price: 793356832, chance: 0.6, icon: './images/case_ton_whale/item5.gif' },
-          { name: 'Какашка (Туалетный Робот)', rarity: 'rare', price: 52228677, chance: 4.0, icon: './images/case_ton_whale/item1.gif' },
-          { name: 'Школьный Рюкзак (Сейф)', rarity: 'common', price: 3124789, chance: 39.34, icon: './images/case_ton_whale/item2.gif' },
-          { name: 'Плюшевый Медведь (Чертеж)', rarity: 'common', price: 1536235, chance: 56.0, icon: './images/case_ton_whale/item6.gif' }
-        ]
-      },
-      superhero: {
-        name: 'Супергерой',
-        price: 500,
-        currency: 'ton',
-        pool: [
-          { name: 'Фигурка Дурова (Омни-Мэн)', rarity: 'legendary', price: 250555555555, chance: 0.1, icon: './images/case_superhero/item1.gif' },
-          { name: 'Фигурка Дурова (Патриот)', rarity: 'legendary', price: 57888888888, chance: 0.7, icon: './images/case_superhero/item5.png' },
-          { name: 'Фигурка Дурова (Сумер-Мэн)', rarity: 'epic', price: 12333333333, chance: 5.2, icon: './images/case_superhero/item2.gif' },
-          { name: 'Фигурка Дурова (Железный Человек)', rarity: 'rare', price: 4666666666, chance: 24.0, icon: './images/case_superhero/item3.png' },
-          { name: 'Фигурка Дурова (Человек-Паук)', rarity: 'common', price: 1777777777, chance: 70.0, icon: './images/case_superhero/item4.png' }
-        ]
-      }
-    };
+    // Каталог (кейсы, обои, награды) — общий для клиента и сервера: shared/catalog.js
+    const { casesData, WALLPAPERS, dailyRewards, TON_PACKAGES, AUTUMN_REWARDS_POOL, RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS } = window.GAME_CATALOG;
 
     let balance = 1000;
     let tonBalance = 0;
-    let autumnLeaves = parseInt(localStorage.getItem('autumn_leaves_balance') || '0', 10);
+    let autumnLeaves = 0;
     let tonBankRemaining = null; // null = ещё не загружен
     let currentCase = casesData.standart;
     let inventory = [];
@@ -4783,13 +4464,12 @@
     let unlockedBestiaryItems = new Set();
     window.unlockedBestiaryItems = unlockedBestiaryItems;
     let currentBestiaryFilter = 'all';
-    let lastWonItemIndex = null;
+    let lastWonItemUid = null;
     let selectedInventoryIndex = null;
     let spinSoundInterval = null;
     let inventorySortOrder = null; // 'asc' | 'desc' | null
 
     let upgradeMyItem = null;
-    let upgradeMyIndex = null;
     let upgradeTargetItem = null;
 
     let activeTradeId = null;
@@ -4803,75 +4483,13 @@
     let targetShowcaseSlot = null; // Какой слот витрины сейчас заполняем
 
     // --- Магазин обоев (Wallpapers Market) ---
-    const WALLPAPERS = [
-      {
-        id: 'night',
-        name: 'Ночь',
-        price: 500000,
-        image: './images/wallpapers/wallpaper_night.png',
-        desc: 'Атмосферный ночной фон со звёздами на витрину'
-      },
-      {
-        id: 'burger',
-        name: 'Бургер',
-        price: 1000000,
-        image: './images/wallpapers/wallpaper_burger.png',
-        desc: 'Фон на витрину с бургерами'
-      },
-      {
-        id: 'pepe',
-        name: 'Pepe',
-        price: 10000000,
-        image: './images/wallpapers/wallpaper_pepe.png',
-        desc: 'Кастомный фон на витрину с Пепе'
-      },
-      {
-        id: 'snoop',
-        name: 'Снуп Дог',
-        price: 10000000,
-        image: './images/wallpapers/wallpaper_snoop.png',
-        desc: 'Легендарный фон Snoop Dogg на витрину'
-      },
-      {
-        id: 'durovsfigure',
-        name: 'Дуровс фигур',
-        price: 100000000,
-        image: './images/wallpapers/wallpaper_durovsfigure.png',
-        desc: 'Премиальный фон на витрину с фигурками Дурова'
-      },
-      {
-        id: 'telegram',
-        name: 'Телеграм',
-        price: 0,
-        image: './images/wallpapers/wallpaper_telegram.png',
-        desc: 'Эксклюзивный фон за 5-й день ежедневных наград',
-        isExclusive: true
-      }
-    ];
     let purchasedWallpapers = [];
     let equippedWallpaper = null;
 
     let lastDailyClaim = null;
     let dailyStreak = 0;
-    const dailyRewards = [
-      { day: 1, type: 'stars', amount: 50000, label: '50,000 ⭐' },
-      { day: 2, type: 'stars', amount: 100000, label: '100,000 ⭐' },
-      { day: 3, type: 'stars', amount: 75000, label: '75,000 ⭐' },
-      { day: 4, type: 'stars', amount: 200000, label: '200,000 ⭐' },
-      { day: 5, type: 'wallpaper', wallpaperId: 'telegram', label: 'Фон Telegram 🖼️' },
-      { day: 6, type: 'ton', amount: 500, label: '500 PON' },
-      { day: 7, type: 'stars', amount: 500000, label: '500,000 ⭐' }
-    ];
     let dailyTimerInterval = null;
 
-    // --- Промокоды ---
-    const promoCodes = {
-      'GTAVI': { type: 'stars', amount: 250000 },
-      'AUTUMNI': { type: 'stars', amount: 100000 },
-      'NURALI': { type: 'stars', amount: 1488 },
-      'PEPE': { type: 'gift', giftCase: 'pepe' }
-    };
-    let redeemedPromoCodes = [];
 
     function openTelegramLink(url) {
       if (window.Telegram?.WebApp?.openTelegramLink) {
@@ -4902,6 +4520,105 @@
       }, 3000);
     }
 
+    // --- Безопасный вывод данных в HTML (защита от XSS) ---
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"'`]/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;'
+      }[ch]));
+    }
+
+    // Картинки предметов — только из нашей папки /images
+    const FALLBACK_ICON = './images/logos/upgrade.png';
+    function safeIcon(src) {
+      const s = String(src || '');
+      return /^\.?\/images\/[A-Za-z0-9_\-\/]+\.(png|gif|svg|jpe?g|webp)$/.test(s) ? s : FALLBACK_ICON;
+    }
+
+    function rarityClass(r) {
+      return ['common', 'uncommon', 'rare', 'epic', 'legendary'].includes(r) ? r : 'common';
+    }
+
+    function safeColor(c, fallback = '#a855f7') {
+      return /^#[0-9a-fA-F]{6}$/.test(String(c || '')) ? c : fallback;
+    }
+
+    // --- Сервер: ВСЕ изменения баланса и инвентаря идут только через /api/game ---
+    const TG_INIT_DATA = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+    let serverTimeOffset = 0;
+    let referralsCount = 0;
+    let referralsEarnings = 0;
+    let autumnLastPlay = null;
+    let playtimeLastClaim = null;
+
+    function serverNow() {
+      return Date.now() + serverTimeOffset;
+    }
+
+    class ApiError extends Error {
+      constructor(code, message, data) {
+        super(message);
+        this.code = code;
+        this.data = data || {};
+      }
+    }
+
+    async function api(action, params = {}) {
+      let res;
+      try {
+        res = await fetch('/api/game', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': TG_INIT_DATA },
+          body: JSON.stringify({ action, params })
+        });
+      } catch (e) {
+        throw new ApiError('network', 'Нет соединения с сервером');
+      }
+      let data = null;
+      try { data = await res.json(); } catch (_) { }
+      if (!res.ok || !data || !data.ok) {
+        const code = (data && data.error) || 'server_error';
+        const msg = (data && data.message) || 'Ошибка сервера, попробуйте ещё раз';
+        throw new ApiError(code, msg, data);
+      }
+      if (data.state) applyServerState(data.state);
+      return data;
+    }
+
+    function applyServerState(s) {
+      if (!s) return;
+      if (s.userId) userId = String(s.userId);
+      userFirstName = s.username || userFirstName;
+      balance = Number(s.balance) || 0;
+      tonBalance = Number(s.tonBalance) || 0;
+      autumnLeaves = Number(s.autumnLeaves) || 0;
+      inventory = Array.isArray(s.inventory) ? s.inventory : [];
+      showcase = Array.isArray(s.showcase) ? s.showcase : [null, null, null];
+      lastDailyClaim = s.lastDailyClaim || null;
+      dailyStreak = Number(s.dailyStreak) || 0;
+      purchasedWallpapers = Array.isArray(s.purchasedWallpapers) ? s.purchasedWallpapers : [];
+      equippedWallpaper = s.equippedWallpaper || null;
+      referralsCount = Number(s.referralsCount) || 0;
+      referralsEarnings = Number(s.referralsEarnings) || 0;
+      autumnLastPlay = s.autumnLastPlay || null;
+      playtimeLastClaim = s.playtimeLastClaim || null;
+      if (s.serverTime) serverTimeOffset = Number(s.serverTime) - Date.now();
+      const nameEl = document.getElementById('username');
+      if (nameEl) nameEl.innerText = userFirstName;
+      updateBalanceUI();
+    }
+
+    async function refreshState() {
+      try {
+        await api('state');
+      } catch (e) {
+        console.warn('refreshState:', e.message);
+      }
+    }
+
+    function apiErrorToast(e) {
+      showToast('❌ ' + ((e && e.message) || 'Ошибка'), 'error');
+    }
+
     // --- Блокировка всех нажатий во время открытия кейса / апгрейда / контракта ---
     function setActionLock(locked) {
       const overlay = document.getElementById('globalLockOverlay');
@@ -4922,208 +4639,24 @@
     const quickSellBtn = document.getElementById('quickSellBtn');
 
     // --- Получение реферального параметра Telegram WebApp ---
-    function getTelegramStartParam() {
-      try {
-        if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe) {
-          const param = window.Telegram.WebApp.initDataUnsafe.start_param;
-          if (param) return String(param).trim();
-        }
-      } catch (e) { }
-
-      try {
-        const urlParams = new URLSearchParams(window.location.search);
-        const param = urlParams.get('tgWebAppStartParam') || urlParams.get('startapp') || urlParams.get('ref') || urlParams.get('start');
-        if (param) return String(param).trim();
-      } catch (e) { }
-
-      try {
-        const hash = window.location.hash.replace(/^#/, '');
-        if (hash) {
-          const hashParams = new URLSearchParams(hash);
-          const param = hashParams.get('tgWebAppStartParam') || hashParams.get('startapp') || hashParams.get('ref') || hashParams.get('start');
-          if (param) return String(param).trim();
-        }
-      } catch (e) { }
-
-      try {
-        const match = window.location.href.match(/[?&#](?:tgWebAppStartParam|startapp|ref|start)=([^&#]+)/i);
-        if (match && match[1]) return decodeURIComponent(match[1]).trim();
-      } catch (e) { }
-
-      return '';
-    }
-
     async function loadUserData() {
-      try {
-        let { data, error } = await supabaseClient
-          .from('users')
-          .select('balance, ton_balance, autumn_leaves, inventory, username, showcase, last_daily_claim, daily_streak, redeemed_promo_codes, purchased_wallpapers, equipped_wallpaper, referred_by, referrals_count, referrals_earnings')
-          .eq('user_id', userId)
-          .maybeSingle();
-
-        if (error) {
-          const res = await supabaseClient
-            .from('users')
-            .select('balance, inventory, username, showcase, last_daily_claim, daily_streak, redeemed_promo_codes')
-            .eq('user_id', userId)
-            .maybeSingle();
-          data = res.data;
-        }
-
-        const localTon = parseInt(localStorage.getItem('opencaser_ton_balance_' + userId)) || 0;
-        const localLeaves = parseInt(localStorage.getItem('opencaser_autumn_leaves_' + userId) || localStorage.getItem('autumn_leaves_balance')) || 0;
-        const localWps = JSON.parse(localStorage.getItem('opencaser_wallpapers_' + userId) || '[]');
-        const localEquippedWp = localStorage.getItem('opencaser_equipped_wp_' + userId) || null;
-
-        const startParam = getTelegramStartParam();
-        const refCandidate = startParam ? startParam.replace(/^ref_?/, '').trim() : '';
-
-        if (data) {
-          balance = data.balance ?? 1000;
-          tonBalance = (data.ton_balance !== undefined && data.ton_balance !== null) ? data.ton_balance : localTon;
-          autumnLeaves = (data.autumn_leaves !== undefined && data.autumn_leaves !== null) ? Math.max(data.autumn_leaves, localLeaves) : localLeaves;
-          inventory = data.inventory ?? [];
-          if (Array.isArray(inventory)) {
-            inventory.forEach(it => {
-              if (it && typeof it.icon === 'string' && it.icon.startsWith('/images/')) {
-                it.icon = '.' + it.icon;
-              }
-            });
-          }
-          if (Array.isArray(showcase)) {
-            showcase.forEach(it => {
-              if (it && typeof it.icon === 'string' && it.icon.startsWith('/images/')) {
-                it.icon = '.' + it.icon;
-              }
-            });
-          }
-          userFirstName = data.username ?? userFirstName;
-          showcase = data.showcase ?? [null, null, null];
-          lastDailyClaim = data.last_daily_claim ?? null;
-          dailyStreak = data.daily_streak ?? 0;
-          redeemedPromoCodes = data.redeemed_promo_codes ?? [];
-          purchasedWallpapers = data.purchased_wallpapers ?? localWps;
-          equippedWallpaper = (data.equipped_wallpaper !== undefined) ? data.equipped_wallpaper : localEquippedWp;
-
-          // Пользователь уже зарегистрирован и играл ранее — реферал не засчитывается
-          if (refCandidate && refCandidate !== String(userId)) {
-            console.log('Пользователь уже существует в базе, реферал доступен только новым игрокам.');
-          }
-        } else {
-          purchasedWallpapers = localWps;
-          equippedWallpaper = localEquippedWp;
-          autumnLeaves = localLeaves;
-
-          let initialBalance = 1000;
-          let referredBy = null;
-
-          if (refCandidate && refCandidate !== String(userId)) {
-            referredBy = refCandidate;
-            autumnLeaves += 50; // +50 листиков бонус за друга!
-            setTimeout(() => {
-              showToast('🎉 Добро пожаловать! Вам начислено +50 🍂 по ссылке друга!', 'success');
-            }, 1500);
-            creditReferrer(referredBy, userId, userFirstName);
-          }
-
-          balance = initialBalance;
-          tonBalance = localTon;
-          const newUserData = {
-            user_id: userId,
-            balance: initialBalance,
-            ton_balance: localTon,
-            autumn_leaves: autumnLeaves,
-            inventory: [],
-            username: userFirstName,
-            showcase: [null, null, null],
-            last_daily_claim: null,
-            daily_streak: 0,
-            redeemed_promo_codes: []
-          };
-          if (referredBy) {
-            newUserData.referred_by = referredBy;
-          }
-
-          let { error: insertErr } = await supabaseClient
-            .from('users')
-            .insert([newUserData]);
-
-          if (insertErr) {
-            if (insertErr.message && (insertErr.message.includes('referred_by') || insertErr.message.includes('autumn_leaves') || insertErr.message.includes('ton_balance'))) {
-              if (insertErr.message.includes('autumn_leaves')) delete newUserData.autumn_leaves;
-              if (insertErr.message.includes('referred_by')) delete newUserData.referred_by;
-              if (insertErr.message.includes('ton_balance')) delete newUserData.ton_balance;
-              await supabaseClient.from('users').insert([newUserData]);
-            }
-          }
-        }
-        localStorage.setItem('opencaser_ton_balance_' + userId, tonBalance);
-        localStorage.setItem('autumn_leaves_balance', autumnLeaves.toString());
-        localStorage.setItem('opencaser_autumn_leaves_' + userId, autumnLeaves.toString());
-        localStorage.setItem('opencaser_wallpapers_' + userId, JSON.stringify(purchasedWallpapers));
-        if (equippedWallpaper) {
-          localStorage.setItem('opencaser_equipped_wp_' + userId, equippedWallpaper);
-        }
-        document.getElementById('username').innerText = userFirstName;
-        updateBalanceUI();
-        syncUserData();
-        startHeartbeat();
-        initRealtimeListener();
-      } catch (e) {
-        console.error('Ошибка инициализации профиля:', e);
+      if (!TG_INIT_DATA || !userId) {
+        throw new ApiError('no_telegram', 'Откройте игру через Telegram-бота @' + BOT_USERNAME);
       }
-    }
-
-    async function syncUserData() {
-      try {
-        localStorage.setItem('opencaser_ton_balance_' + userId, tonBalance);
-        localStorage.setItem('autumn_leaves_balance', autumnLeaves.toString());
-        localStorage.setItem('opencaser_autumn_leaves_' + userId, autumnLeaves.toString());
-        localStorage.setItem('opencaser_wallpapers_' + userId, JSON.stringify(purchasedWallpapers));
-        if (equippedWallpaper) {
-          localStorage.setItem('opencaser_equipped_wp_' + userId, equippedWallpaper);
-        } else {
-          localStorage.removeItem('opencaser_equipped_wp_' + userId);
-        }
-        const payload = {
-          user_id: userId,
-          balance: balance,
-          ton_balance: tonBalance,
-          autumn_leaves: autumnLeaves,
-          inventory: inventory,
-          username: userFirstName,
-          showcase: showcase,
-          last_daily_claim: lastDailyClaim,
-          daily_streak: dailyStreak,
-          redeemed_promo_codes: redeemedPromoCodes,
-          purchased_wallpapers: purchasedWallpapers,
-          equipped_wallpaper: equippedWallpaper,
-          last_seen: new Date().toISOString()
-        };
-        let { error } = await supabaseClient
-          .from('users')
-          .upsert(payload, { onConflict: 'user_id' });
-        if (error) {
-          if (error.message && (error.message.includes('wallpapers') || error.message.includes('equipped_wallpaper') || error.message.includes('ton_balance') || error.message.includes('autumn_leaves'))) {
-            if (error.message.includes('autumn_leaves')) delete payload.autumn_leaves;
-            if (error.message.includes('wallpapers')) delete payload.purchased_wallpapers;
-            if (error.message.includes('equipped_wallpaper')) delete payload.equipped_wallpaper;
-            if (error.message.includes('ton_balance')) delete payload.ton_balance;
-            await supabaseClient.from('users').upsert(payload, { onConflict: 'user_id' });
-          }
-        }
-      } catch (e) {
-        console.error('Ошибка синхронизации данных:', e);
+      const data = await api('init');
+      if (data.welcomeBonus) {
+        setTimeout(() => {
+          showToast(`🎉 Добро пожаловать! Вам начислено +${formatNumber(data.welcomeBonus)} 🍂 по ссылке друга!`, 'success');
+        }, 1500);
       }
+      startHeartbeat();
+      initRealtimeListener();
     }
 
     function startHeartbeat() {
+      api('heartbeat').catch(() => { });
       setInterval(() => {
-        supabaseClient
-          .from('users')
-          .update({ last_seen: new Date().toISOString() })
-          .eq('user_id', userId)
-          .then(() => { });
+        api('heartbeat').catch(() => { });
       }, 15000);
     }
 
@@ -5132,7 +4665,7 @@
       container.innerHTML = '<div class="inventory-empty">Поиск игроков онлайн...</div>';
 
       try {
-        const thirtySecondsAgo = new Date(Date.now() - 30000).toISOString();
+        const thirtySecondsAgo = new Date(serverNow() - 30000).toISOString();
         let { data, error } = await supabaseClient
           .from('users')
           .select('user_id, username, balance')
@@ -5146,12 +4679,17 @@
 
         container.innerHTML = '';
         data.forEach((user) => {
+          const name = user.username || 'Игрок';
           const item = document.createElement('div');
           item.className = 'leader-item';
           item.innerHTML = `
-            <div class="leader-info"><div class="leader-name">${user.username || 'Игрок'}</div></div>
-            <button class="btn-trade-action" onclick="event.stopPropagation(); sendTradeInvite('${user.user_id}', '${user.username}')">Обмен</button>
+            <div class="leader-info"><div class="leader-name">${escapeHtml(name)}</div></div>
+            <button class="btn-trade-action">Обмен</button>
           `;
+          item.querySelector('.btn-trade-action').addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            sendTradeInvite(String(user.user_id), name);
+          });
           item.onclick = () => openUserProfile(user.user_id);
           container.appendChild(item);
         });
@@ -5162,49 +4700,41 @@
 
     function initRealtimeListener() {
       supabaseClient
-        .channel('public:trades')
+        .channel('public:trades_' + userId)
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'trades', filter: `receiver_id=eq.${userId}` }, payload => {
           const newTrade = payload.new;
-          if (newTrade.status === 'pending') {
-            activeTradeId = newTrade.id;
+          if (newTrade && newTrade.status === 'pending' && !activeTradeId) {
+            activeTradeId = String(newTrade.id);
             isSender = false;
             document.getElementById('tradeInviteModal').classList.add('active');
           }
         })
         .subscribe();
 
-      // Слушатель новых рефералов в реальном времени
+      // Новые рефералы: награду начисляет сервер, здесь только обновляем экран
       supabaseClient
         .channel('public:referrals_' + userId)
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'referrals', filter: `referrer_id=eq.${userId}` }, payload => {
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'referrals', filter: `referrer_id=eq.${userId}` }, async payload => {
           const newRef = payload.new;
-          if (newRef) {
-            const reward = newRef.reward_stars || 100;
-            autumnLeaves += reward;
-            localStorage.setItem('autumn_leaves_balance', autumnLeaves.toString());
-            localStorage.setItem('opencaser_autumn_leaves_' + userId, autumnLeaves.toString());
-            updateBalanceUI();
-            showToast(`🎉 Друг ${newRef.referee_name || ''} присоединился! Вам начислено +${reward} 🍂!`, 'success');
-            const tabRef = document.getElementById('tab-referrals');
-            if (tabRef && tabRef.classList.contains('active')) {
-              loadReferralsData();
-            }
+          if (!newRef) return;
+          await refreshState();
+          showToast(`🎉 Друг ${newRef.referee_name || ''} присоединился! Вам начислено +${formatNumber(newRef.reward_stars || 0)} 🍂!`, 'success');
+          const tabRef = document.getElementById('tab-referrals');
+          if (tabRef && tabRef.classList.contains('active')) {
+            loadReferralsData();
           }
         })
         .subscribe();
     }
 
     async function sendTradeInvite(peerId, peerName) {
+      if (activeTradeId) {
+        showToast('Сначала завершите текущий обмен', 'info');
+        return;
+      }
       try {
-        const { data, error } = await supabaseClient
-          .from('trades')
-          .insert([{ sender_id: userId, receiver_id: peerId, status: 'pending' }])
-          .select()
-          .single();
-
-        if (error) { showToast('❌ Не удалось отправить запрос', 'error'); return; }
-
-        activeTradeId = data.id;
+        const data = await api('trade_invite', { peerId: String(peerId) });
+        activeTradeId = String(data.tradeId);
         isSender = true;
         myTradeItems = [];
         peerTradeItems = [];
@@ -5214,19 +4744,26 @@
         openActiveTradeWindow(`Обмен с ${peerName}`);
         subscribeToTradeChannel(activeTradeId);
       } catch (e) {
-        console.error('Ошибка отправки приглашения:', e);
+        showToast('❌ Не удалось отправить запрос: ' + e.message, 'error');
       }
     }
 
     async function acceptTradeInvite() {
       document.getElementById('tradeInviteModal').classList.remove('active');
+      if (!activeTradeId) return;
       isSender = false;
       myTradeItems = [];
       peerTradeItems = [];
       isReady = false;
       peerReady = false;
 
-      await supabaseClient.from('trades').update({ status: 'active' }).eq('id', activeTradeId);
+      try {
+        await api('trade_accept', { tradeId: activeTradeId });
+      } catch (e) {
+        apiErrorToast(e);
+        activeTradeId = null;
+        return;
+      }
       openActiveTradeWindow('Обмен предметами');
       subscribeToTradeChannel(activeTradeId);
     }
@@ -5234,8 +4771,9 @@
     async function declineTradeInvite() {
       document.getElementById('tradeInviteModal').classList.remove('active');
       if (activeTradeId) {
-        await supabaseClient.from('trades').update({ status: 'cancelled' }).eq('id', activeTradeId);
+        const tradeId = activeTradeId;
         activeTradeId = null;
+        api('trade_cancel', { tradeId }).catch(() => { });
       }
     }
 
@@ -5246,20 +4784,43 @@
         .channel(`trade:${tradeId}`)
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'trades', filter: `id=eq.${tradeId}` }, payload => {
           const updated = payload.new;
+          if (!updated || String(updated.id) !== String(activeTradeId)) return;
           if (updated.status === 'cancelled') {
             showToast('⚠️ Сделка была отменена', 'error');
             closeActiveTradeModal();
+            refreshState().then(() => renderInventory());
             return;
           }
-          peerTradeItems = isSender ? (updated.receiver_items || []) : (updated.sender_items || []);
-          peerReady = isSender ? (updated.receiver_ready || false) : (updated.sender_ready || false);
-          renderTradeOffers();
-
-          if (updated.sender_ready && updated.receiver_ready && updated.status === 'active') {
-            executeTradeCompletion();
+          if (updated.status === 'completed') {
+            finishTradeUI(String(updated.id));
+            return;
           }
+          // Предметы в сделке формирует сервер из реального инвентаря
+          peerTradeItems = (isSender ? updated.receiver_items : updated.sender_items) || [];
+          peerReady = !!(isSender ? updated.receiver_ready : updated.sender_ready);
+          isReady = !!(isSender ? updated.sender_ready : updated.receiver_ready);
+          updateReadyButton();
+          renderTradeOffers();
         })
         .subscribe();
+    }
+
+    const finishedTradeIds = new Set();
+    async function finishTradeUI(tradeId) {
+      if (finishedTradeIds.has(tradeId)) return;
+      finishedTradeIds.add(tradeId);
+      closeActiveTradeModal();
+      await refreshState();
+      playWinSound();
+      showToast('🎉 Обмен успешно завершен!', 'success');
+      renderInventory();
+    }
+
+    function updateReadyButton() {
+      const btn = document.getElementById('btnReadyTrade');
+      if (!btn) return;
+      btn.style.background = isReady ? 'var(--red-color)' : 'var(--green-color)';
+      btn.innerText = isReady ? 'Отменить готовность' : 'Готов';
     }
 
     function openActiveTradeWindow(title) {
@@ -5299,42 +4860,65 @@
     function renderTradePicker() {
       const picker = document.getElementById('trade-inventory-picker');
       picker.innerHTML = '';
-      if (inventory.length === 0) {
+      const offered = new Set(myTradeItems.map(it => it.uid));
+      const available = inventory.filter(it => it && !offered.has(it.uid) && !it.unknown);
+      if (available.length === 0) {
         picker.innerHTML = '<div class="inventory-empty" style="margin-top:10px;">Инвентарь пуст</div>';
         return;
       }
-      inventory.forEach((item, idx) => {
+      available.forEach((item) => {
         const card = document.createElement('div');
-        card.className = `item-card ${item.rarity}`;
+        card.className = `item-card ${rarityClass(item.rarity)}`;
         card.style.width = '80px'; card.style.height = '90px';
-        card.innerHTML = `<img src="${item.icon}" style="width:35px;height:35px;object-fit:contain;"><div style="font-size:10px;">${item.name}</div>`;
-        card.onclick = () => addTradeItem(idx);
+        card.innerHTML = `<img src="${escapeHtml(safeIcon(item.icon))}" style="width:35px;height:35px;object-fit:contain;"><div style="font-size:10px;">${escapeHtml(item.name)}</div>`;
+        card.onclick = () => addTradeItem(item.uid);
         picker.appendChild(card);
       });
     }
 
-    function addTradeItem(invIndex) {
+    let tradeSyncChain = Promise.resolve();
+
+    function pushTradeStateToServer() {
+      if (!activeTradeId) return tradeSyncChain;
+      const tradeId = activeTradeId;
+      const uids = myTradeItems.map(it => it.uid);
+      tradeSyncChain = tradeSyncChain
+        .then(() => api('trade_set_items', { tradeId, uids }))
+        .catch(e => apiErrorToast(e));
+      return tradeSyncChain;
+    }
+
+    function addTradeItem(uid) {
       if (isReady) return;
-      const item = inventory[invIndex];
-      inventory.splice(invIndex, 1);
+      if (myTradeItems.length >= LIMITS.MAX_TRADE_ITEMS) {
+        showToast(`Можно выставить не больше ${LIMITS.MAX_TRADE_ITEMS} предметов`, 'info');
+        return;
+      }
+      const item = inventory.find(it => it.uid === uid);
+      if (!item || myTradeItems.some(it => it.uid === uid)) return;
       myTradeItems.push(item);
       renderTradePicker();
       renderTradeOffers();
-      pushTradeStateToSupabase();
+      pushTradeStateToServer();
     }
 
     function removeTradeItem(tradeIndex) {
       if (isReady) return;
-      const item = myTradeItems.splice(tradeIndex, 1)[0];
-      inventory.push(item);
+      myTradeItems.splice(tradeIndex, 1);
       renderTradePicker();
       renderTradeOffers();
-      pushTradeStateToSupabase();
+      pushTradeStateToServer();
     }
 
     function renderTradeOffers() {
       const myBox = document.getElementById('my-offer-box');
       const peerBox = document.getElementById('peer-offer-box');
+
+      const offerCard = (item) => `
+            <img src="${escapeHtml(safeIcon(item.icon))}" class="trade-offer-img">
+            <div class="trade-offer-name">${escapeHtml(item.name)}</div>
+            <div class="trade-offer-price">${formatNumber(item.price)} ${item.currency === 'ton' ? 'PON' : '⭐'}</div>
+          `;
 
       myBox.innerHTML = `
         <div class="trade-box-header">
@@ -5353,14 +4937,10 @@
 
         myTradeItems.forEach((item, idx) => {
           const card = document.createElement('div');
-          card.className = `trade-offer-card ${item.rarity}`;
+          card.className = `trade-offer-card ${rarityClass(item.rarity)}`;
           card.title = 'Нажмите, чтобы убрать из обмена';
           card.onclick = () => removeTradeItem(idx);
-          card.innerHTML = `
-            <img src="${item.icon}" class="trade-offer-img">
-            <div class="trade-offer-name">${item.name}</div>
-            <div class="trade-offer-price">${formatNumber(item.price)} ⭐</div>
-          `;
+          card.innerHTML = offerCard(item);
           myGrid.appendChild(card);
         });
         myBox.appendChild(myGrid);
@@ -5383,56 +4963,45 @@
 
         peerTradeItems.forEach((item) => {
           const card = document.createElement('div');
-          card.className = `trade-offer-card ${item.rarity}`;
-          card.innerHTML = `
-            <img src="${item.icon}" class="trade-offer-img">
-            <div class="trade-offer-name">${item.name}</div>
-            <div class="trade-offer-price">${formatNumber(item.price)} ⭐</div>
-          `;
+          card.className = `trade-offer-card ${rarityClass(item.rarity)}`;
+          card.innerHTML = offerCard(item);
           peerGrid.appendChild(card);
         });
         peerBox.appendChild(peerGrid);
       }
     }
 
-    async function pushTradeStateToSupabase() {
-      if (!activeTradeId) return;
-      const updateData = isSender
-        ? { sender_items: myTradeItems, sender_ready: isReady }
-        : { receiver_items: myTradeItems, receiver_ready: isReady };
-      await supabaseClient.from('trades').update(updateData).eq('id', activeTradeId);
-    }
-
     async function toggleReadyTrade() {
-      isReady = !isReady;
-      const btn = document.getElementById('btnReadyTrade');
-      btn.style.background = isReady ? 'var(--red-color)' : 'var(--green-color)';
-      btn.innerText = isReady ? 'Отменить готовность' : 'Готов';
-      await pushTradeStateToSupabase();
+      if (!activeTradeId) return;
+      const tradeId = activeTradeId;
+      const want = !isReady;
+      await tradeSyncChain;
+      try {
+        const data = await api('trade_ready', { tradeId, ready: want });
+        if (data.status === 'completed') {
+          finishTradeUI(tradeId);
+          return;
+        }
+        if (data.status === 'cancelled') {
+          showToast(data.reason === 'items_missing'
+            ? '⚠️ Обмен отменён: предметы больше недоступны'
+            : '⚠️ Обмен отменён: никто ничего не выставил', 'error');
+          closeActiveTradeModal();
+          renderInventory();
+          return;
+        }
+        isReady = want;
+        updateReadyButton();
+        renderTradeOffers();
+      } catch (e) {
+        apiErrorToast(e);
+      }
     }
 
     async function cancelActiveTrade() {
-      if (activeTradeId) {
-        inventory.push(...myTradeItems);
-        myTradeItems = [];
-        await supabaseClient.from('trades').update({ status: 'cancelled' }).eq('id', activeTradeId);
-      }
+      const tradeId = activeTradeId;
       closeActiveTradeModal();
-      renderInventory();
-    }
-
-    async function executeTradeCompletion() {
-      if (isSender) {
-        inventory.push(...peerTradeItems);
-        syncUserData();
-        await supabaseClient.from('trades').update({ status: 'completed' }).eq('id', activeTradeId);
-      } else {
-        inventory.push(...peerTradeItems);
-        syncUserData();
-      }
-      playWinSound();
-      showToast('🎉 Обмен успешно завершен!', 'success');
-      closeActiveTradeModal();
+      if (tradeId) api('trade_cancel', { tradeId }).catch(() => { });
       renderInventory();
     }
 
@@ -5469,7 +5038,7 @@
           item.innerHTML = `
             <div class="leader-info">
               <div class="leader-rank ${rankClass}">#${rank}</div>
-              <div class="leader-name">${user.username || 'Игрок'}</div>
+              <div class="leader-name">${escapeHtml(user.username || 'Игрок')}</div>
             </div>
             <div class="leader-balance">${formatNumber(user.balance)} ⭐</div>
           `;
@@ -5559,21 +5128,23 @@
     async function saveProfileName() {
       const newName = document.getElementById('profileNameInput').value.trim();
       if (!newName) { showToast('⚠️ Имя не может быть пустым', 'error'); return; }
-      userFirstName = newName;
-      document.getElementById('username').innerText = userFirstName;
-      await syncUserData();
-      showToast('✅ Имя успешно изменено!', 'success');
+      try {
+        await api('set_name', { name: newName });
+        document.getElementById('profileNameInput').value = userFirstName;
+        showToast('✅ Имя успешно изменено!', 'success');
+      } catch (e) {
+        apiErrorToast(e);
+      }
     }
 
     function renderShowcase(isEditable, customShowcase = null, customWallpaper = undefined) {
       const cardEl = document.getElementById('showcaseProfileCard');
       const wpToUse = (customWallpaper !== undefined) ? customWallpaper : equippedWallpaper;
+      const wp = wpToUse ? WALLPAPERS.find(w => w.id === wpToUse) : null;
 
       if (cardEl) {
-        if (wpToUse && wpToUse !== 'default') {
-          const wp = WALLPAPERS.find(w => w.id === wpToUse);
-          const bgUrl = wp ? wp.image : `./images/wallpapers/wallpaper_${wpToUse}.png`;
-          cardEl.style.backgroundImage = `linear-gradient(rgba(18, 19, 28, 0.42), rgba(18, 19, 28, 0.65)), url('${bgUrl}')`;
+        if (wp) {
+          cardEl.style.backgroundImage = `linear-gradient(rgba(18, 19, 28, 0.42), rgba(18, 19, 28, 0.65)), url('${wp.image}')`;
           cardEl.style.backgroundSize = 'cover';
           cardEl.style.backgroundPosition = 'center';
           cardEl.style.borderColor = '#5865f2';
@@ -5589,16 +5160,16 @@
 
       const grid = document.getElementById('showcaseGrid');
       grid.innerHTML = '';
-      const currentShowcase = customShowcase || showcase;
+      const currentShowcase = Array.isArray(customShowcase) ? customShowcase : showcase;
 
       for (let i = 0; i < 3; i++) {
         const slot = document.createElement('div');
         const item = currentShowcase[i];
 
-        if (item) {
-          slot.className = 'showcase-slot filled ' + item.rarity;
+        if (item && typeof item === 'object') {
+          slot.className = 'showcase-slot filled ' + rarityClass(item.rarity);
           slot.innerHTML = `
-            <img src="${item.icon}" style="width:60px; height:60px; object-fit:contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));" onerror="this.onerror=null; this.src='https://via.placeholder.com/60';">
+            <img src="${escapeHtml(safeIcon(item.icon))}" style="width:60px; height:60px; object-fit:contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));" onerror="this.onerror=null; this.src='${FALLBACK_ICON}';">
           `;
           slot.title = 'Нажмите, чтобы посмотреть предмет';
           slot.onclick = () => openShowcaseItemModal(item, i, isEditable);
@@ -5621,12 +5192,12 @@
       if (inventory.length === 0) {
         picker.innerHTML = '<div class="inventory-empty" style="margin-top:10px;">Инвентарь пуст</div>';
       } else {
-        inventory.forEach((item, invIdx) => {
+        inventory.forEach((item) => {
           const card = document.createElement('div');
-          card.className = `item-card ${item.rarity}`;
+          card.className = `item-card ${rarityClass(item.rarity)}`;
           card.style.width = '80px'; card.style.height = '90px';
-          card.innerHTML = `<img src="${item.icon}" style="width:35px;height:35px;object-fit:contain;"><div style="font-size:10px;">${item.name}</div>`;
-          card.onclick = () => selectItemForShowcase(invIdx);
+          card.innerHTML = `<img src="${escapeHtml(safeIcon(item.icon))}" style="width:35px;height:35px;object-fit:contain;"><div style="font-size:10px;">${escapeHtml(item.name)}</div>`;
+          card.onclick = () => selectItemForShowcase(item.uid);
           picker.appendChild(card);
         });
       }
@@ -5638,19 +5209,16 @@
       targetShowcaseSlot = null;
     }
 
-    function selectItemForShowcase(invIdx) {
+    async function selectItemForShowcase(uid) {
       if (targetShowcaseSlot === null) return;
-      const item = inventory.splice(invIdx, 1)[0];
-
-      // Если в слоте уже что-то было, возвращаем в инвентарь
-      if (showcase[targetShowcaseSlot]) {
-        inventory.push(showcase[targetShowcaseSlot]);
-      }
-
-      showcase[targetShowcaseSlot] = item;
+      const slot = targetShowcaseSlot;
       closeShowcasePicker();
+      try {
+        await api('showcase_set', { slot, uid });
+      } catch (e) {
+        apiErrorToast(e);
+      }
       renderShowcase(true);
-      syncUserData();
     }
 
     let activeShowcaseItemSlot = null;
@@ -5670,7 +5238,7 @@
       const rarityBadge = document.getElementById('showcaseItemRarityBadge');
       const actions = document.getElementById('showcaseItemActions');
 
-      if (icon) icon.src = item.icon || '';
+      if (icon) icon.src = safeIcon(item.icon);
       if (name) name.innerText = item.name || 'Предмет';
       if (price) {
         if (item.currency === 'ton') {
@@ -5736,18 +5304,17 @@
       activeShowcaseItemSlot = null;
     }
 
-    function removeActiveShowcaseItem() {
+    async function removeActiveShowcaseItem() {
       if (activeShowcaseItemSlot === null) return;
       const slotIndex = activeShowcaseItemSlot;
-      const item = showcase[slotIndex];
-      if (item) {
-        inventory.push(item);
-        showcase[slotIndex] = null;
-        renderShowcase(true);
-        syncUserData();
-        showToast(`Предмет "${item.name}" возвращён в инвентарь`, 'info');
-      }
       closeShowcaseItemModal();
+      try {
+        const data = await api('showcase_remove', { slot: slotIndex });
+        if (data.item) showToast(`Предмет "${data.item.name}" возвращён в инвентарь`, 'info');
+      } catch (e) {
+        apiErrorToast(e);
+      }
+      renderShowcase(true);
     }
     // --- КОНЕЦ БЛОКА ПРОФИЛЯ ---
 
@@ -5757,7 +5324,7 @@
         return { canClaim: true, nextDayIndex: 0 };
       }
       const lastClaimTime = new Date(lastDailyClaim).getTime();
-      const now = Date.now();
+      const now = serverNow();
       const diffMs = now - lastClaimTime;
       const hours = diffMs / (1000 * 60 * 60);
 
@@ -5870,40 +5437,23 @@
       if (!status.canClaim) return;
 
       initAudio();
-      const claimIndex = status.nextDayIndex;
-      const reward = dailyRewards[claimIndex];
+      const btn = document.getElementById('btnClaimDaily');
+      if (btn) btn.disabled = true;
+      try {
+        const data = await api('claim_daily');
+        const reward = data.reward || {};
+        let rewardText = '';
+        if (reward.type === 'stars') rewardText = `+${formatNumber(reward.amount)} ⭐`;
+        else if (reward.type === 'ton') rewardText = `+${formatNumber(reward.amount)} PON`;
+        else if (reward.type === 'wallpaper') rewardText = `Фон: ${reward.label}!`;
+        else if (data.item) rewardText = `Подарок: ${data.item.name}!`;
 
-      let rewardText = '';
-      if (reward.type === 'stars') {
-        balance += reward.amount;
-        rewardText = `+${formatNumber(reward.amount)} ⭐`;
-      } else if (reward.type === 'ton') {
-        tonBalance += reward.amount;
-        rewardText = `+${formatNumber(reward.amount)} PON`;
-      } else if (reward.type === 'wallpaper') {
-        if (!purchasedWallpapers.includes(reward.wallpaperId)) {
-          purchasedWallpapers.push(reward.wallpaperId);
-        }
-        rewardText = `Фон: ${reward.label}!`;
-      } else if (reward.type === 'gift') {
-        const allItems = Object.values(casesData).flatMap(c => c.pool);
-        const gifts = allItems.filter(i => i.rarity === 'rare' || i.rarity === 'epic');
-        const giftItem = gifts.length > 0
-          ? { ...gifts[Math.floor(Math.random() * gifts.length)], id: Date.now() }
-          : { name: 'Плюшевый Пепе', rarity: 'epic', price: 925, icon: './images/case_standart/item1.png', id: Date.now() };
-        inventory.unshift(giftItem);
-        rewardText = `Подарок: ${giftItem.name}!`;
+        playWinSound();
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        showToast(`🎁 Бонус Дня ${data.day}: ${rewardText}`, 'success');
+      } catch (e) {
+        apiErrorToast(e);
       }
-
-      lastDailyClaim = new Date().toISOString();
-      dailyStreak = status.streakReset ? 1 : (claimIndex + 1);
-
-      updateBalanceUI();
-      playWinSound();
-      await syncUserData();
-
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      showToast(`🎁 Бонус Дня ${claimIndex + 1}: ${rewardText}`, 'success');
       renderDailyGrid();
     }
 
@@ -5927,36 +5477,22 @@
         return;
       }
 
-      if (!(code in promoCodes)) {
-        resultEl.innerHTML = '<span style="color: var(--red-color);">Промокод не найден</span>';
-        return;
+      try {
+        const data = await api('redeem_promo', { code });
+        const r = data.reward || {};
+        let winMsg = '';
+        if (data.item) winMsg = `Подарок: ${data.item.name}!`;
+        else if (r.type === 'stars') winMsg = `+${formatNumber(r.amount)} ⭐`;
+        else if (r.type === 'ton') winMsg = `+${formatNumber(r.amount)} PON`;
+        else if (r.type === 'leaves') winMsg = `+${formatNumber(r.amount)} 🍂`;
+
+        playWinSound();
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        resultEl.innerHTML = `<span style="color: var(--green-color);">Успешно! ${escapeHtml(winMsg)}</span>`;
+        showToast(`🎟️ Промокод активирован: ${winMsg}`, 'success');
+      } catch (e) {
+        resultEl.innerHTML = `<span style="color: var(--red-color);">${escapeHtml(e.message)}</span>`;
       }
-
-      if (redeemedPromoCodes.includes(code)) {
-        resultEl.innerHTML = '<span style="color: var(--red-color);">Промокод уже был использован</span>';
-        return;
-      }
-
-      const reward = promoCodes[code];
-      let winMsg = '';
-      if (reward.type === 'stars') {
-        balance += reward.amount;
-        winMsg = `+${formatNumber(reward.amount)} ⭐`;
-      } else if (reward.type === 'gift') {
-        let pepeItem = casesData.standart.pool.find(i => i.name.includes('Пепе')) || casesData.standart.pool[0];
-        const gift = { ...pepeItem, id: Date.now() };
-        inventory.unshift(gift);
-        winMsg = `Подарок: ${gift.name}!`;
-      }
-      redeemedPromoCodes.push(code);
-
-      updateBalanceUI();
-      playWinSound();
-      await syncUserData();
-
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      resultEl.innerHTML = `<span style="color: var(--green-color);">Успешно! ${winMsg}</span>`;
-      showToast(`🎟️ Промокод активирован: ${winMsg}`, 'success');
     }
 
     function formatNumber(num) {
@@ -5973,19 +5509,18 @@
     }
 
     function getItemHTML(item) {
-      const fallback = `https://via.placeholder.com/40/000000/FFFFFF?text=${encodeURIComponent(item.name[0])}`;
       const priceHtml = item.currency === 'ton'
         ? `<div class="item-price-tag" style="color: #38bdf8; font-weight: 700;">${formatNumber(item.price)} PON</div>`
         : `<div class="item-price-tag">${formatNumber(item.price)} ⭐</div>`;
 
       const nftBadge = item.isNft
-        ? `<div class="nft-badge-tag" style="background: ${item.nftColor || '#a855f7'};">${item.nftId || 'NFT'}</div>`
+        ? `<div class="nft-badge-tag" style="background: ${safeColor(item.nftColor)};">${escapeHtml(item.nftId || 'NFT')}</div>`
         : '';
 
       return `
         ${nftBadge}
-        <img src="${item.icon}" class="item-img" onerror="this.onerror=null; this.src='${fallback}';">
-        <div>${item.name}</div>
+        <img src="${escapeHtml(safeIcon(item.icon))}" class="item-img" onerror="this.onerror=null; this.src='${FALLBACK_ICON}';">
+        <div>${escapeHtml(item.name)}</div>
         ${priceHtml}
       `;
     }
@@ -5995,11 +5530,10 @@
       grid.innerHTML = '';
       currentCase.pool.forEach((item) => {
         const div = document.createElement('div');
-        div.className = `content-item-card ${item.rarity}`;
-        const fallback = `https://via.placeholder.com/40/000000/FFFFFF?text=${encodeURIComponent(item.name[0])}`;
+        div.className = `content-item-card ${rarityClass(item.rarity)}`;
         div.innerHTML = `
-          <img src="${item.icon}" onerror="this.onerror=null; this.src='${fallback}';">
-          <div style="font-weight: bold; font-size: 10px;">${item.name}</div>
+          <img src="${escapeHtml(safeIcon(item.icon))}" onerror="this.onerror=null; this.src='${FALLBACK_ICON}';">
+          <div style="font-weight: bold; font-size: 10px;">${escapeHtml(item.name)}</div>
           <div style="color: var(--green-color);">${formatNumber(item.price)} ⭐</div>
           <div class="content-item-chance">${item.chance}%</div>
         `;
@@ -6016,27 +5550,25 @@
 
       if (type === 'my') {
         title.innerText = 'Выберите ваш предмет из инвентаря:';
-        if (inventory.length === 0) {
+        const myItems = inventory.filter(item => item && item.price > 0);
+        if (myItems.length === 0) {
           grid.innerHTML = '<div class="inventory-empty" style="grid-column:1/-1;">Инвентарь пуст</div>';
           return;
         }
 
-        // Создаем копию предметов инвентаря с сохранением их оригинального индекса
-        const myItems = inventory.map((item, originalIndex) => ({ item, originalIndex }));
         // Сортировка: вверху дешевые, внизу дорогие
-        myItems.sort((a, b) => a.item.price - b.item.price);
+        myItems.sort((a, b) => a.price - b.price);
 
-        myItems.forEach(({ item, originalIndex }) => {
+        myItems.forEach((item) => {
           const card = document.createElement('div');
-          card.className = `item-card ${item.rarity}`;
+          card.className = `item-card ${rarityClass(item.rarity)}`;
           card.innerHTML = `
-            <img src="${item.icon}" style="width:34px;height:34px;object-fit:contain;margin-bottom:2px;" onerror="this.onerror=null; this.src='https://via.placeholder.com/34';">
-            <div style="font-size:10px; font-weight:600; line-height:1.2; max-height:24px; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;">${item.name}</div>
-            <div style="font-size:10px; font-weight:bold; color:var(--green-color); margin-top:2px;">${formatNumber(item.price)} ⭐</div>
+            <img src="${escapeHtml(safeIcon(item.icon))}" style="width:34px;height:34px;object-fit:contain;margin-bottom:2px;" onerror="this.onerror=null; this.src='${FALLBACK_ICON}';">
+            <div style="font-size:10px; font-weight:600; line-height:1.2; max-height:24px; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;">${escapeHtml(item.name)}</div>
+            <div style="font-size:10px; font-weight:bold; color:var(--green-color); margin-top:2px;">${formatNumber(item.price)} ${item.currency === 'ton' ? 'PON' : '⭐'}</div>
           `;
           card.onclick = () => {
             upgradeMyItem = item;
-            upgradeMyIndex = originalIndex;
             document.getElementById('upgrade-my-slot').classList.add('filled');
             document.getElementById('upgrade-my-slot').innerHTML = getItemHTML(item);
             container.style.display = 'none';
@@ -6062,11 +5594,11 @@
 
           let chance = upgradeMyItem ? Math.round((upgradeMyItem.price / item.price) * 100) : 100;
 
-          if (upgradeMyItem && (chance > 70 || chance < 1)) {
+          if (upgradeMyItem && (chance > LIMITS.UPGRADE_MAX_CHANCE || chance < LIMITS.UPGRADE_MIN_CHANCE)) {
             return;
           }
-          if (chance > 70) chance = 70;
-          if (chance < 1) chance = 1;
+          if (chance > LIMITS.UPGRADE_MAX_CHANCE) chance = LIMITS.UPGRADE_MAX_CHANCE;
+          if (chance < LIMITS.UPGRADE_MIN_CHANCE) chance = LIMITS.UPGRADE_MIN_CHANCE;
 
           availableItems.push({ item, chance });
         });
@@ -6081,7 +5613,7 @@
 
         availableItems.forEach(({ item, chance }) => {
           const card = document.createElement('div');
-          card.className = `item-card ${item.rarity}`;
+          card.className = `item-card ${rarityClass(item.rarity)}`;
 
           card.onclick = () => {
             upgradeTargetItem = item;
@@ -6092,8 +5624,8 @@
           };
 
           card.innerHTML = `
-            <img src="${item.icon}" style="width:34px;height:34px;object-fit:contain;margin-bottom:2px;" onerror="this.onerror=null; this.src='https://via.placeholder.com/34';">
-            <div style="font-size:10px; font-weight:600; line-height:1.2; max-height:24px; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;">${item.name}</div>
+            <img src="${escapeHtml(safeIcon(item.icon))}" style="width:34px;height:34px;object-fit:contain;margin-bottom:2px;" onerror="this.onerror=null; this.src='${FALLBACK_ICON}';">
+            <div style="font-size:10px; font-weight:600; line-height:1.2; max-height:24px; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;">${escapeHtml(item.name)}</div>
             <div style="display:flex; justify-content:space-between; width:100%; padding:0 2px; font-size:9px; margin-top:2px;">
               <span style="color:var(--green-color); font-weight:bold;">${formatNumber(item.price)} ⭐</span>
               <span style="color:var(--accent-color); font-weight:bold;">${chance}%</span>
@@ -6127,8 +5659,8 @@
       window.currentUpgradeChance = chance;
     }
 
-    function startUpgrade() {
-      if (!upgradeMyItem || !upgradeTargetItem) return;
+    async function startUpgrade() {
+      if (!upgradeMyItem || !upgradeTargetItem || isUpgrading) return;
       initAudio();
 
       const btn = document.getElementById('btnUpgrade');
@@ -6139,12 +5671,21 @@
       setActionLock(true);
       resText.innerText = 'Вращается стрелочка...';
 
-      inventory.splice(upgradeMyIndex, 1);
+      // Результат определяет сервер; колесо лишь показывает его
+      let data;
+      try {
+        data = await api('upgrade', { uid: upgradeMyItem.uid, targetName: upgradeTargetItem.name });
+      } catch (e) {
+        apiErrorToast(e);
+        resText.innerText = '';
+        isUpgrading = false;
+        setActionLock(false);
+        resetUpgradeSlots();
+        return;
+      }
 
-      const roll = Math.random() * 100;
-      const success = roll <= window.currentUpgradeChance;
-
-      const chance = window.currentUpgradeChance;
+      const success = !!data.success;
+      const chance = data.chance || window.currentUpgradeChance || 1;
       const successDeg = (chance / 100) * 360;
 
       let randomStop;
@@ -6166,12 +5707,10 @@
       wheelArrow.style.transform = `rotate(${totalRotation}deg)`;
 
       setTimeout(() => {
-        if (success) {
+        if (success && data.item) {
           playWinSound();
-          const wonItem = { ...upgradeTargetItem, id: Date.now() };
-          inventory.unshift(wonItem);
-          unlockBestiaryItem(wonItem);
-          resText.innerHTML = `<span style="color: var(--green-color);">Успех! Вы апгрейднули предмет до ${wonItem.name}!</span>`;
+          unlockBestiaryItem(data.item);
+          resText.innerHTML = `<span style="color: var(--green-color);">Успех! Вы апгрейднули предмет до ${escapeHtml(data.item.name)}!</span>`;
           if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         } else {
           playSellSound();
@@ -6179,7 +5718,6 @@
           if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('error');
         }
 
-        syncUserData();
         resetUpgradeSlots();
         btn.disabled = false;
         isUpgrading = false;
@@ -6189,7 +5727,6 @@
 
     function resetUpgradeSlots() {
       upgradeMyItem = null;
-      upgradeMyIndex = null;
       upgradeTargetItem = null;
       const wheelArrow = document.getElementById('upgradeWheelArrow');
       wheelArrow.style.transition = 'none';
@@ -6273,15 +5810,7 @@
     // ==========================================
     // --- TON BANK & TON SHOP ---
     // ==========================================
-    const TON_BANK_TOTAL = 100000;
 
-    const TON_PACKAGES = [
-      { amount: 1, priceStars: 10000000, save: null, label: null },
-      { amount: 10, priceStars: 95000000, save: '5%', label: null },
-      { amount: 50, priceStars: 450000000, save: '10%', label: null },
-      { amount: 100, priceStars: 800000000, save: '20%', label: null },
-      { amount: 500, priceStars: 3500000000, save: '30%', label: 'ВЫГОДНО' },
-    ];
 
     async function loadTonBank() {
       try {
@@ -6334,59 +5863,31 @@
           </div>
           <div class="ton-pkg-price">${formatNumber(pkg.priceStars)} ⭐</div>
           ${pkg.save ? `<div class="ton-pkg-save">Скидка ${pkg.save}</div>` : '<div style="height:14px"></div>'}
-          <button class="btn-buy-ton" onclick="buyTon(${pkg.amount}, ${pkg.priceStars})">Купить</button>
+          <button class="btn-buy-ton" onclick="buyTon(${pkg.amount})">Купить</button>
         `;
         packagesGrid.appendChild(card);
       });
     }
 
-    async function buyTon(amount, priceStars) {
-      if (balance < priceStars) {
-        showToast(`❌ Недостаточно ⭐! Нужно ${formatNumber(priceStars)} ⭐`, 'error');
+    async function buyTon(amount) {
+      const pkg = TON_PACKAGES.find(p => p.amount === amount);
+      if (!pkg) return;
+      if (balance < pkg.priceStars) {
+        showToast(`❌ Недостаточно ⭐! Нужно ${formatNumber(pkg.priceStars)} ⭐`, 'error');
         return;
       }
-      const remaining = tonBankRemaining !== null ? tonBankRemaining : 0;
-      if (remaining < amount) {
-        showToast('❌ В банке недостаточно PON. Попробуйте меньший пакет.', 'error');
-        return;
-      }
-
-      // Списываем ⭐ у игрока, выдаём PON
-      balance -= priceStars;
-      tonBalance += amount;
-      tonBankRemaining -= amount;
-      updateBalanceUI();
-      renderTonShop();
-
-      showToast(`💎 +${formatNumber(amount)} PON! Куплено за ${formatNumber(priceStars)} ⭐`, 'success');
-
-      // Атомарное обновление банка в Supabase
       try {
-        await supabaseClient
-          .from('ton_bank')
-          .update({ remaining: tonBankRemaining })
-          .eq('id', 1);
+        const data = await api('buy_ton', { amount });
+        if (typeof data.bankRemaining === 'number') tonBankRemaining = data.bankRemaining;
+        renderTonShop();
+        showToast(`💎 +${formatNumber(amount)} PON! Куплено за ${formatNumber(pkg.priceStars)} ⭐`, 'success');
       } catch (e) {
-        console.warn('ton_bank sync error:', e);
+        apiErrorToast(e);
+        loadTonBank();
       }
-
-      await syncUserData();
     }
 
     // Возврат TON в банк (вызывается при трате)
-    async function returnTonToBank(amount) {
-      if (tonBankRemaining === null) tonBankRemaining = TON_BANK_TOTAL;
-      tonBankRemaining = Math.min(TON_BANK_TOTAL, tonBankRemaining + amount);
-      try {
-        await supabaseClient
-          .from('ton_bank')
-          .update({ remaining: tonBankRemaining })
-          .eq('id', 1);
-      } catch (e) {
-        console.warn('ton_bank return sync error:', e);
-      }
-    }
-
     // --- МАГАЗИН ОБОЕВ ДЛЯ ВИТРИНЫ (WALLPAPERS MARKET) ---
     async function buyWallpaper(wpId) {
       const wp = WALLPAPERS.find(w => w.id === wpId);
@@ -6408,37 +5909,46 @@
       }
 
       initAudio();
-      balance -= wp.price;
-      purchasedWallpapers.push(wpId);
-      equippedWallpaper = wpId;
-
-      updateBalanceUI();
-      playWinSound();
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      showToast(`🎉 Вы купили фон "${wp.name}"! Он установлен на вашу витрину.`, 'success');
-
-      await syncUserData();
+      try {
+        await api('buy_wallpaper', { id: wpId });
+        playWinSound();
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        showToast(`🎉 Вы купили фон "${wp.name}"! Он установлен на вашу витрину.`, 'success');
+      } catch (e) {
+        apiErrorToast(e);
+      }
       renderWallpapersMarket();
+    }
+
+    function wallpaperName(wpId) {
+      const wp = WALLPAPERS.find(w => w.id === wpId);
+      return wp ? wp.name : wpId;
     }
 
     async function equipWallpaper(wpId) {
       initAudio();
       playClickSound();
-      equippedWallpaper = wpId;
-      await syncUserData();
+      try {
+        await api('equip_wallpaper', { id: wpId });
+        showToast(`🖼️ Фон "${wallpaperName(wpId)}" надет на витрину!`, 'success');
+      } catch (e) {
+        apiErrorToast(e);
+      }
       renderWallpapersMarket();
       renderShowcase(true, null, equippedWallpaper);
-      showToast(`🖼️ Фон "${wpId}" надет на витрину!`, 'success');
     }
 
     async function unequipWallpaper() {
       initAudio();
       playClickSound();
-      equippedWallpaper = null;
-      await syncUserData();
+      try {
+        await api('equip_wallpaper', { id: null });
+        showToast('🖼️ Установлен стандартный фон витрины', 'info');
+      } catch (e) {
+        apiErrorToast(e);
+      }
       renderWallpapersMarket();
       renderShowcase(true, null, equippedWallpaper);
-      showToast('🖼️ Установлен стандартный фон витрины', 'info');
     }
 
     function renderWallpapersMarket() {
@@ -6567,11 +6077,11 @@
           const slot = document.createElement('div');
           const item = showcase[i];
           if (item) {
-            slot.className = 'showcase-slot filled ' + item.rarity;
+            slot.className = 'showcase-slot filled ' + rarityClass(item.rarity);
             slot.style.height = '85px';
             slot.style.padding = '6px';
             slot.innerHTML = `
-              <img src="${item.icon}" style="width:48px; height:48px; object-fit:contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));">
+              <img src="${escapeHtml(safeIcon(item.icon))}" style="width:48px; height:48px; object-fit:contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.5));">
             `;
             slot.onclick = () => openShowcaseItemModal(item, i, false);
           } else {
@@ -6610,27 +6120,33 @@
     async function equipWallpaperFromModal(wpId) {
       initAudio();
       playClickSound();
-      equippedWallpaper = wpId;
-      await syncUserData();
+      try {
+        await api('equip_wallpaper', { id: wpId });
+        showToast(`🖼️ Фон "${wallpaperName(wpId)}" надет на витрину!`, 'success');
+      } catch (e) {
+        apiErrorToast(e);
+      }
       renderShowcase(true, null, equippedWallpaper);
       renderShowcaseWardrobe();
       if (document.getElementById('tab-market').classList.contains('active')) {
         renderWallpapersMarket();
       }
-      showToast(`🖼️ Фон "${wpId}" надет на витрину!`, 'success');
     }
 
     async function unequipWallpaperFromModal() {
       initAudio();
       playClickSound();
-      equippedWallpaper = null;
-      await syncUserData();
+      try {
+        await api('equip_wallpaper', { id: null });
+        showToast('🖼️ Установлен стандартный фон витрины', 'info');
+      } catch (e) {
+        apiErrorToast(e);
+      }
       renderShowcase(true, null, equippedWallpaper);
       renderShowcaseWardrobe();
       if (document.getElementById('tab-market').classList.contains('active')) {
         renderWallpapersMarket();
       }
-      showToast('🖼️ Установлен стандартный фон витрины', 'info');
     }
 
     function renderShowcaseWardrobe() {
@@ -6734,91 +6250,6 @@
       showToast('📋 Ссылка скопирована!', 'success');
     }
 
-    async function creditReferrer(refId, newUserId, newUserName) {
-      try {
-        const cleanRefId = String(refId).trim();
-        const cleanNewUserId = String(newUserId).trim();
-
-        // Нельзя пригласить самого себя
-        if (cleanRefId === cleanNewUserId) return;
-
-        // Защита: проверяем, не был ли этот пользователь уже ранее зафиксирован в рефералах
-        const { data: existingRef } = await supabaseClient
-          .from('referrals')
-          .select('id')
-          .eq('referee_id', cleanNewUserId)
-          .maybeSingle();
-
-        if (existingRef) {
-          console.log('Пользователь уже зарегистрирован как реферал:', cleanNewUserId);
-          return;
-        }
-
-        const { data: refUser } = await supabaseClient
-          .from('users')
-          .select('balance, autumn_leaves, referrals_count, referrals_earnings')
-          .eq('user_id', cleanRefId)
-          .maybeSingle();
-
-        // Прогрессивная награда в листиках:
-        // 1-й друг → +100 🍂
-        // 2-й друг → +150 🍂
-        // 3-й друг → +200 🍂 и т.д.
-        const currentCount = (refUser && refUser.referrals_count) ? Number(refUser.referrals_count) : 0;
-        const reward = 100 + currentCount * 50; // N-й друг = 100 + (N-1)*50 🍂
-
-        if (refUser) {
-          const newLeaves = (Number(refUser.autumn_leaves) || 0) + reward;
-          const newCount = currentCount + 1;
-          const newEarned = (Number(refUser.referrals_earnings) || 0) + reward;
-
-          const updatePayload = {
-            autumn_leaves: newLeaves,
-            referrals_count: newCount,
-            referrals_earnings: newEarned
-          };
-
-          const { error: updateErr } = await supabaseClient
-            .from('users')
-            .update(updatePayload)
-            .eq('user_id', cleanRefId);
-
-          if (updateErr && updateErr.message && updateErr.message.includes('autumn_leaves')) {
-            await supabaseClient
-              .from('users')
-              .update({
-                referrals_count: newCount,
-                referrals_earnings: newEarned
-              })
-              .eq('user_id', cleanRefId);
-          }
-
-          if (cleanRefId === String(userId)) {
-            autumnLeaves = newLeaves;
-            localStorage.setItem('autumn_leaves_balance', autumnLeaves.toString());
-            localStorage.setItem('opencaser_autumn_leaves_' + userId, autumnLeaves.toString());
-            updateBalanceUI();
-          }
-        }
-
-        // Фиксируем запись в таблице referrals
-        const { error: refErr } = await supabaseClient
-          .from('referrals')
-          .insert([{
-            referrer_id: cleanRefId,
-            referee_id: String(newUserId),
-            referee_name: newUserName || 'Друг',
-            reward_stars: reward
-          }]);
-
-        if (refErr) {
-          console.warn('Внимание: запись в referrals (проверьте RLS политики):', refErr.message || refErr);
-        }
-      } catch (e) {
-        console.warn('Ошибка начисления реферального бонуса:', e);
-      }
-    }
-
     async function loadReferralsData() {
       const countEl = document.getElementById('refCount');
       const earnedEl = document.getElementById('refEarned');
@@ -6829,25 +6260,9 @@
       }
 
       try {
-        const { data: userData } = await supabaseClient
-          .from('users')
-          .select('autumn_leaves, referrals_count, referrals_earnings')
-          .eq('user_id', userId)
-          .maybeSingle();
-
-        const count = userData?.referrals_count || 0;
-        const earned = userData?.referrals_earnings || 0;
-
-        // Синхронизируем баланс листиков, если в БД он больше локального
-        if (userData && userData.autumn_leaves !== undefined && userData.autumn_leaves > autumnLeaves) {
-          autumnLeaves = userData.autumn_leaves;
-          localStorage.setItem('autumn_leaves_balance', autumnLeaves.toString());
-          localStorage.setItem('opencaser_autumn_leaves_' + userId, autumnLeaves.toString());
-          updateBalanceUI();
-        }
-
-        if (countEl) countEl.innerText = formatNumber(count);
-        if (earnedEl) earnedEl.innerText = `${formatNumber(earned)} 🍂`;
+        await refreshState();
+        if (countEl) countEl.innerText = formatNumber(referralsCount);
+        if (earnedEl) earnedEl.innerText = `${formatNumber(referralsEarnings)} 🍂`;
 
         const { data: refs, error } = await supabaseClient
           .from('referrals')
@@ -6872,8 +6287,8 @@
               <div style="display: flex; align-items: center; gap: 8px;">
                 <span style="font-size: 20px;">👤</span>
                 <div>
-                  <div style="font-size: 13px; font-weight: bold;">${r.referee_name || 'Друг'}</div>
-                  <div style="font-size: 10px; color: var(--text-muted);">${dateStr}</div>
+                  <div style="font-size: 13px; font-weight: bold;">${escapeHtml(r.referee_name || 'Друг')}</div>
+                  <div style="font-size: 10px; color: var(--text-muted);">${escapeHtml(dateStr)}</div>
                 </div>
               </div>
               <div style="font-size: 13px; font-weight: 800; color: #f59e0b;">+${formatNumber(r.reward_stars || 100)} 🍂</div>
@@ -6978,7 +6393,7 @@
           const c = casesData[k];
           let cTotal = c.pool.length;
           let cUnlocked = c.pool.filter(it => window.unlockedBestiaryItems.has(it.name)).length;
-          chipsHtml += `<div class="bestiary-filter-chip ${currentBestiaryFilter === k ? 'active' : ''}" onclick="renderBestiary('${k}')">${c.name} (${cUnlocked}/${cTotal})</div>`;
+          chipsHtml += `<div class="bestiary-filter-chip ${currentBestiaryFilter === k ? 'active' : ''}" onclick="renderBestiary('${k}')">${escapeHtml(c.name)} (${cUnlocked}/${cTotal})</div>`;
         });
         filterRow.innerHTML = chipsHtml;
       }
@@ -6999,7 +6414,7 @@
 
         caseSec.innerHTML = `
           <div class="bestiary-case-header">
-            <span>${c.name}</span>
+            <span>${escapeHtml(c.name)}</span>
             <span style="font-size: 11px; color: #94a3b8;">${cUnlocked} / ${cTotal}</span>
           </div>
           <div class="bestiary-grid" id="bestiaryGrid_${k}"></div>
@@ -7013,12 +6428,12 @@
 
           if (isUnlocked) {
             itemDiv.innerHTML = `
-              <img src="${item.icon}" style="width: 36px; height: 36px; object-fit: contain;" onerror="this.onerror=null; this.src='https://via.placeholder.com/36';">
-              <div class="bestiary-item-name" title="${item.name}">${item.name}</div>
+              <img src="${escapeHtml(safeIcon(item.icon))}" style="width: 36px; height: 36px; object-fit: contain;" onerror="this.onerror=null; this.src='${FALLBACK_ICON}';">
+              <div class="bestiary-item-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</div>
             `;
           } else {
             itemDiv.innerHTML = `
-              <img src="${item.icon}" style="width: 36px; height: 36px; object-fit: contain;">
+              <img src="${escapeHtml(safeIcon(item.icon))}" style="width: 36px; height: 36px; object-fit: contain;">
               <div class="bestiary-lock-mark">?</div>
               <div class="bestiary-item-name" style="color: #64748b;">???</div>
             `;
@@ -7031,15 +6446,6 @@
     }
 
     // --- РЕЖИМ FUSE (СЛИЯНИЕ В NFT) ---
-    const RAINBOW_COLORS = [
-      { id: 'red', name: 'Красный', hex: '#ef4444', glow: 'rgba(239, 68, 68, 0.6)' },
-      { id: 'orange', name: 'Оранжевый', hex: '#f97316', glow: 'rgba(249, 115, 22, 0.6)' },
-      { id: 'yellow', name: 'Жёлтый', hex: '#eab308', glow: 'rgba(234, 179, 8, 0.6)' },
-      { id: 'green', name: 'Зелёный', hex: '#22c55e', glow: 'rgba(34, 197, 94, 0.6)' },
-      { id: 'cyan', name: 'Голубой', hex: '#06b6d4', glow: 'rgba(6, 182, 212, 0.6)' },
-      { id: 'blue', name: 'Синий', hex: '#3b82f6', glow: 'rgba(59, 130, 246, 0.6)' },
-      { id: 'violet', name: 'Фиолетовый', hex: '#a855f7', glow: 'rgba(168, 85, 247, 0.6)' }
-    ];
 
     function generateUniqueNftId() {
       let existingIds = new Set();
@@ -7066,8 +6472,8 @@
           slotEl.className = 'fuse-slot fuse-slot-' + i + ' filled';
           slotEl.innerHTML = `
             <div class="fuse-slot-del">✕</div>
-            <img src="${item.icon}" style="width: 32px; height: 32px; object-fit: contain; margin-bottom: 2px;" onerror="this.onerror=null; this.src='https://via.placeholder.com/32';">
-            <div style="font-size: 8px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff;">${item.name}</div>
+            <img src="${escapeHtml(safeIcon(item.icon))}" style="width: 32px; height: 32px; object-fit: contain; margin-bottom: 2px;" onerror="this.onerror=null; this.src='${FALLBACK_ICON}';">
+            <div style="font-size: 8px; font-weight: 700; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #fff;">${escapeHtml(item.name)}</div>
           `;
         } else {
           slotEl.className = 'fuse-slot fuse-slot-' + i;
@@ -7086,7 +6492,7 @@
       if (isReady) {
         const sample = fuseSlots[0];
         if (infoTitle) infoTitle.innerText = `Готово к слиянию: 5x ${sample.name}`;
-        let estPon = sample.currency === 'ton' ? Math.max(1, sample.price * 5) : Math.max(1, Math.round(sample.price / 10000000));
+        let estPon = Math.max(1, Math.round(sample.price / LIMITS.NFT_STAR_DIVISOR));
         if (infoDesc) infoDesc.innerText = `Будет создан уникальный NFT с 1 из 7 цветов радуги. Цена в PON: ~${formatNumber(estPon)} PON`;
       } else if (selectedFuseItemName) {
         const currentCount = fuseSlots.filter(Boolean).length;
@@ -7104,7 +6510,7 @@
 
       const groups = {};
       inventory.forEach(it => {
-        if (!it || it.isNft) return; // NFT нельзя повторно фьюзить
+        if (!it || it.isNft || it.unknown) return; // NFT нельзя повторно фьюзить
         if (!groups[it.name]) {
           groups[it.name] = { item: it, count: 0, items: [] };
         }
@@ -7133,8 +6539,8 @@
         card.className = 'fuse-stack-card' + (isReadyGroup ? ' ready' : '');
         card.innerHTML = `
           <div class="fuse-stack-badge">x${g.count}</div>
-          <img src="${g.item.icon}" style="width: 36px; height: 36px; object-fit: contain; margin: 4px 0 2px 0;" onerror="this.onerror=null; this.src='https://via.placeholder.com/36';">
-          <div style="font-size: 9.5px; font-weight: 700; max-height: 24px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15; color: #fff;">${name}</div>
+          <img src="${escapeHtml(safeIcon(g.item.icon))}" style="width: 36px; height: 36px; object-fit: contain; margin: 4px 0 2px 0;" onerror="this.onerror=null; this.src='${FALLBACK_ICON}';">
+          <div style="font-size: 9.5px; font-weight: 700; max-height: 24px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.15; color: #fff;">${escapeHtml(name)}</div>
           <div style="font-size: 8.5px; font-weight: bold; margin-top: 4px; color: ${isReadyGroup ? '#22c55e' : 'var(--text-muted)'};">
             ${isReadyGroup ? 'ГОТОВО ✨' : 'Ещё ' + (5 - g.count) + ' шт'}
           </div>
@@ -7152,7 +6558,7 @@
 
     function selectFuseGroup(itemName) {
       if (isFusing) return;
-      const matchingItems = inventory.filter(it => it && !it.isNft && it.name === itemName);
+      const matchingItems = inventory.filter(it => it && !it.isNft && !it.unknown && it.name === itemName);
       if (matchingItems.length < 5) {
         showToast('Недостаточно предметов для слияния (нужно 5)', 'error');
         return;
@@ -7180,14 +6586,29 @@
         return;
       }
 
-      const sampleItem = fuseSlots[0];
-      const targetName = sampleItem.name;
+      const targetName = fuseSlots[0].name;
 
       isFusing = true;
       const btn = document.getElementById('btnFuseAction');
       if (btn) btn.disabled = true;
       setActionLock(true);
       initAudio();
+
+      // NFT создаёт сервер (цвет, номер и цена — не на клиенте)
+      let nftItem;
+      try {
+        const data = await api('fuse', { name: targetName });
+        nftItem = data.nft;
+      } catch (e) {
+        apiErrorToast(e);
+        isFusing = false;
+        setActionLock(false);
+        fuseSlots = [null, null, null, null, null];
+        selectedFuseItemName = null;
+        renderFuseScreen();
+        return;
+      }
+      const chosenColor = RAINBOW_COLORS.find(c => c.hex === nftItem.nftColor) || RAINBOW_COLORS[0];
 
       const altar = document.getElementById('fuseAltarContainer');
       if (altar) altar.classList.add('fuse-animating');
@@ -7214,47 +6635,9 @@
         }
       }, 600);
 
-      setTimeout(async () => {
+      setTimeout(() => {
         try {
           clearInterval(chargeInterval);
-
-          // Удаляем ровно 5 предметов с этим именем из инвентаря
-          let removed = 0;
-          inventory = inventory.filter(it => {
-            if (removed < 5 && it && !it.isNft && it.name === targetName) {
-              removed++;
-              return false;
-            }
-            return true;
-          });
-
-          // Выбираем 1 из 7 цветов радуги
-          const chosenColor = RAINBOW_COLORS[Math.floor(Math.random() * RAINBOW_COLORS.length)] || RAINBOW_COLORS[0];
-          const nftId = generateUniqueNftId();
-
-          // Конвертация цены в PON
-          let nftPrice = 0;
-          if (sampleItem.currency === 'ton') {
-            nftPrice = Math.max(1, (sampleItem.price || 1) * 5);
-          } else {
-            nftPrice = Math.max(1, Math.round((sampleItem.price || 10000000) / 10000000));
-          }
-
-          const nftItem = {
-            id: Date.now() + Math.random(),
-            name: sampleItem.name,
-            rarity: sampleItem.rarity || 'legendary',
-            icon: sampleItem.icon,
-            price: nftPrice,
-            currency: 'ton',
-            isNft: true,
-            nftId: nftId,
-            nftColor: chosenColor.hex,
-            nftColorName: chosenColor.name,
-            nftColorGlow: chosenColor.glow
-          };
-
-          inventory.unshift(nftItem);
           unlockBestiaryItem(nftItem);
 
           playWinSound();
@@ -7265,13 +6648,11 @@
           selectedFuseItemName = null;
 
           updateBalanceUI();
-          syncUserData().catch(() => {});
 
           // Показываем модальное окно успешного создания NFT
           showFuseSuccessModal(nftItem, chosenColor);
         } catch (err) {
           console.error('Fuse error:', err);
-          showToast('Произошла ошибка при слиянии: ' + err.message, 'error');
         } finally {
           if (altar) altar.classList.remove('fuse-animating');
           for (let i = 0; i < 5; i++) {
@@ -7304,8 +6685,8 @@
         preview.style.border = `2px solid ${colorObj.hex}`;
         preview.style.boxShadow = `0 0 30px ${colorObj.glow}`;
         preview.innerHTML = `
-          <div class="nft-badge-tag" style="background: ${colorObj.hex};">${nftItem.nftId}</div>
-          <img src="${nftItem.icon}" style="width: 70px; height: 70px; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.6));" onerror="this.onerror=null; this.src='https://via.placeholder.com/70';">
+          <div class="nft-badge-tag" style="background: ${safeColor(colorObj.hex)};">${escapeHtml(nftItem.nftId)}</div>
+          <img src="${escapeHtml(safeIcon(nftItem.icon))}" style="width: 70px; height: 70px; object-fit: contain; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.6));" onerror="this.onerror=null; this.src='${FALLBACK_ICON}';">
         `;
       }
 
@@ -7474,7 +6855,8 @@
       openBtn.innerText = totalPrice > 0 ? `Открыть кейс${qtySuffix} (${formatNumber(totalPrice)} ${sym})` : `Открыть кейс${qtySuffix} (Бесплатно)`;
     }
 
-    function openCase() {
+    async function openCase() {
+      if (isSpinning) return;
       initAudio();
 
       const totalPrice = currentCase.price * selectedQuantity;
@@ -7497,34 +6879,31 @@
         }
       }
 
-      if (selectedQuantity === 1) {
-        openSingleCase();
-      } else {
-        openMultipleCases(selectedQuantity);
-      }
-    }
-
-    function openSingleCase() {
+      const caseKey = Object.keys(casesData).find(k => casesData[k] === currentCase);
       setLockState(true);
       quickSellBtn.style.display = 'none';
       resultText.innerText = '';
 
-      if (isLeavesCase()) {
-        autumnLeaves -= currentCase.price;
-        localStorage.setItem('autumn_leaves_balance', autumnLeaves.toString());
-        localStorage.setItem('opencaser_autumn_leaves_' + userId, autumnLeaves.toString());
-      } else if (isTonCase()) {
-        tonBalance -= currentCase.price;
-        if (typeof returnTonToBank === 'function') returnTonToBank(currentCase.price);
-        localStorage.setItem('opencaser_ton_balance_' + userId, tonBalance);
-      } else {
-        balance -= currentCase.price;
+      // Выигрыш определяет сервер; рулетка только красиво его показывает
+      let data;
+      try {
+        data = await api('open_case', { caseKey, qty: selectedQuantity });
+      } catch (e) {
+        setLockState(false);
+        resultText.innerText = e.message;
+        apiErrorToast(e);
+        return;
       }
-      updateBalanceUI();
-      syncUserData();
 
-      const winningItem = getRandomItem();
-      generateTape(winningItem);
+      if (data.items.length === 1) {
+        openSingleCase(data.items[0]);
+      } else {
+        openMultipleCases(data.items);
+      }
+    }
+
+    function openSingleCase(wonItem) {
+      generateTape(wonItem);
       tape.offsetHeight;
 
       const targetIndex = 44;
@@ -7538,13 +6917,9 @@
       startSpinAudio();
 
       setTimeout(() => {
-        const wonItem = { ...winningItem, id: Date.now() };
-        inventory.unshift(wonItem);
-        lastWonItemIndex = 0;
+        lastWonItemUid = wonItem.uid;
 
         playWinSound();
-        syncUserData();
-
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
 
         resultText.innerText = `Выбито: ${wonItem.name}!`;
@@ -7596,38 +6971,16 @@
       tapeEl.style.transform = `translateX(-${targetPosition}px)`;
     }
 
-    function openMultipleCases(qty) {
-      setLockState(true);
-      quickSellBtn.style.display = 'none';
-      resultText.innerText = '';
-
-      const totalPrice = currentCase.price * qty;
-      if (isLeavesCase()) {
-        autumnLeaves -= totalPrice;
-        localStorage.setItem('autumn_leaves_balance', autumnLeaves.toString());
-        localStorage.setItem('opencaser_autumn_leaves_' + userId, autumnLeaves.toString());
-      } else if (isTonCase()) {
-        tonBalance -= totalPrice;
-        if (typeof returnTonToBank === 'function') returnTonToBank(totalPrice);
-        localStorage.setItem('opencaser_ton_balance_' + userId, tonBalance);
-      } else {
-        balance -= totalPrice;
-      }
-      updateBalanceUI();
-      syncUserData();
-
+    function openMultipleCases(wonItems) {
       document.getElementById('singleRouletteWrapper').style.display = 'none';
       const multiContainer = document.getElementById('multiRouletteContainer');
       multiContainer.style.display = 'flex';
-      generateMultiRoulettes(qty);
+      generateMultiRoulettes(wonItems.length);
 
       const MINI_CARD_WIDTH = 84; // 74px card + 10px margin-right, matches .item-card.mini-card CSS
-      const wonItems = [];
 
       multiTapeRefs.forEach((ref, i) => {
-        const winningItem = getRandomItem();
-        wonItems.push({ ...winningItem, id: Date.now() + i });
-        buildTapeCards(ref.tape, winningItem, true);
+        buildTapeCards(ref.tape, wonItems[i], true);
       });
 
       // Trigger all tapes together so every case spins simultaneously
@@ -7640,10 +6993,7 @@
       startSpinAudio();
 
       setTimeout(() => {
-        wonItems.forEach((wonItem) => inventory.unshift(wonItem));
-
         playWinSound();
-        syncUserData();
         if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
 
         multiContainer.style.display = 'none';
@@ -7665,13 +7015,13 @@
 
       items.forEach((item) => {
         total += item.price;
-        lastMultiOpenIds.push(item.id);
+        lastMultiOpenIds.push(item.uid);
 
         const div = document.createElement('div');
-        div.className = `content-item-card ${item.rarity}`;
+        div.className = `content-item-card ${rarityClass(item.rarity)}`;
         div.innerHTML = `
-          <img src="${item.icon}">
-          <div style="font-weight: bold; font-size: 10px;">${item.name}</div>
+          <img src="${escapeHtml(safeIcon(item.icon))}">
+          <div style="font-weight: bold; font-size: 10px;">${escapeHtml(item.name)}</div>
           <div style="color: var(--green-color);">${formatNumber(item.price)} ⭐</div>
         `;
         grid.appendChild(div);
@@ -7686,65 +7036,52 @@
       lastMultiOpenIds = [];
     }
 
-    function sellAllMultiOpenItems() {
+    async function sellAllMultiOpenItems() {
       if (lastMultiOpenIds.length === 0) { closeMultiOpenModal(); return; }
-
-      let total = 0;
-      lastMultiOpenIds.forEach((id) => {
-        const idx = inventory.findIndex((it) => it.id === id);
-        if (idx !== -1) {
-          total += inventory[idx].price;
-          inventory.splice(idx, 1);
-        }
-      });
-
-      balance += total;
-      updateBalanceUI();
-      syncUserData();
-      playSellSound();
-      if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      showToast(`Продано за +${formatNumber(total)} ⭐`, 'success');
+      const uids = lastMultiOpenIds.slice();
       closeMultiOpenModal();
-    }
-
-    function sellLatestItem() {
-      if (lastWonItemIndex !== null && inventory.length > 0) {
+      try {
+        const data = await api('sell', { uids });
         playSellSound();
-        const soldItem = inventory.shift();
-        balance += soldItem.price;
-        updateBalanceUI();
-        syncUserData();
-
-        resultText.innerText = `Продано за +${formatNumber(soldItem.price)} ⭐`;
-        quickSellBtn.style.display = 'none';
-        lastWonItemIndex = null;
+        if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        showToast(`Продано за +${formatNumber(data.stars)} ⭐`, 'success');
+      } catch (e) {
+        apiErrorToast(e);
       }
     }
 
-    function sellAllInventory() {
+    async function sellLatestItem() {
+      if (!lastWonItemUid) return;
+      const uid = lastWonItemUid;
+      lastWonItemUid = null;
+      quickSellBtn.style.display = 'none';
+      try {
+        const data = await api('sell', { uids: [uid] });
+        playSellSound();
+        resultText.innerText = `Продано за +${formatNumber(data.stars)} ⭐`;
+      } catch (e) {
+        apiErrorToast(e);
+      }
+    }
+
+    async function sellAllInventory() {
       if (inventory.length === 0) {
         showToast('Инвентарь пуст!', 'error');
         return;
       }
 
-      let totalStars = 0;
-      let totalPon = 0;
-      inventory.forEach(item => {
-        if (item.currency === 'ton') {
-          totalPon += item.price;
-        } else {
-          totalStars += item.price;
-        }
-      });
-
-      inventory = [];
-      balance += totalStars;
-      tonBalance += totalPon;
-      localStorage.setItem('opencaser_ton_balance_' + userId, tonBalance);
+      let data;
+      try {
+        data = await api('sell_all');
+      } catch (e) {
+        apiErrorToast(e);
+        return;
+      }
+      const totalStars = data.stars || 0;
+      const totalPon = data.ton || 0;
 
       // Сброс слота апгрейда, если там был предмет
       upgradeMyItem = null;
-      upgradeMyIndex = null;
       upgradeTargetItem = null;
       const mySlot = document.getElementById('upgrade-my-slot');
       if (mySlot) {
@@ -7758,8 +7095,6 @@
       }
       if (typeof updateUpgradeChance === 'function') updateUpgradeChance();
 
-      updateBalanceUI();
-      syncUserData();
       playSellSound();
       if (tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
       let msg = 'Весь инвентарь продан!';
@@ -7778,7 +7113,7 @@
         inventory.sort((a, b) => b.price - a.price);
       }
       renderInventory();
-      syncUserData();
+      api('sort_inventory', { order }).catch(() => { });
     }
 
     function updateSortButtonsUI() {
@@ -7801,11 +7136,12 @@
       list.innerHTML = '';
       inventory.forEach((item, index) => {
         const card = document.createElement('div');
-        card.className = `item-card ${item.rarity}` + (item.isNft ? ' is-nft-card' : '');
+        card.className = `item-card ${rarityClass(item.rarity)}` + (item.isNft ? ' is-nft-card' : '');
         if (item.isNft && item.nftColor) {
-          card.style.borderColor = item.nftColor;
-          card.style.boxShadow = '0 0 12px ' + (item.nftColorGlow || item.nftColor + '55');
-          card.style.background = 'radial-gradient(circle at top, ' + item.nftColor + '28, #1c1d2a 80%)';
+          const color = safeColor(item.nftColor);
+          card.style.borderColor = color;
+          card.style.boxShadow = '0 0 12px ' + color + '99';
+          card.style.background = 'radial-gradient(circle at top, ' + color + '28, #1c1d2a 80%)';
         }
         card.innerHTML = getItemHTML(item);
         card.onclick = () => openModal(index);
@@ -7816,6 +7152,7 @@
     function openModal(index) {
       selectedInventoryIndex = index;
       const item = inventory[index];
+      if (!item) return;
 
       document.getElementById('modalTitle').innerText = item.name + (item.isNft ? ` [${item.nftId}]` : '');
       if (item.currency === 'ton') {
@@ -7825,7 +7162,7 @@
       }
 
       const preview = document.getElementById('modalPreview');
-      preview.className = `modal-item-preview ${item.rarity}`;
+      preview.className = `modal-item-preview ${rarityClass(item.rarity)}`;
       preview.innerHTML = getItemHTML(item);
 
       document.getElementById('itemModal').classList.add('active');
@@ -7836,24 +7173,19 @@
       selectedInventoryIndex = null;
     }
 
-    function sellSelectedItem() {
-      if (selectedInventoryIndex !== null) {
+    async function sellSelectedItem() {
+      if (selectedInventoryIndex === null) return;
+      const item = inventory[selectedInventoryIndex];
+      closeModal();
+      if (!item) return;
+      try {
+        const data = await api('sell', { uids: [item.uid] });
         playSellSound();
-        const item = inventory[selectedInventoryIndex];
-        if (item.currency === 'ton') {
-          tonBalance += item.price;
-          localStorage.setItem('opencaser_ton_balance_' + userId, tonBalance);
-          showToast(`Предмет продан за +${formatNumber(item.price)} PON!`, 'success');
-        } else {
-          balance += item.price;
-        }
-        inventory.splice(selectedInventoryIndex, 1);
-
-        updateBalanceUI();
-        syncUserData();
-        closeModal();
-        renderInventory();
+        if (data.ton > 0) showToast(`Предмет продан за +${formatNumber(data.ton)} PON!`, 'success');
+      } catch (e) {
+        apiErrorToast(e);
       }
+      renderInventory();
     }
 
     // --- Звук нажатия на любую кнопку/карточку в приложении ---
@@ -7898,18 +7230,25 @@
         }
       }, intervalMs);
 
+      // Профиль загружается с сервера. Без него играть нельзя — иначе показали бы «пустой» баланс.
+      let loadError = null;
+      const minDelay = new Promise(resolve => setTimeout(resolve, 4500));
       try {
-        const minDelay = new Promise(resolve => setTimeout(resolve, 4500));
-        const dataLoad = loadUserData().catch(err => {
-          console.warn('loadUserData error:', err);
-        });
-        // Гарантия: максимум 5.5 сек и экран обязательно завершит загрузку
-        await Promise.race([
-          Promise.all([minDelay, dataLoad]),
-          new Promise(resolve => setTimeout(resolve, 5500))
-        ]);
+        await loadUserData();
       } catch (err) {
-        console.warn('Init error:', err);
+        loadError = err;
+        console.warn('loadUserData error:', err);
+      }
+      await minDelay;
+
+      if (loadError) {
+        clearInterval(progressInterval);
+        if (progressStatus) {
+          progressStatus.innerText = loadError.code === 'no_telegram'
+            ? loadError.message
+            : `Не удалось загрузить профиль: ${loadError.message || 'ошибка сервера'}. Перезапустите игру.`;
+        }
+        return;
       }
 
       try {
@@ -8030,60 +7369,12 @@
     // ==========================================
     // --- AUTUMN EVENT & CARDS MINIGAME ---
     // ==========================================
-    const AUTUMN_COOLDOWN_MS = 2 * 60 * 60 * 1000; // 2 часа
-    const AUTUMN_STORAGE_KEY = 'autumn_cards_last_play';
 
-    const AUTUMN_REWARDS_POOL = [
-      { id: 'stars_1m', name: '1,000,000 ⭐', type: 'stars', amount: 1000000, icon: '⭐', label: 'Звёзды' },
-      { id: 'stars_100m', name: '100,000,000 ⭐', type: 'stars', amount: 100000000, icon: '🌟', label: 'СУПЕР ДЖЕКПОТ' },
-      { id: 'stars_10m', name: '10,000,000 ⭐', type: 'stars', amount: 10000000, icon: '⭐', label: 'Звёзды' },
-      { id: 'legendary', name: 'Легендарка', type: 'item', amount: 1, icon: '👑', label: 'Легендарный предмет' },
-      { id: 'stars_50m', name: '50,000,000 ⭐', type: 'stars', amount: 50000000, icon: '🔥', label: 'Супер приз' },
-      { id: 'ton_10', name: '10 PON', type: 'ton', amount: 10, icon: '💎', label: 'PON кошелек' },
-      { id: 'ton_30', name: '30 PON', type: 'ton', amount: 30, icon: '💎', label: 'МЕГА PON' },
-      { id: 'stars_100k', name: '100,000 ⭐', type: 'stars', amount: 100000, icon: '⭐', label: 'Звёзды' },
-      { id: 'leaf_25', name: '25 🍂', type: 'leaf', amount: 25, icon: '🍂', label: 'Листики' },
-      { id: 'leaf_50', name: '50 🍂', type: 'leaf', amount: 50, icon: '🍂', label: 'Листики' },
-      { id: 'leaf_100', name: '100 🍂', type: 'leaf', amount: 100, icon: '🍁', label: 'Много листиков' },
-      { id: 'leaf_250', name: '250 🍂', type: 'leaf', amount: 250, icon: '🍁', label: 'МЕГА Листики' },
-    ];
 
-    autumnLeaves = autumnLeaves || parseInt(localStorage.getItem('autumn_leaves_balance') || '0', 10);
-    let autumnPlaytimeSeconds = parseInt(localStorage.getItem('autumn_playtime_sec') || '0', 10);
     let autumnCooldownTimer = null;
     let isAutumnShuffling = false;
     let autumnCanPick = false;
     let currentAutumnCards = [];
-
-    function getRandomLegendaryItem() {
-      const candidates = [];
-      if (typeof casesData !== 'undefined') {
-        Object.keys(casesData).forEach(k => {
-          const c = casesData[k];
-          if (c && Array.isArray(c.pool)) {
-            c.pool.forEach(it => {
-              if (it.rarity === 'legendary') {
-                candidates.push(it);
-              }
-            });
-          }
-        });
-      }
-      if (candidates.length === 0) {
-        return {
-          id: 'item_' + Date.now(),
-          name: 'Кубок Чемпиона (Золото)',
-          rarity: 'legendary',
-          price: 25000000,
-          icon: './images/logos/upgrade.png'
-        };
-      }
-      const picked = candidates[Math.floor(Math.random() * candidates.length)];
-      return {
-        ...picked,
-        id: 'item_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5)
-      };
-    }
 
     function getAutumnFlowerSvg() {
       return `
@@ -8111,11 +7402,17 @@
     }
 
     function getAutumnCooldownRemaining() {
-      const lastPlay = parseInt(localStorage.getItem(AUTUMN_STORAGE_KEY) || '0', 10);
-      const now = Date.now();
-      const diff = now - lastPlay;
-      if (diff >= AUTUMN_COOLDOWN_MS) return 0;
-      return AUTUMN_COOLDOWN_MS - diff;
+      if (!autumnLastPlay) return 0;
+      const diff = serverNow() - Date.parse(autumnLastPlay);
+      if (!Number.isFinite(diff) || diff >= LIMITS.AUTUMN_COOLDOWN_MS) return 0;
+      return LIMITS.AUTUMN_COOLDOWN_MS - diff;
+    }
+
+    // Секунды с последнего сбора листиков за игру (по часам сервера)
+    function getPlaytimeSeconds() {
+      if (!playtimeLastClaim) return 120;
+      const diff = serverNow() - Date.parse(playtimeLastClaim);
+      return Number.isFinite(diff) ? Math.max(0, Math.floor(diff / 1000)) : 120;
     }
 
     function formatTimeRemaining(ms) {
@@ -8133,7 +7430,7 @@
       const btn = document.getElementById('btnAutumnClaimLeaves');
       const btnText = document.getElementById('btnAutumnClaimLeavesText');
 
-      const sec = Math.min(120, autumnPlaytimeSeconds);
+      const sec = Math.min(120, getPlaytimeSeconds());
       const pct = Math.min(100, Math.floor((sec / 120) * 100));
 
       if (fillEl) fillEl.style.width = pct + '%';
@@ -8145,7 +7442,7 @@
         if (sec >= 120) {
           btn.disabled = false;
           btn.classList.add('claimable');
-          btnText.innerText = '🎁 СОБРАТЬ 10 🍂 (ГОТОВО!)';
+          btnText.innerText = `🎁 СОБРАТЬ ${LIMITS.PLAYTIME_REWARD_LEAVES} 🍂 (ГОТОВО!)`;
         } else {
           btn.disabled = true;
           btn.classList.remove('claimable');
@@ -8154,18 +7451,18 @@
       }
     }
 
-    function claimAutumnPlaytimeLeaves() {
-      if (autumnPlaytimeSeconds < 120) return;
-      autumnPlaytimeSeconds = 0;
-      localStorage.setItem('autumn_playtime_sec', '0');
-      autumnLeaves += 10;
-      localStorage.setItem('autumn_leaves_balance', autumnLeaves.toString());
-      localStorage.setItem('opencaser_autumn_leaves_' + userId, autumnLeaves.toString());
-      updateBalanceUI();
-      if (typeof syncUserData === 'function') syncUserData();
-      if (typeof playWinSound === 'function') playWinSound();
-      if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
-      showToast('🍂 +10 листиков успешно собрано за 2 мин игры!', 'success');
+    async function claimAutumnPlaytimeLeaves() {
+      if (getPlaytimeSeconds() < 120) return;
+      const btn = document.getElementById('btnAutumnClaimLeaves');
+      if (btn) btn.disabled = true;
+      try {
+        const data = await api('playtime_claim');
+        if (typeof playWinSound === 'function') playWinSound();
+        if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+        showToast(`🍂 +${data.leaves} листиков успешно собрано за 2 мин игры!`, 'success');
+      } catch (e) {
+        apiErrorToast(e);
+      }
       updateAutumnPlaytimeScale();
     }
 
@@ -8200,6 +7497,17 @@
       if (hint) hint.innerText = 'Нажмите PLAY, чтобы перевернуть и перемешать';
     }
 
+    function autumnCardFrontHTML(reward) {
+      const isTon = reward.type === 'ton';
+      const isLeg = reward.type === 'item';
+      const isLeaf = reward.type === 'leaf';
+      return `
+                        <div class="autumn-card-reward-icon">${escapeHtml(reward.icon)}</div>
+                        <div class="autumn-card-reward-val ${isTon ? 'is-ton' : ''} ${isLeg ? 'is-legendary' : ''} ${isLeaf ? 'is-leaf' : ''}">${escapeHtml(reward.name)}</div>
+                        <div class="autumn-card-reward-label">${escapeHtml(reward.label)}</div>
+                      `;
+    }
+
     function renderAutumnCards(cards, isFaceDown = false) {
       const grid = document.getElementById('autumnCardsGrid');
       if (!grid) return;
@@ -8211,17 +7519,11 @@
         cardEl.id = `autumnCard_${index}`;
         cardEl.onclick = () => onAutumnCardClicked(index);
 
-        const isTon = reward.type === 'ton';
-        const isLeg = reward.type === 'item';
-        const isLeaf = reward.type === 'leaf';
-
         cardEl.innerHTML = `
           <div class="autumn-card-inner">
             <!-- Лицевая сторона (награда) -->
             <div class="autumn-card-front">
-              <div class="autumn-card-reward-icon">${reward.icon}</div>
-              <div class="autumn-card-reward-val ${isTon ? 'is-ton' : ''} ${isLeg ? 'is-legendary' : ''} ${isLeaf ? 'is-leaf' : ''}">${reward.name}</div>
-              <div class="autumn-card-reward-label">${reward.label}</div>
+              ${autumnCardFrontHTML(reward)}
             </div>
             <!-- Рубашка (оранжевая с цветком) -->
             <div class="autumn-card-back">
@@ -8382,14 +7684,7 @@
                   if (cardEl) {
                     const front = cardEl.querySelector('.autumn-card-front');
                     if (front) {
-                      const isTon = reward.type === 'ton';
-                      const isLeg = reward.type === 'item';
-                      const isLeaf = reward.type === 'leaf';
-                      front.innerHTML = `
-                        <div class="autumn-card-reward-icon">${reward.icon}</div>
-                        <div class="autumn-card-reward-val ${isTon ? 'is-ton' : ''} ${isLeg ? 'is-legendary' : ''} ${isLeaf ? 'is-leaf' : ''}">${reward.name}</div>
-                        <div class="autumn-card-reward-label">${reward.label}</div>
-                      `;
+                      front.innerHTML = autumnCardFrontHTML(reward);
                     }
                   }
                 });
@@ -8426,13 +7721,34 @@
       }, 400);
     }
 
-    function onAutumnCardClicked(cardIndex) {
+    async function onAutumnCardClicked(cardIndex) {
       if (!autumnCanPick || isAutumnShuffling) return;
       autumnCanPick = false;
 
+      // Приз выбирает сервер (он же следит за кулдауном 2 часа)
+      let data;
+      try {
+        data = await api('autumn_play');
+      } catch (e) {
+        apiErrorToast(e);
+        initAutumnMinigame();
+        return;
+      }
+
+      // Кладём выпавшую награду под выбранную карту (карты пока рубашкой вверх)
+      const reward = AUTUMN_REWARDS_POOL.find(r => r.id === data.rewardId) || currentAutumnCards[cardIndex];
+      const fromIdx = currentAutumnCards.findIndex(r => r.id === reward.id);
+      if (fromIdx !== -1 && fromIdx !== cardIndex) {
+        [currentAutumnCards[fromIdx], currentAutumnCards[cardIndex]] = [currentAutumnCards[cardIndex], currentAutumnCards[fromIdx]];
+        [fromIdx, cardIndex].forEach(i => {
+          const el = document.getElementById(`autumnCard_${i}`);
+          const front = el && el.querySelector('.autumn-card-front');
+          if (front) front.innerHTML = autumnCardFrontHTML(currentAutumnCards[i]);
+        });
+      }
+
       const cardEls = document.querySelectorAll('.autumn-card');
       const pickedCard = document.getElementById(`autumnCard_${cardIndex}`);
-      const reward = currentAutumnCards[cardIndex];
 
       // 1. Выбранная карта сразу переворачивается лицом вверх и выделяется золотым свечением
       if (pickedCard) {
@@ -8459,26 +7775,8 @@
         });
       }, 220);
 
-      // Начисляем награду
-      let wonItemDetails = null;
-      if (reward.type === 'stars') {
-        balance += reward.amount;
-      } else if (reward.type === 'ton') {
-        tonBalance += reward.amount;
-      } else if (reward.type === 'item') {
-        wonItemDetails = getRandomLegendaryItem();
-        inventory.push(wonItemDetails);
-        if (typeof renderInventory === 'function') renderInventory();
-      } else if (reward.type === 'leaf') {
-        autumnLeaves += reward.amount;
-        localStorage.setItem('autumn_leaves_balance', autumnLeaves.toString());
-        localStorage.setItem('opencaser_autumn_leaves_' + userId, autumnLeaves.toString());
-      }
-      updateBalanceUI();
-      if (typeof syncUserData === 'function') syncUserData();
-
-      // Фиксируем время попытки (кулдаун 2 часа)
-      localStorage.setItem(AUTUMN_STORAGE_KEY, Date.now().toString());
+      const wonItemDetails = data.item || null;
+      if (wonItemDetails && typeof renderInventory === 'function') renderInventory();
 
       const status = document.getElementById('autumnBoardStatus');
       const hint = document.getElementById('autumnTimerHint');
@@ -8499,7 +7797,7 @@
 
       if (wonItemDetails) {
         if (iconEl) {
-          iconEl.innerHTML = `<img src="${wonItemDetails.icon}" style="width: 60px; height: 60px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(234, 179, 8, 0.6));" onerror="this.innerHTML='👑';">`;
+          iconEl.innerHTML = `<img src="${escapeHtml(safeIcon(wonItemDetails.icon))}" style="width: 60px; height: 60px; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(234, 179, 8, 0.6));" onerror="this.innerHTML='👑';">`;
         }
         if (amountEl) {
           amountEl.innerText = wonItemDetails.name;
@@ -8568,15 +7866,11 @@
       if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
     }
 
-    // Таймер активного отыгрыша (2 минуты)
+    // Шкала «2 минуты игры» (время считает сервер, здесь только перерисовка)
     setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        if (autumnPlaytimeSeconds < 120) {
-          autumnPlaytimeSeconds++;
-          localStorage.setItem('autumn_playtime_sec', autumnPlaytimeSeconds.toString());
-          updateAutumnPlaytimeScale();
-        }
-      }
+      if (document.visibilityState !== 'visible') return;
+      const autumnTab = document.getElementById('tab-autumn');
+      if (autumnTab && autumnTab.classList.contains('active')) updateAutumnPlaytimeScale();
     }, 1000);
 
     initApp();
