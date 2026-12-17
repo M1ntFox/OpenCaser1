@@ -1,0 +1,5 @@
+# Не выкладываем на сайт SQL-миграции и резервные копии
+supabase/
+index_backup.html
+index_original.html
+DEPLOY_SECURITY.md
