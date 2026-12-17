@@ -159,7 +159,7 @@ begin
 
   update users
      set referrals_count    = coalesce(referrals_count, 0) + 1,
-         autumn_leaves      = coalesce(autumn_leaves, 0) + p_base + coalesce(referrals_count, 0) * p_step,
+         balance            = coalesce(balance, 0) + p_base + coalesce(referrals_count, 0) * p_step,
          referrals_earnings = coalesce(referrals_earnings, 0) + p_base + coalesce(referrals_count, 0) * p_step,
          rev                = rev + 1
    where user_id::text = p_referrer

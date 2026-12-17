@@ -6,7 +6,7 @@ const catalog = require('../../shared/catalog.js');
 
 const {
   casesData, WALLPAPERS, dailyRewards, TON_PACKAGES,
-  AUTUMN_REWARDS_POOL, RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS
+  RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS
 } = catalog;
 
 class GameError extends Error {
@@ -175,9 +175,11 @@ function readState(row) {
 
   return {
     username: cleanName(row.username) || 'Игрок',
-    balance: toInt(row.balance),
+    // Листики (осенний ивент) отменены: остаток и реферальные начисления,
+    // которые база ещё кладёт в autumn_leaves, переводятся в звёзды 1:1
+    balance: toInt(row.balance) + toInt(row.autumn_leaves),
     ton: toInt(row.ton_balance),
-    leaves: toInt(row.autumn_leaves),
+    leaves: 0,
     inventory,
     showcase,
     lastDailyClaim: row.last_daily_claim || null,
@@ -187,8 +189,6 @@ function readState(row) {
     equippedWallpaper,
     referralsCount: toInt(row.referrals_count),
     referralsEarnings: toInt(row.referrals_earnings),
-    autumnLastPlay: row.autumn_last_play || null,
-    playtimeLastClaim: row.playtime_last_claim || null,
     lastCaseOpen: row.last_case_open || null,
     createdAt: row.created_at || null
   };
@@ -207,8 +207,6 @@ function statePatch(st) {
     daily_streak: st.dailyStreak,
     purchased_wallpapers: st.purchasedWallpapers,
     equipped_wallpaper: st.equippedWallpaper,
-    autumn_last_play: st.autumnLastPlay,
-    playtime_last_claim: st.playtimeLastClaim,
     last_case_open: st.lastCaseOpen
   };
 }
@@ -226,7 +224,6 @@ function publicState(st, userId, now) {
     username: st.username,
     balance: st.balance,
     tonBalance: st.ton,
-    autumnLeaves: st.leaves,
     inventory: st.inventory,
     showcase: st.showcase,
     lastDailyClaim: st.lastDailyClaim,
@@ -235,8 +232,6 @@ function publicState(st, userId, now) {
     equippedWallpaper: st.equippedWallpaper,
     referralsCount: st.referralsCount,
     referralsEarnings: st.referralsEarnings,
-    autumnLastPlay: st.autumnLastPlay,
-    playtimeLastClaim: st.playtimeLastClaim || st.createdAt,
     serverTime: now
   };
 }
@@ -320,14 +315,14 @@ const actions = {
       const tgName = cleanName([ctx.tgUser && ctx.tgUser.first_name, ctx.tgUser && ctx.tgUser.last_name].filter(Boolean).join(' '));
       const referrer = parseReferrer(ctx.startParam);
       const refRow = referrer && referrer !== userId ? await store.getUser(referrer) : null;
-      const welcome = refRow ? LIMITS.REFERRAL_WELCOME_LEAVES : 0;
+      const welcome = refRow ? LIMITS.REFERRAL_WELCOME_STARS : 0;
 
       const inserted = await store.insertUser({
         user_id: userId,
         username: tgName || 'Игрок',
-        balance: 1000,
+        balance: 1000 + welcome,
         ton_balance: 0,
-        autumn_leaves: welcome,
+        autumn_leaves: 0,
         inventory: [],
         showcase: [null, null, null],
         last_daily_claim: null,
@@ -379,8 +374,8 @@ const actions = {
   async open_case(ctx, params) {
     const caseKey = params.caseKey;
     if (typeof caseKey !== 'string' || !hasOwn(casesData, caseKey)) throw new GameError('bad_request', 'Кейс не найден');
-    const qty = intIn(params.qty ?? 1, 1, LIMITS.MAX_CASES_PER_OPEN, 'qty');
     const c = casesData[caseKey];
+    const qty = intIn(params.qty ?? 1, 1, c.price === 0 ? LIMITS.FREE_CASE_MAX_QTY : LIMITS.MAX_CASES_PER_OPEN, 'qty');
     const currency = c.currency || 'stars';
     const total = c.price * qty;
     let tonSpent = 0;
@@ -393,10 +388,7 @@ const actions = {
       if (st.inventory.length + qty > MAX_INVENTORY) {
         throw new GameError('inventory_full', `Инвентарь переполнен (максимум ${MAX_INVENTORY}). Продайте лишние предметы.`);
       }
-      if (currency === 'leaves') {
-        if (st.leaves < total) throw new GameError('no_funds', 'Недостаточно листиков 🍂!');
-        st.leaves -= total;
-      } else if (currency === 'ton') {
+      if (currency === 'ton') {
         if (st.ton < total) throw new GameError('no_funds', 'Недостаточно PON!');
         st.ton -= total;
         tonSpent = total;
@@ -492,6 +484,9 @@ const actions = {
       const matching = st.inventory.filter(it => !it.isNft && !it.unknown && it.name === name);
       if (matching.length < 5) throw new GameError('bad_request', 'Недостаточно предметов для слияния (нужно 5)');
       const base = findBase(matching[0]);
+      if (!base || !(base.item.price >= LIMITS.FUSE_MIN_PRICE)) {
+        throw new GameError('bad_request', `В NFT можно сплавить только предметы дороже ${LIMITS.FUSE_MIN_PRICE.toLocaleString('ru-RU')} звёзд`);
+      }
       const remove = new Set(matching.slice(0, 5).map(it => it.uid));
       st.inventory = st.inventory.filter(it => !remove.has(it.uid));
 
@@ -569,7 +564,7 @@ const actions = {
         let item = null;
         if (reward.type === 'stars') st.balance += amount;
         else if (reward.type === 'ton') st.ton += amount;
-        else if (reward.type === 'leaves') st.leaves += amount;
+        else if (reward.type === 'leaves') st.balance += amount; // старые «листиковые» промокоды — звёздами
         else if (reward.type === 'item') {
           const ref = ITEM_BY_NAME.get(reward.item_name);
           if (!ref) throw new GameError('promo_broken', 'Промокод настроен неверно');
@@ -681,44 +676,6 @@ const actions = {
     });
   },
 
-  async autumn_play(ctx) {
-    return mutate(ctx, (st, now) => {
-      if (st.autumnLastPlay) {
-        const passed = now - Date.parse(st.autumnLastPlay);
-        if (passed < LIMITS.AUTUMN_COOLDOWN_MS) {
-          throw new GameError('cooldown', 'Карты ещё перезаряжаются', 429, { remainingMs: LIMITS.AUTUMN_COOLDOWN_MS - passed });
-        }
-      }
-      const reward = pick(AUTUMN_REWARDS_POOL);
-      let item = null;
-      if (reward.type === 'stars') st.balance += reward.amount;
-      else if (reward.type === 'ton') st.ton += reward.amount;
-      else if (reward.type === 'leaf') st.leaves += reward.amount;
-      else if (reward.type === 'item') {
-        item = makeItem(pick(LEGENDARY_POOL));
-        st.inventory.push(item);
-      }
-      st.autumnLastPlay = new Date(now).toISOString();
-      return { rewardId: reward.id, item };
-    });
-  },
-
-  async playtime_claim(ctx) {
-    return mutate(ctx, (st, now) => {
-      const last = st.playtimeLastClaim || st.createdAt;
-      if (last) {
-        const passed = now - Date.parse(last);
-        if (passed < LIMITS.PLAYTIME_CLAIM_MS) {
-          throw new GameError('cooldown', 'Ещё рано, играйте дальше!', 429, { remainingMs: LIMITS.PLAYTIME_CLAIM_MS - passed });
-        }
-      }
-      st.leaves += LIMITS.PLAYTIME_REWARD_LEAVES;
-      st.playtimeLastClaim = new Date(now).toISOString();
-      return { leaves: LIMITS.PLAYTIME_REWARD_LEAVES };
-    });
-  },
-
-  // ----------------------------- Трейды -----------------------------
   async trade_invite(ctx, params) {
     const peerId = params.peerId;
     if (typeof peerId !== 'string' || !PLAYER_ID_RE.test(peerId) || peerId === ctx.userId) {
@@ -826,5 +783,5 @@ module.exports = {
   handleAction,
   GameError,
   // для тестов
-  _internal: { readState, statePatch, normalizeItem, getDailyStatus, parseReferrer, cleanName, ITEM_BY_NAME, LEGENDARY_POOL, MAX_INVENTORY }
+  _internal: { readState, rollFromCase, statePatch, normalizeItem, getDailyStatus, parseReferrer, cleanName, ITEM_BY_NAME, LEGENDARY_POOL, MAX_INVENTORY }
 };
