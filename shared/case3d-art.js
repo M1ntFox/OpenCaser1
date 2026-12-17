@@ -87,7 +87,7 @@ export function skin(kind, color, accent) {
       case 'blocks': {
         // пиксельная трава/листва как в Minecraft
         const N = 16;
-        const pal = [shade(color, 0.18), shade(color, 0.08), color, shade(color, -0.12), shade(color, -0.25), shade(color, 0.3)];
+        const pal = [shade(color, 0.12), shade(color, 0.05), color, color, shade(color, -0.15), shade(color, -0.3)];
         return {
           map: tex(256, 256, (g, w) => {
             const s = w / N;

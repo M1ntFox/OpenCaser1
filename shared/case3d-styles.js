@@ -96,7 +96,7 @@ export const STYLES = {
     front: { text: 'Snoop', style: 'gold', color: '#e0b84f' }
   },
   minicraft: {
-    ...TRUNK, pick: [5, 4, 1], shell: '#4f9a35', trim: '#3b6b2a', inner: '#5b2a7a', metal: '#d4a63c',
+    ...TRUNK, pick: [5, 4, 1], shell: '#2f7a22', trim: '#2a5a1e', inner: '#5b2a7a', metal: '#d4a63c',
     skin: 'blocks', lid: 'blocks', lidColor: '#3f8a2c', rough: 0.85, clearcoat: 0,
     glow: '#6bdc3c', beam: '#e6ffb0', light: '#c7ff7a',
     spots: [{ x: -0.85, y: 0.05, z: 0.25, s: 1.2, rot: 0 }, { x: 0.15, y: 0.6, z: -0.3, s: 1.7, rot: 0 }, { x: 0.85, y: 0.05, z: 0.3, s: 1.0, rot: -0.1 }]
