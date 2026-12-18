@@ -782,6 +782,7 @@ const actions = {
   },
 
   async buy_music(ctx, params) {
+    if (LIMITS.MUSIC_SOON) throw new GameError('not_ready', 'Музыка появится скоро', 503);
     const kit = MUSIC_BY_ID.get(params.id);
     if (!kit) throw new GameError('bad_request', 'Набор не найден');
     return mutate(ctx, (st) => {
@@ -797,6 +798,7 @@ const actions = {
   },
 
   async equip_music(ctx, params) {
+    if (LIMITS.MUSIC_SOON) throw new GameError('not_ready', 'Музыка появится скоро', 503);
     const id = params.id === null || params.id === undefined || params.id === '' ? null : params.id;
     return mutate(ctx, (st) => {
       if (!st.musicReady) throw new GameError('not_ready', 'Музыка скоро появится', 503);
@@ -809,6 +811,7 @@ const actions = {
 
   // какой кусок трека слышат гости профиля (null — отрезок по умолчанию)
   async set_music_clip(ctx, params) {
+    if (LIMITS.MUSIC_SOON) throw new GameError('not_ready', 'Музыка появится скоро', 503);
     return mutate(ctx, (st) => {
       if (!st.clipReady) throw new GameError('not_ready', 'Выбор отрезка скоро появится', 503);
       if (!st.equippedMusic) throw new GameError('bad_request', 'Сначала поставьте трек в профиль');
