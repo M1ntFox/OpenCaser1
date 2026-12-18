@@ -7,7 +7,7 @@ const catalog = require('../../shared/catalog.js');
 const {
   casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES,
   RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS,
-  XP, xpFor, levelInfo, QUESTS, QUEST_REWARD, QUEST_BONUS_REWARD, questDay, questsFor, REACTIONS
+  XP, xpFor, levelInfo, xpStart, QUESTS, QUEST_REWARD, QUEST_BONUS_REWARD, questDay, questsFor, REACTIONS
 } = catalog;
 const STARS_PER_TON = 10000000;  // для опыта: 1 PON считается как 10 млн звёзд
 
@@ -243,7 +243,8 @@ function readQuests(q) {
     day: ok ? q.day : '',
     c,
     done: ok ? stringArray(q.done).filter(id => QUESTS.some(x => x.id === id)) : [],
-    bonus: ok && q.bonus === true
+    bonus: ok && q.bonus === true,
+    x0: ok && Number.isFinite(Number(q.x0)) && q.x0 !== null ? toInt(q.x0) : null
   };
 }
 
@@ -257,6 +258,32 @@ function questBump(st, now, counter, n = 1) {
   if (st.quests.day !== day) st.quests = { day, c: {}, done: [], bonus: false };
   st.quests.c[counter] = (st.quests.c[counter] || 0) + n;
 }
+// Дневной потолок опыта. Считаем от опыта на начало дня (quests.x0) — так он касается
+// и опыта, который начисляют SQL-функции битв мимо этого кода.
+function xpBase(st) {
+  // нет отметки (старый игрок или первый заход): не больше начала следующего неоплаченного уровня
+  return Math.min(st.xp, xpStart(st.levelPaid + 1));
+}
+function startXpDay(st, now) {
+  if (!st.featuresReady) return;
+  const day = questDay(now);
+  if (st.quests.day !== day) {
+    // опыт, пришедший после последнего захода, засчитываем в прошлый день — в его потолок
+    const prev = st.quests.x0 !== null ? st.quests.x0 : xpBase(st);
+    st.xp = Math.min(st.xp, prev + XP.DAILY_CAP);
+    st.quests = { day, c: {}, done: [], bonus: false, x0: st.xp };
+  } else if (st.quests.x0 === null) {
+    st.quests.x0 = xpBase(st);
+  }
+}
+function capXp(st) {
+  if (st.featuresReady && st.quests.x0 !== null) st.xp = Math.min(st.xp, st.quests.x0 + XP.DAILY_CAP);
+}
+function xpToday(st, now) {
+  if (!st.featuresReady || st.quests.day !== questDay(now) || st.quests.x0 === null) return 0;
+  return Math.max(0, Math.min(XP.DAILY_CAP, st.xp - st.quests.x0));
+}
+
 // Новый уровень — сразу награда звёздами (за все пройденные уровни, если опыт пришёл из битв)
 function settleLevel(st) {
   if (!st.featuresReady) return null;
@@ -320,6 +347,8 @@ function publicState(st, userId, now) {
     featuresReady: st.featuresReady,
     xp: st.xp,
     level: levelInfo(st.xp),
+    xpToday: xpToday(st, now),
+    xpCap: XP.DAILY_CAP,
     serverTime: now
   };
 }
@@ -331,7 +360,9 @@ async function mutate(ctx, fn) {
     if (!row) throw new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
     const st = readState(row);
     const now = ctx.now();
+    startXpDay(st, now);
     const result = (await fn(st, now)) || {};
+    capXp(st);
     const levelUp = settleLevel(st);
     if (levelUp) result.levelUp = levelUp;
     const patch = statePatch(st);
@@ -434,8 +465,9 @@ const actions = {
               p_referrer: referrer,
               p_referee: userId,
               p_referee_name: tgName || 'Друг',
-              p_base: LIMITS.REFERRAL_BASE_REWARD,
-              p_step: LIMITS.REFERRAL_STEP_REWARD
+              p_base: Math.min(LIMITS.REFERRAL_MAX_REWARD,
+                LIMITS.REFERRAL_BASE_REWARD + toInt(refRow.referrals_count) * LIMITS.REFERRAL_STEP_REWARD),
+              p_step: 0
             });
           } catch (e) {
             console.error('credit_referral failed:', e.message);

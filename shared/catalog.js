@@ -470,6 +470,7 @@
     REFERRAL_WELCOME_STARS: 10000,          // новичку, пришедшему по ссылке друга
     REFERRAL_BASE_REWARD: 25000,            // пригласившему за первого друга (в звёздах)
     REFERRAL_STEP_REWARD: 5000,             // +за каждого следующего
+    REFERRAL_MAX_REWARD: 100000,            // но не больше этого за одного друга (иначе твинки — бесконечная ферма)
     NAME_MAX_LENGTH: 32,
     MAX_TRADE_ITEMS: 20,
     MAX_INVENTORY: 2000,                    // больше предметов держать нельзя — продавайте
@@ -500,7 +501,9 @@
     QUEST_BONUS: 60,
     BATTLE_PLAY: 10,         // + xpFor(ставка) за каждую сыгранную битву на картах
     MAX_LEVEL: 100,
-    LEVEL_REWARD: 5000       // звёзд за уровень: на N-й уровень — N × 5000
+    LEVEL_REWARD: 5000,      // звёзд за уровень: на N-й уровень — N × 5000
+    DAILY_CAP: 600           // опыта в день из всех источников: апгрейд в среднем «бесплатный»,
+                             // без потолка через него можно было скриптом выкачать все награды за уровни
   };
   // за потраченные звёзды: 200 → 9, 10 тыс → 16, 1 млн → 24, 1 млрд → 36 (1 PON = 10 млн звёзд)
   function xpFor(stars) {
@@ -509,6 +512,12 @@
   }
   // сколько опыта нужно, чтобы с уровня L перейти на L+1
   function xpToNext(level) { return 100 + 50 * (level - 1); }
+  // сколько всего опыта нужно, чтобы стоять на уровне level
+  function xpStart(level) {
+    let s = 0;
+    for (let l = 1; l < Math.min(level, XP.MAX_LEVEL); l++) s += xpToNext(l);
+    return s;
+  }
   function levelInfo(xp) {
     xp = Math.max(0, Math.floor(Number(xp) || 0));
     let level = 1, left = xp;
@@ -558,6 +567,6 @@
 
   return {
     casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES, RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS,
-    XP, xpFor, xpToNext, levelInfo, QUESTS, QUEST_REWARD, QUEST_BONUS_REWARD, questDay, questsFor, REACTIONS
+    XP, xpFor, xpToNext, xpStart, levelInfo, QUESTS, QUEST_REWARD, QUEST_BONUS_REWARD, questDay, questsFor, REACTIONS
   };
 });
