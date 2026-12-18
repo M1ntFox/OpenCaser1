@@ -209,6 +209,7 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 .pin::before{top:-2px;border-top:14px solid var(--ink)}
 .pin::after{bottom:-2px;border-bottom:14px solid var(--ink)}
 .multi{display:grid;gap:0;border-top:2.5px solid var(--ink)}
+.multi[hidden]{display:none}
 .multi .reel{height:92px;border-top:0;border-bottom:2px solid var(--line)}
 .multi .reel:last-child{border-bottom:0}
 .multi .tape{gap:6px;padding:8px 0}
@@ -1179,7 +1180,7 @@ function showReels(n) {
   const multi = $('#multi');
   $('#reel').hidden = n > 1;
   multi.hidden = n <= 1;
-  if (n > 1) multi.innerHTML = Array.from({ length: n }, () => '<div class="reel"><div class="pin"></div><div class="tape"></div></div>').join('');
+  multi.innerHTML = n > 1 ? Array.from({ length: n }, () => '<div class="reel"><div class="pin"></div><div class="tape"></div></div>').join('') : '';
 }
 // ----- 3D-кейсы -----
 const CASE_3D_ON = true; // 3D у всех кейсов; вид — shared/case3d-styles.js
@@ -1343,7 +1344,7 @@ function showWin(items) {
   }
   const sellLabel = items.length === 1 ? `Продать за ${itemMoney(items[0], true)}` : 'Продать всё';
   $('#winBtns').innerHTML = `<button class="btn" data-act="winSell">${sellLabel}</button><button class="btn pink" data-act="winKeep">В рюкзак</button>`;
-  if (rar(best.rarity) === 'legendary' || rar(best.rarity) === 'epic') { if (!playMvp()) sfx.win(); haptic('success'); } else { sfx.coin(); haptic('success'); }
+  if (rar(best.rarity) === 'legendary' || rar(best.rarity) === 'epic') { sfx.win(); haptic('success'); } else { sfx.coin(); haptic('success'); }
   openLayer('sWin');
 }
 async function winSell() {
@@ -2187,11 +2188,6 @@ function resetTrim() {
 }
 window.addEventListener('resize', () => { if ($('#wave')) drawTrim(); });
 
-// MVP-музыка: на легендарке или эпике играет ваш трек (как в CS2)
-function playMvp() {
-  if (!S.musicOn || !music) return false;
-  return music.play(S.musicOn, { clip: S.musicClip, loop: false, seconds: 9, volume: 0.75 });
-}
 onClose.sProfile = () => { if (music && !stack.includes('sMusic')) music.stop(); };
 onClose.sMusic = () => { if (music) music.stop(); };
 
