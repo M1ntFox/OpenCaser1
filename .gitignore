@@ -1,3 +1,6 @@
 # исходные треки (могут быть большими); в git только список kits.json, сайт берёт music/
 /music_kits/*
 !/music_kits/kits.json
+
+# локальная игра для тестов (tools/dev): зависимости ставятся у себя
+/tools/dev/node_modules/

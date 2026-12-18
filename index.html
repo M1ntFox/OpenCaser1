@@ -583,6 +583,17 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 .bnote{margin:0 0 16px;color:var(--muted);font-weight:600;font-size:14px}
 .bnote.bad{color:var(--bad)}
 #sBattle .seg{margin:0 0 14px}
+.bturn{margin:12px 0 0;background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:16px;padding:10px 12px 11px;box-shadow:0 4px 0 var(--shc);font-weight:800;text-align:center}
+.bturn.my{background:var(--sun)}
+.bturn small{display:block;font-weight:600;font-size:13px;color:var(--muted);margin-top:2px}
+.bturn.my small{color:var(--ink);opacity:.75}
+.bturn .tm{height:10px;border-radius:5px;background:var(--mist);border:2px solid var(--ink);margin-top:8px;overflow:hidden}
+.bturn .tm i{display:block;height:100%;width:100%;background:var(--pink);transition:width .3s linear}
+.bturn .tm.low i{background:var(--bad)}
+.table5.my .pc[data-act] .bk{box-shadow:inset 0 0 0 3px rgba(255,255,255,.85),0 0 0 3px var(--sun)}
+.pc.wait{transform:translateY(-9px)}
+.pc.wait .bk{background-color:var(--sun);color:var(--ink);animation:bwob .7s ease-in-out infinite}
+@keyframes bwob{50%{filter:brightness(1.15)}}
 #sBattle .table5{margin:6px 0 4px}
 
 @media (min-width:600px){
@@ -674,11 +685,11 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
     <div class="bhero">
       <div class="fan" aria-hidden="true"></div>
       <h2>Битва на картах</h2>
-      <p>Ставишь звёзды и вслепую тянешь карты из колоды 1–10. У кого сумма больше — забирает банк.</p>
-      <button class="cta" data-act="bNew">Создать битву</button>
+      <p>Создай комнату со ставкой — соперник зайдёт, и вы по очереди тянете карты со стола. У кого сумма больше, тот забирает банк.</p>
+      <button class="cta" data-act="bNew">Создать комнату</button>
     </div>
     <div class="seg" id="battleSeg" style="margin-top:20px">
-      <button data-act="bMode" data-m="open" class="on">Открытые</button>
+      <button data-act="bMode" data-m="open" class="on">Комнаты</button>
       <button data-act="bMode" data-m="mine">Мои результаты</button>
     </div>
     <div id="battleBody"></div>
@@ -2356,9 +2367,10 @@ function listen() {
 }
 
 // ===================== Битвы на картах =====================
-// Колода 1..10 лежит на сервере; до конца битвы её не видит никто, даже создатель.
-const BT = { open: [], mine: [], mode: 'open', state: 'idle', loaded: false, myOpen: new Set(), cur: null, picks: [], busy: false,
-  nw: { bet: 1000, cards: 2, step: 1, picks: [] } };
+// Комната на двоих: создатель ждёт, соперник заходит, карты тянут по очереди со стола.
+// Колода лежит на сервере: игрок видит только уже вытянутые карты.
+const BT = { open: [], mine: [], mode: 'open', state: 'idle', loaded: false, myOpen: new Set(), cur: null, busy: false, pending: null,
+  nw: { bet: 1000, cards: 2 } };
 const SUITS = ['♠', '♥', '♣', '♦'];
 const suitOf = v => SUITS[(v - 1) % 4];
 const cardsWord = n => `${n} ${plural(n, 'карта', 'карты', 'карт')}`;
@@ -2379,7 +2391,10 @@ function cardHTML(pos, { value = null, cls = '', tag = '', act = '' } = {}) {
     `${tag ? `<span class="tag">${esc(tag)}</span>` : ''}<span class="in"><span class="bk">?</span><span class="fc">${up ? faceHTML(value) : ''}</span></span></button>`;
 }
 const outcomeOf = b => (b.winnerId === null || b.winnerId === undefined ? 'draw' : b.winnerId === userId ? 'win' : 'lose');
+const inRoom = () => $('#pBattle').classList.contains('on') && BT.cur;
+const sumOf = (b, picks) => picks.reduce((a, p) => a + (b.deck && Number.isInteger(b.deck[p]) ? b.deck[p] : 0), 0);
 
+// ----- список комнат и история -----
 function renderBattle() {
   $$('#battleSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === BT.mode));
   const fan = $('#scr-battle .fan');
@@ -2394,13 +2409,15 @@ function paintBattles() {
     return;
   }
   if (BT.mode === 'open') {
+    const live = BT.mine.filter(b => b.status === 'playing');
     const mine = BT.open.filter(b => b.creatorId === userId);
     const other = BT.open.filter(b => b.creatorId !== userId);
-    box.innerHTML = (mine.length ? `<div class="list" style="margin-bottom:8px">${mine.map(openRow).join('')}</div>` : '') +
+    box.innerHTML = (live.length || mine.length ? `<div class="list" style="margin-bottom:8px">${live.map(liveRow).join('')}${mine.map(openRow).join('')}</div>` : '') +
       (other.length ? `<div class="list">${other.map(openRow).join('')}</div>`
-        : `<div class="empty">${mine.length ? 'Других битв пока нет. Ваша висит в списке у всех игроков — ждём соперника.' : 'Пока никто не вызвал на битву. Создайте свою — её увидят все игроки.'}</div>`);
+        : `<div class="empty">${mine.length ? 'Других комнат пока нет. Ваша комната видна всем — ждём соперника.' : 'Свободных комнат нет. Создайте свою — её увидят все игроки.'}</div>`);
   } else {
-    box.innerHTML = BT.mine.length ? `<div class="list">${BT.mine.map(histRow).join('')}</div>`
+    const done = BT.mine.filter(b => b.status === 'done');
+    box.innerHTML = done.length ? `<div class="list">${done.map(histRow).join('')}</div>`
       : '<div class="empty">Здесь появятся ваши сыгранные битвы.</div>';
   }
 }
@@ -2408,9 +2425,17 @@ function openRow(b) {
   const own = b.creatorId === userId;
   return `<div class="lrow brow${own ? ' mine' : ''}">
     <button class="ava" data-act="${own ? 'bOpen' : 'user'}" data-id="${esc(own ? b.id : b.creatorId)}">${esc(initial(b.creatorName))}</button>
-    <button class="nm" data-act="bOpen" data-id="${esc(b.id)}" style="flex:1;text-align:left">${own ? 'Ваша битва' : esc(b.creatorName)}<small>${cardsWord(b.cards)} · ${esc(ago(b.createdAt))}</small></button>
+    <button class="nm" data-act="bOpen" data-id="${esc(b.id)}" style="flex:1;text-align:left">${own ? 'Ваша комната' : esc(b.creatorName)}<small>по ${cardsWord(b.cards)} · ${esc(ago(b.createdAt))}</small></button>
     <div class="bt">${money(b.bet, false, true)}
-    ${own ? `<button class="btn sm" data-act="bCancel" data-id="${esc(b.id)}">Отменить</button>` : `<button class="btn sm pink" data-act="bOpen" data-id="${esc(b.id)}">Играть</button>`}</div>
+    <button class="btn sm${own ? '' : ' pink'}" data-act="bOpen" data-id="${esc(b.id)}">${own ? 'Открыть' : 'Играть'}</button></div>
+  </div>`;
+}
+function liveRow(b) {
+  const foe = b.creatorId === userId ? b.opponentName : b.creatorName;
+  return `<div class="lrow brow mine">
+    <span class="ava">${esc(initial(foe))}</span>
+    <button class="nm" data-act="bResume" data-id="${esc(b.id)}" style="flex:1;text-align:left">Идёт игра<small>против ${esc(foe)}</small></button>
+    <div class="bt">${money(b.bet, false, true)}<button class="btn sm pink" data-act="bResume" data-id="${esc(b.id)}">Вернуться</button></div>
   </div>`;
 }
 function histRow(b) {
@@ -2443,135 +2468,69 @@ async function loadBattles() {
   BT.loaded = true;
   BT.state = 'ok';
   BT.myOpen = new Set(BT.open.filter(b => b.creatorId === userId).map(b => b.id));
-  const watching = BT.cur && $('#pBattle').classList.contains('on') ? BT.cur : null;
-  // мои битвы, которые кто-то сыграл, пока я ждал
-  for (const id of prev) {
-    if (BT.myOpen.has(id)) continue;
-    const b = BT.mine.find(x => x.id === id);
-    if (!b) continue;
-    if (watching && watching.id === id && !BT.busy) showBattle(b, true);
-    else announce(b);
+  // в мою комнату зашли (или игра уже идёт) — сразу за стол
+  const live = BT.mine.find(b => b.status === 'playing');
+  if (live && !(inRoom() && BT.cur.id === live.id) && !stack.includes('sBattle')) {
+    if (prev.has(live.id)) { toast(`Соперник ${live.opponentName} в комнате — ваш ход!`); sfx.coin(); haptic('success'); }
+    enterRoom(live);
   }
-  // битву, которую я рассматриваю, успел сыграть кто-то другой
-  if (watching && watching.status === 'open' && watching.creatorId !== userId && !BT.busy && !BT.open.some(b => b.id === watching.id)) {
-    toast('Эту битву уже сыграл другой игрок', 'info');
-    closeLayer('pBattle');
+  // мою комнату доиграл сервер, пока меня не было
+  for (const id of prev) {
+    if (BT.myOpen.has(id) || (inRoom() && BT.cur.id === id)) continue;
+    const b = BT.mine.find(x => x.id === id && x.status === 'done');
+    if (b) announce(b);
   }
   if (tab === 'battle') paintBattles();
 }
 function announce(b) {
   const r = outcomeOf(b);
-  const who = b.opponentName || 'Соперник';
-  if (r === 'win') { toast(`${who} принял вызов — вы победили! +${fmt(b.prize)} звёзд`); sfx.win(); }
-  else if (r === 'lose') toast(`${who} принял вызов — в этот раз проигрыш (${b.creatorSum} : ${b.opponentSum})`, 'info');
-  else toast(`${who} принял вызов — ничья, ставка вернулась`, 'info');
+  if (r === 'win') { toast(`Битва с ${b.opponentName}: победа! +${fmt(b.prize)} звёзд`); sfx.win(); }
+  else if (r === 'lose') toast(`Битва с ${b.opponentName}: проигрыш (${b.creatorSum} : ${b.opponentSum})`, 'info');
+  else toast(`Битва с ${b.opponentName}: ничья, ставка вернулась`, 'info');
 }
 
-function openBattle(id) {
-  const b = BT.open.find(x => x.id === id);
-  if (!b) { toast('Битва уже недоступна', 'info'); loadBattles(); return; }
-  BT.cur = b;
-  BT.picks = [];
-  renderBattleView();
-  openLayer('pBattle');
+// ----- комната -----
+function enterRoom(b, instant = true) {
+  BT.pending = null;
+  BT.cur = null;
+  applyRoom(b, instant);
+  if (!stack.includes('pBattle')) openLayer('pBattle');
+  roomPoll(true);
 }
-function showResult(id) {
-  const b = BT.mine.find(x => x.id === id);
-  if (!b) return;
-  BT.cur = b;
-  renderBattleView();
-  openLayer('pBattle');
-}
-onClose.pBattle = () => { BT.cur = null; BT.picks = []; };
+onClose.pBattle = () => { BT.cur = null; BT.pending = null; };
 
-function renderBattleView(hidden = false) {
-  const b = BT.cur;
-  if (!b) return;
-  const done = b.status === 'done';
-  const shown = done && !hidden;
-  const creator = b.creatorId === userId;
-  const foeName = creator ? (done ? b.opponentName : 'Соперник') : b.creatorName;
-  const foeId = creator ? (done ? b.opponentId : null) : b.creatorId;
-  const foePicks = creator ? (done ? b.opponentPicks : []) : b.creatorPicks;
-  const myPicks = creator ? b.creatorPicks : (done ? b.opponentPicks : BT.picks);
-  const foeSum = creator ? b.opponentSum : b.creatorSum;
-  const mySum = creator ? b.creatorSum : b.opponentSum;
-  // во время вскрытия исход ещё не показываем
-  const r = shown ? outcomeOf(b) : null;
-  const pickable = !done && !creator && !BT.busy;
-
-  $('#bTitle').innerHTML = `Битва<small>Ставка ${esc(fmt(b.bet))} звёзд · ${cardsWord(b.cards)}</small>`;
-  const cards = [];
-  for (let pos = 0; pos < 10; pos++) {
-    const isFoe = foePicks.includes(pos), isMe = myPicks.includes(pos);
-    cards.push(cardHTML(pos, {
-      value: shown ? b.deck[pos] : null,
-      cls: isFoe ? 'foe' : isMe ? 'sel' : shown ? 'dim' : '',
-      tag: isFoe ? initial(foeName) : isMe ? 'Я' : '',
-      act: pickable && !isFoe ? 'bPick' : ''
-    }));
-  }
-  const left = b.cards - myPicks.length;
-  const meNote = done && !shown ? 'Вскрываем…' : done ? (r === 'win' ? 'Победа' : r === 'lose' ? 'Проигрыш' : 'Ничья')
-    : creator ? 'Карты выбраны' : left ? `Выберите ещё ${cardsAcc(left)}` : 'Карты выбраны';
-  const foeNote = done && !shown ? 'Вскрываем…' : done ? (r === 'lose' ? 'Победа' : r === 'win' ? 'Проигрыш' : 'Ничья')
-    : creator ? 'Ждём, кто примет вызов…' : 'Карты выбраны';
-  const side = (cls, ava, name, note, sum, id) =>
-    `<div class="bside ${cls}">${id ? `<button class="ava" data-act="user" data-id="${esc(id)}">${esc(ava)}</button>` : `<span class="ava">${esc(ava)}</span>`}<div class="nm">${esc(name)}<small>${esc(note)}</small></div><span class="sum" id="${cls.startsWith('foe') ? 'sumFoe' : 'sumMe'}">${shown ? sum : '?'}</span></div>`;
-
-  let foot = '';
-  if (done && shown) {
-    const delta = r === 'win' ? b.prize : r === 'lose' ? b.bet : 0;
-    foot = `<div class="bres is-${r}"><b>${r === 'win' ? `Победа! +${esc(fmt(delta))} ★` : r === 'lose' ? `Проигрыш −${esc(fmt(delta))} ★` : 'Ничья'}</b>
-      <span>${r === 'win' ? `Банк ваш (комиссия ${esc(fmt(b.fee))})` : r === 'lose' ? `У соперника ${foeSum}, у вас ${mySum}` : 'Обе ставки вернулись'}</span></div>
-      <div class="bacts"><button class="cta" data-act="bNew">Создать свою битву</button><button class="btn wide" data-act="back">К списку битв</button></div>`;
-  } else if (!done && creator) {
-    foot = `<p class="bhint">Карты лежат рубашкой вверх: что вам выпало, не знает никто, пока соперник не вскроет битву.</p>
-      <div class="bacts"><button class="btn wide" data-act="bCancel" data-id="${esc(b.id)}">Отменить битву и вернуть ставку</button></div>`;
-  } else if (!done) {
-    const poor = S.balance < b.bet;
-    foot = `<p class="bhint">${poor ? `Нужно ${esc(fmt(b.bet))} звёзд, у вас ${esc(fmt(S.balance))}` : left ? `Нажмите на ${cardsAcc(left)} без метки соперника` : 'Готово! Вскрываем?'}</p>
-      <button class="cta" data-act="bJoin" id="bJoinBtn"${poor || left || BT.busy ? ' disabled' : ''}>${BT.busy ? 'Вскрываем…' : `Вскрыть за ${money(b.bet, false, true)}`}</button>`;
-  }
-  $('#bView').innerHTML =
-    side('foe' + (r === 'lose' ? ' is-win' : r === 'win' ? ' is-lose' : ''), initial(foeName), foeName, foeNote, foeSum, foeId) +
-    `<div class="table5" id="bTable">${cards.join('')}</div>` +
-    side('me' + (r === 'win' ? ' is-win' : r === 'lose' ? ' is-lose' : ''), initial(S.username), 'Вы', meNote, mySum, null) +
-    foot;
-}
-function pickCard(pos) {
-  const b = BT.cur;
-  if (!b || b.status !== 'open' || b.creatorId === userId || BT.busy || b.creatorPicks.includes(pos)) return;
-  const i = BT.picks.indexOf(pos);
-  if (i >= 0) BT.picks.splice(i, 1);
-  else {
-    if (BT.picks.length >= b.cards) BT.picks.shift();
-    BT.picks.push(pos);
-  }
-  haptic('tap');
-  beep(520 + BT.picks.length * 90, 0.05, 'triangle', 0.05);
-  renderBattleView();
-}
-async function joinBattle() {
-  const b = BT.cur;
-  if (!b || BT.busy || BT.picks.length !== b.cards) return;
-  BT.busy = true;
-  renderBattleView();
-  let d;
-  try {
-    d = await api('battle_join', { id: b.id, picks: BT.picks });
-  } catch (e) {
-    BT.busy = false;
-    toast(e.message, 'error');
-    if (e.code === 'battle_taken' || e.code === 'battle_not_found') { closeLayer('pBattle'); loadBattles(); return; }
-    if (e.code === 'bad_picks') BT.picks = [];
-    renderBattleView();
-    return;
-  }
-  BT.open = BT.open.filter(x => x.id !== b.id);
-  BT.mine = [d.battle, ...BT.mine.filter(x => x.id !== d.battle.id)];
-  BT.busy = false;
-  await showBattle(d.battle, true);
+const roomKey = b => b && J2([b.id, b.status, b.creatorPicks, b.opponentPicks, b.turnId, b.turnDeadline, b.opponentId]);
+const J2 = v => JSON.stringify(v);
+// Новое состояние комнаты: только что открытые карты переворачиваются с анимацией
+function applyRoom(v, instant = false) {
+  const prev = BT.cur && BT.cur.id === v.id ? BT.cur : null;
+  if (v.serverTime) offset = Number(v.serverTime) - Date.now();
+  if (prev && roomKey(prev) === roomKey(v)) { BT.cur = v; return; }
+  BT.cur = v;
+  const known = p => prev && prev.deck && Number.isInteger(prev.deck[p]);
+  const fresh = instant ? [] : [...Array(10).keys()].filter(p => v.deck && Number.isInteger(v.deck[p]) && !known(p));
+  const finishing = v.status === 'done' && !instant && !(prev && prev.status === 'done');
+  if (!fresh.length && !finishing) { renderRoom(); return; }
+  renderRoom({ hide: fresh, noResult: finishing });
+  const picked = new Set([...v.creatorPicks, ...v.opponentPicks]);
+  const drawn = fresh.filter(p => picked.has(p)), rest = fresh.filter(p => !picked.has(p));
+  setTimeout(() => {
+    if (BT.cur !== v) return;
+    drawn.forEach((p, i) => setTimeout(() => {
+      if (BT.cur !== v) return;
+      flipCard(p, v.deck[p]);
+      beep(440 + v.deck[p] * 60, 0.08, 'triangle', 0.06);
+      haptic('tap');
+      paintSums();
+    }, i * 380));
+    setTimeout(() => { if (BT.cur === v) rest.forEach(p => flipCard(p, v.deck[p], true)); }, drawn.length * 380 + 250);
+    if (finishing) setTimeout(() => {
+      if (BT.cur !== v) return;
+      renderRoom();
+      const r = outcomeOf(v);
+      if (r === 'win') { sfx.win(); haptic('success'); } else if (r === 'lose') { sfx.fail(); haptic('error'); } else haptic('warning');
+    }, drawn.length * 380 + 900);
+  }, 40);
 }
 function flipCard(pos, v, dim) {
   const el = $(`#bTable .pc[data-pos="${pos}"]`);
@@ -2581,47 +2540,180 @@ function flipCard(pos, v, dim) {
   if (dim) el.classList.add('dim');
   el.classList.add('up');
 }
-// Вскрытие: сначала карты соперника, потом свои, потом остальные
-async function showBattle(b, animate) {
-  BT.cur = b;
-  if (!animate) { renderBattleView(); return; }
-  BT.busy = true;
-  renderBattleView(true);
+function sides(b) {
   const creator = b.creatorId === userId;
-  const foePicks = creator ? b.opponentPicks : b.creatorPicks;
-  const myPicks = creator ? b.creatorPicks : b.opponentPicks;
-  await sleep(300);
-  for (const [picks, out] of [[foePicks, '#sumFoe'], [myPicks, '#sumMe']]) {
-    let sum = 0;
-    for (const p of picks) {
-      if (BT.cur !== b) { BT.busy = false; return; }
-      flipCard(p, b.deck[p]);
-      sum += b.deck[p];
-      const el = $(out); if (el) el.textContent = sum;
-      beep(440 + b.deck[p] * 60, 0.08, 'triangle', 0.06);
-      haptic('tap');
-      await sleep(420);
-    }
-    await sleep(200);
+  return {
+    creator,
+    foe: { id: creator ? b.opponentId : b.creatorId, name: creator ? b.opponentName : b.creatorName, picks: creator ? b.opponentPicks : b.creatorPicks },
+    me: { picks: creator ? b.creatorPicks : b.opponentPicks }
+  };
+}
+// подписи сумм — по уже открытым на столе картам
+function paintSums() {
+  const b = BT.cur;
+  if (!b) return;
+  const { foe, me } = sides(b);
+  const open = p => { const el = $(`#bTable .pc[data-pos="${p}"]`); return el && el.classList.contains('up'); };
+  const sum = picks => picks.filter(open).reduce((a, p) => a + b.deck[p], 0);
+  const f = $('#sumFoe'), m = $('#sumMe');
+  if (f && foe.picks.some(open)) f.textContent = sum(foe.picks);
+  if (m && me.picks.some(open)) m.textContent = sum(me.picks);
+}
+function renderRoom({ hide = [], noResult = false } = {}) {
+  const b = BT.cur;
+  if (!b) return;
+  const { creator, foe, me } = sides(b);
+  const done = b.status === 'done', playing = b.status === 'playing', open = b.status === 'open';
+  const r = done && !noResult ? outcomeOf(b) : null;
+  const myTurn = playing && b.turnId === userId;
+  const hidden = new Set(hide);
+  const val = p => (b.deck && Number.isInteger(b.deck[p]) && !hidden.has(p) ? b.deck[p] : null);
+  const foeName = foe.name || 'Соперник';
+
+  $('#bTitle').innerHTML = `${open ? 'Комната' : 'Битва'}<small>Ставка ${esc(fmt(b.bet))} звёзд · по ${cardsWord(b.cards)}</small>`;
+  const cards = [];
+  for (let pos = 0; pos < 10; pos++) {
+    const isFoe = foe.picks.includes(pos), isMe = me.picks.includes(pos);
+    const v = val(pos);
+    cards.push(cardHTML(pos, {
+      value: v,
+      cls: isFoe ? 'foe' : isMe ? 'sel' : BT.pending === pos ? 'wait' : done && v !== null ? 'dim' : '',
+      tag: isFoe ? initial(foeName) : isMe ? 'Я' : '',
+      act: myTurn && !isFoe && !isMe && BT.pending === null ? 'bDraw' : ''
+    }));
   }
-  for (let p = 0; p < 10; p++) if (!foePicks.includes(p) && !myPicks.includes(p)) flipCard(p, b.deck[p], true);
-  await sleep(500);
-  BT.busy = false;
-  if (BT.cur !== b) return;
-  renderBattleView();
-  const r = outcomeOf(b);
-  if (r === 'win') { sfx.win(); haptic('success'); }
-  else if (r === 'lose') { sfx.fail(); haptic('error'); }
-  else haptic('warning');
+  const shownSum = picks => (picks.some(p => val(p) !== null) ? picks.reduce((a, p) => a + (val(p) || 0), 0) : '?');
+  const count = picks => `${picks.length} из ${b.cards}`;
+  const foeNote = open ? (creator ? 'Комната видна всем в списке' : 'Ждёт соперника')
+    : done && !noResult ? (r === 'lose' ? 'Победа' : r === 'win' ? 'Проигрыш' : 'Ничья')
+      : playing && b.turnId !== userId ? `Тянет карту… · ${count(foe.picks)}` : `Карт: ${count(foe.picks)}`;
+  const meNote = done && !noResult ? (r === 'win' ? 'Победа' : r === 'lose' ? 'Проигрыш' : 'Ничья')
+    : open ? (creator ? 'Ждёте соперника' : 'Ещё не в игре') : myTurn ? `Ваш ход · ${count(me.picks)}` : `Карт: ${count(me.picks)}`;
+  const side = (cls, ava, name, note, sum, id, sumId) =>
+    `<div class="bside ${cls}">${id ? `<button class="ava" data-act="user" data-id="${esc(id)}">${esc(ava)}</button>` : `<span class="ava">${esc(ava)}</span>`}<div class="nm">${esc(name)}<small>${esc(note)}</small></div><span class="sum" id="${sumId}">${sum}</span></div>`;
+
+  let mid = '', foot = '';
+  if (open && creator) {
+    mid = `<div class="bturn">Ждём соперника…<small>Как только кто-то зайдёт, игра начнётся — первым тянете вы.</small></div>`;
+    foot = `<div class="bacts"><button class="btn wide" data-act="bCancel" data-id="${esc(b.id)}">Закрыть комнату и вернуть ставку</button></div>`;
+  } else if (open) {
+    const poor = S.balance < b.bet;
+    mid = `<div class="bturn">Комната ${esc(b.creatorName)}<small>Первым тянет создатель, потом вы — по очереди, пока у каждого не будет ${cardsWord(b.cards)}.</small></div>`;
+    foot = `<p class="bhint">${poor ? `Нужно ${esc(fmt(b.bet))} звёзд, у вас ${esc(fmt(S.balance))}` : `Банк ${esc(fmt(b.bet * 2))} звёзд, комиссия ${LIMITS.BATTLE_FEE_PCT}%`}</p>
+      <button class="cta" data-act="bJoin" data-id="${esc(b.id)}"${poor || BT.busy ? ' disabled' : ''}>${BT.busy ? 'Заходим…' : `Войти за ${money(b.bet, false, true)}`}</button>`;
+  } else if (playing) {
+    mid = `<div class="bturn${myTurn ? ' my' : ''}" id="bTurn">${myTurn ? 'Ваш ход — тяните карту' : `Ходит ${esc(foeName)}…`}<small id="bTurnT"></small><div class="tm" id="bTm"><i></i></div></div>`;
+  } else if (done && !noResult) {
+    const mySum = creator ? b.creatorSum : b.opponentSum, foeSum = creator ? b.opponentSum : b.creatorSum;
+    const delta = r === 'win' ? b.prize : r === 'lose' ? b.bet : 0;
+    foot = `<div class="bres is-${r}"><b>${r === 'win' ? `Победа! +${esc(fmt(delta))} ★` : r === 'lose' ? `Проигрыш −${esc(fmt(delta))} ★` : 'Ничья'}</b>
+      <span>${r === 'win' ? `${mySum} против ${foeSum} · банк ваш (комиссия ${esc(fmt(b.fee))})` : r === 'lose' ? `У соперника ${foeSum}, у вас ${mySum}` : `${mySum} : ${foeSum} — обе ставки вернулись`}</span></div>
+      <div class="bacts"><button class="cta" data-act="bNew">Создать комнату</button><button class="btn wide" data-act="back">К списку битв</button></div>`;
+  }
+  $('#bView').innerHTML =
+    side('foe' + (r === 'lose' ? ' is-win' : r === 'win' ? ' is-lose' : ''), open && creator ? '?' : initial(foeName), open && creator ? 'Соперник' : foeName, foeNote, shownSum(foe.picks), open && creator ? null : foe.id, 'sumFoe') +
+    mid +
+    `<div class="table5${myTurn && BT.pending === null ? ' my' : ''}" id="bTable" style="margin-top:12px">${cards.join('')}</div>` +
+    side('me' + (r === 'win' ? ' is-win' : r === 'lose' ? ' is-lose' : ''), initial(S.username), 'Вы', meNote, shownSum(me.picks), null, 'sumMe') +
+    foot;
+  paintTimer();
+}
+// полоска времени на ход
+function paintTimer() {
+  const b = BT.cur, t = $('#bTurnT'), bar = $('#bTm');
+  if (!b || !t || !bar || b.status !== 'playing' || !b.turnDeadline) return;
+  const left = Math.max(0, Date.parse(b.turnDeadline) - now());
+  const total = (b.creatorPicks.length + b.opponentPicks.length === 0 ? LIMITS.BATTLE_FIRST_TURN_SEC : LIMITS.BATTLE_TURN_SEC) * 1000;
+  const sec = Math.ceil(left / 1000);
+  t.textContent = left > 0 ? (b.turnId === userId ? `Осталось ${sec} с — потом карту вытянут за вас` : `${sec} с на ход`) : 'Время вышло — карту тянет сервер…';
+  bar.firstChild.style.width = Math.min(100, left / total * 100) + '%';
+  bar.classList.toggle('low', left < 6000);
+}
+setInterval(() => { if (inRoom()) paintTimer(); }, 250);
+
+// опрос комнаты: в игре — часто, пока ждём соперника — реже
+let roomTimer = null, roomBusy = false;
+function roomPoll(reset) {
+  if (reset) clearTimeout(roomTimer);
+  const b = BT.cur;
+  if (!inRoom() || b.status === 'done' || (b.status === 'open' && b.creatorId !== userId)) return;
+  roomTimer = setTimeout(async () => {
+    const cur = BT.cur;
+    if (!inRoom() || !cur) return;
+    if (document.hidden || roomBusy || BT.pending !== null) { roomPoll(); return; }
+    roomBusy = true;
+    try {
+      const d = await api('battle_get', { id: cur.id });
+      if (BT.cur && BT.cur.id === d.battle.id && BT.pending === null) {
+        const wasOpen = cur.status === 'open';
+        applyRoom(d.battle);
+        if (wasOpen && d.battle.status === 'playing') { toast(`Соперник ${d.battle.opponentName} в комнате — ваш ход!`); sfx.coin(); haptic('success'); BT.myOpen.delete(d.battle.id); }
+      }
+    } catch (e) {
+      if (e.code === 'battle_not_found' || e.code === 'forbidden') { toast(e.message, 'error'); closeLayer('pBattle'); }
+    } finally {
+      roomBusy = false;
+    }
+    roomPoll();
+  }, b.status === 'playing' ? 1200 : 2500);
+}
+
+function openBattle(id) {
+  const b = BT.open.find(x => x.id === id);
+  if (!b) { toast('Комната уже недоступна', 'info'); loadBattles(); return; }
+  enterRoom(b);
+}
+function resumeBattle(id) {
+  const b = BT.mine.find(x => x.id === id);
+  if (b) enterRoom(b);
+}
+function showResult(id) {
+  const b = BT.mine.find(x => x.id === id);
+  if (b) enterRoom(b);
+}
+async function joinBattle(id) {
+  if (BT.busy) return;
+  BT.busy = true;
+  renderRoom();
+  try {
+    const d = await api('battle_join', { id });
+    BT.busy = false;
+    BT.open = BT.open.filter(x => x.id !== id);
+    BT.mine = [d.battle, ...BT.mine.filter(x => x.id !== id)];
+    sfx.coin();
+    enterRoom(d.battle);
+  } catch (e) {
+    BT.busy = false;
+    toast(e.message, 'error');
+    if (e.code === 'battle_taken' || e.code === 'battle_not_found') { closeLayer('pBattle'); loadBattles(); return; }
+    renderRoom();
+  }
+}
+async function drawCard(pos) {
+  const b = BT.cur;
+  if (!b || b.status !== 'playing' || b.turnId !== userId || BT.pending !== null) return;
+  BT.pending = pos;
+  haptic('tap');
+  renderRoom();
+  try {
+    const d = await api('battle_draw', { id: b.id, pos });
+    BT.pending = null;
+    if (BT.cur && BT.cur.id === d.battle.id) applyRoom(d.battle);
+  } catch (e) {
+    BT.pending = null;
+    if (e.code !== 'not_your_turn') toast(e.message, 'error');
+    try { const d = await api('battle_get', { id: b.id }); if (BT.cur && BT.cur.id === d.battle.id) applyRoom(d.battle); } catch (_) { renderRoom(); }
+  }
+  roomPoll(true);
 }
 async function cancelBattle(id) {
   const b = BT.open.find(x => x.id === id) || (BT.cur && BT.cur.id === id ? BT.cur : null);
   if (!b || BT.busy) return;
-  if (!(await ask('Отменить битву?', `Ставка ${fmt(b.bet)} звёзд вернётся на баланс.`, 'Отменить'))) return;
+  if (!(await ask('Закрыть комнату?', `Ставка ${fmt(b.bet)} звёзд вернётся на баланс.`, 'Закрыть'))) return;
   BT.busy = true;
   try {
     await api('battle_cancel', { id });
-    toast('Битва отменена, ставка вернулась');
+    toast('Комната закрыта, ставка вернулась');
     BT.open = BT.open.filter(x => x.id !== id);
     BT.myOpen.delete(id);
     if (BT.cur && BT.cur.id === id) closeLayer('pBattle');
@@ -2633,12 +2725,10 @@ async function cancelBattle(id) {
   loadBattles();
 }
 
-// ----- новая битва: ставка → число карт → вытянуть карты -----
+// ----- новая комната: ставка и число карт -----
 function openNewBattle() {
   const n = BT.nw;
   if (stack.includes('pBattle')) closeLayer('pBattle');
-  n.step = 1;
-  n.picks = [];
   if (!(n.bet >= LIMITS.BATTLE_MIN_BET) || n.bet > S.balance) n.bet = Math.max(LIMITS.BATTLE_MIN_BET, Math.min(1000, S.balance));
   renderNew();
   openLayer('sBattle');
@@ -2654,71 +2744,60 @@ function paintBetNote() {
   if (!note) return;
   note.classList.toggle('bad', !!err);
   note.innerHTML = err ? esc(err)
-    : `Банк ${money(n.bet * 2, false, true)}. Победитель забирает его за вычетом ${LIMITS.BATTLE_FEE_PCT}%, при ничьей ставки возвращаются.`;
-  btn.disabled = !!err;
+    : `Банк ${money(n.bet * 2, false, true)}. Победитель забирает его за вычетом ${LIMITS.BATTLE_FEE_PCT}%, при ничьей ставки возвращаются. На ход — ${LIMITS.BATTLE_TURN_SEC} секунд.`;
+  btn.disabled = !!err || BT.busy;
 }
 function renderNew() {
   const n = BT.nw, box = $('#bNewBody');
-  if (n.step === 1) {
-    const chips = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9].filter(v => v <= S.balance);
-    box.innerHTML = `<h3>Новая битва</h3><p class="note">Соперник ставит столько же. Банк забирает тот, у кого сумма карт больше.</p>
-      <div class="blab">Ставка</div>
-      <label class="betin">${STAR}<input id="betIn" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${esc(n.bet)}"></label>
-      <div class="bchips">${chips.map(v => `<button data-act="bBet" data-v="${v}">${esc(short(v))}</button>`).join('')}<button data-act="bBet" data-v="half">Половина</button><button data-act="bBet" data-v="all">Всё</button></div>
-      <div class="blab">Сколько карт тянет каждый</div>
-      <div class="seg">${[1, 2, 3, 4, 5].map(c => `<button data-act="bCards" data-c="${c}"${c === n.cards ? ' class="on"' : ''}>${c}</button>`).join('')}</div>
-      <p class="bnote" id="bNote"></p>
-      <button class="cta" data-act="bNext" id="bNextBtn">Дальше — тянуть карты</button>`;
-    const inp = $('#betIn');
-    inp.addEventListener('input', () => {
-      const digits = inp.value.replace(/\D/g, '').slice(0, 13);
-      if (inp.value !== digits) inp.value = digits;
-      n.bet = Number(digits) || 0;
-      paintBetNote();
-    });
-    inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+  const chips = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9].filter(v => v <= S.balance);
+  box.innerHTML = `<h3>Новая комната</h3><p class="note">Соперник ставит столько же. Вы по очереди тянете карты из колоды 1–10 — у кого сумма больше, тот забирает банк.</p>
+    <div class="blab">Ставка</div>
+    <label class="betin">${STAR}<input id="betIn" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${esc(n.bet)}"></label>
+    <div class="bchips">${chips.map(v => `<button data-act="bBet" data-v="${v}">${esc(short(v))}</button>`).join('')}<button data-act="bBet" data-v="half">Половина</button><button data-act="bBet" data-v="all">Всё</button></div>
+    <div class="blab">Сколько карт тянет каждый</div>
+    <div class="seg">${[1, 2, 3, 4, 5].map(c => `<button data-act="bCards" data-c="${c}"${c === n.cards ? ' class="on"' : ''}>${c}</button>`).join('')}</div>
+    <p class="bnote" id="bNote"></p>
+    <button class="cta" data-act="bCreate" id="bNextBtn">${BT.busy ? 'Создаём…' : 'Создать комнату'}</button>`;
+  const inp = $('#betIn');
+  inp.addEventListener('input', () => {
+    const digits = inp.value.replace(/\D/g, '').slice(0, 13);
+    if (inp.value !== digits) inp.value = digits;
+    n.bet = Number(digits) || 0;
     paintBetNote();
-  } else {
-    const left = n.cards - n.picks.length;
-    box.innerHTML = `<h3>Вытяните ${cardsAcc(n.cards)}</h3><p class="note">Карты лежат рубашкой вверх. Что вам выпало, узнаете, когда кто-то примет вызов.</p>
-      <div class="table5">${Array.from({ length: 10 }, (_, pos) => cardHTML(pos, { cls: n.picks.includes(pos) ? 'sel' : '', tag: n.picks.includes(pos) ? 'Я' : '', act: 'bNewPick' })).join('')}</div>
-      <p class="bnote" style="margin:12px 0 0;text-align:center">${left ? `Осталось выбрать: ${left}` : `Ставка ${money(n.bet, false, false)} · ${cardsWord(n.cards)}`}</p>
-      <div class="row2"><button class="btn" data-act="bBack1">Назад</button><button class="btn pink" data-act="bCreate"${left || BT.busy ? ' disabled' : ''}>${BT.busy ? 'Создаём…' : 'Создать'}</button></div>`;
-  }
+  });
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+  paintBetNote();
 }
 async function createBattle() {
   const n = BT.nw;
-  if (n.picks.length !== n.cards || BT.busy) return;
+  if (betError(n.bet) || BT.busy) return;
   BT.busy = true;
   renderNew();
   try {
-    const d = await api('battle_create', { bet: n.bet, cards: n.cards, picks: n.picks });
+    const d = await api('battle_create', { bet: n.bet, cards: n.cards });
+    BT.busy = false;
     closeLayer('sBattle');
     sfx.coin();
-    toast('Битва создана — ждём соперника');
     BT.open = [d.battle, ...BT.open];
     BT.myOpen.add(d.battle.id);
     BT.loaded = true;
     BT.mode = 'open';
-    BT.busy = false;
-    if (tab !== 'battle') go('battle'); else renderBattle();
+    if (tab !== 'battle') go('battle'); else paintBattles();
+    enterRoom(d.battle);
   } catch (e) {
     BT.busy = false;
     toast(e.message, 'error');
-    if (e.code !== 'bad_request') n.step = 1;
-    n.picks = [];
     renderNew();
   }
 }
-// Пока ждём соперника — заглядываем на сервер: на вкладке битв чаще, в остальной игре редко
+// Пока моя комната ждёт соперника — заглядываем на сервер, где бы ни был игрок
 let btTick = 0;
 setInterval(() => {
-  if (document.hidden || !userId || BT.busy) return;
+  if (document.hidden || !userId || BT.busy || inRoom()) return;
   btTick++;
-  const page = $('#pBattle').classList.contains('on');
-  const active = (tab === 'battle' && !stack.some(id => id !== 'pBattle')) || (page && BT.cur && BT.cur.status === 'open');
-  if (active || (BT.myOpen.size && btTick % 5 === 0)) loadBattles();
-}, 6000);
+  const onTab = tab === 'battle' && !stack.length;
+  if (BT.myOpen.size || (onTab && btTick % 2 === 0)) loadBattles();
+}, 4000);
 
 // ===================== Действия по нажатию =====================
 const render = { cases: renderCases, craft: renderCraft, battle: renderBattle, bag: renderBag, people: renderPeople, shop: renderShop };
@@ -2806,10 +2885,11 @@ const A = {
   bMode: el => { BT.mode = el.dataset.m; $$('#battleSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === BT.mode)); paintBattles(); },
   bNew: () => openNewBattle(),
   bOpen: el => openBattle(el.dataset.id),
+  bResume: el => resumeBattle(el.dataset.id),
   bShow: el => showResult(el.dataset.id),
   bCancel: el => cancelBattle(el.dataset.id),
-  bPick: el => pickCard(Number(el.dataset.pos)),
-  bJoin: () => joinBattle(),
+  bJoin: el => joinBattle(el.dataset.id),
+  bDraw: el => drawCard(Number(el.dataset.pos)),
   bBet: el => {
     const v = el.dataset.v;
     BT.nw.bet = v === 'all' ? S.balance : v === 'half' ? Math.floor(S.balance / 2) : Number(v);
@@ -2817,16 +2897,6 @@ const A = {
     paintBetNote();
   },
   bCards: el => { BT.nw.cards = Number(el.dataset.c); $$('#bNewBody .seg button').forEach(b => b.classList.toggle('on', b === el)); },
-  bNext: () => { if (betError(BT.nw.bet)) return; BT.nw.step = 2; BT.nw.picks = []; renderNew(); },
-  bBack1: () => { BT.nw.step = 1; renderNew(); },
-  bNewPick: el => {
-    const n = BT.nw, pos = Number(el.dataset.pos), i = n.picks.indexOf(pos);
-    if (i >= 0) n.picks.splice(i, 1);
-    else { if (n.picks.length >= n.cards) n.picks.shift(); n.picks.push(pos); }
-    haptic('tap');
-    beep(520 + n.picks.length * 90, 0.05, 'triangle', 0.05);
-    renderNew();
-  },
   bCreate: () => createBattle()
 };
 document.addEventListener('click', e => {
@@ -2904,8 +2974,8 @@ async function boot() {
   loadBank();
   setTimeout(loadCase3D, 1500);
   setTimeout(loadMusic, 2500);
-  // узнать свои открытые битвы — чтобы сообщить, когда их сыграют
-  setTimeout(() => { if (!BT.loaded) loadBattles(); }, 3500);
+  // своя комната или незаконченная игра — вернуть за стол
+  setTimeout(() => { if (!BT.loaded) loadBattles(); }, 2500);
   checkVersion();
   setInterval(checkVersion, 60000);
 }

@@ -99,9 +99,15 @@ function createSupabaseStore({ url, serviceKey, fetchImpl = fetch }) {
       return request(`/battles?status=eq.open&order=created_at.desc&limit=${Number(limit)}&select=*`);
     },
 
+    // свои идущие и сыгранные битвы (идущие — первыми: у них нет finished_at)
     async listUserBattles(userId, limit) {
       const u = enc(userId);
-      return request(`/battles?status=eq.done&or=(creator_id.eq.${u},opponent_id.eq.${u})&order=finished_at.desc&limit=${Number(limit)}&select=*`);
+      return request(`/battles?status=in.(playing,done)&or=(creator_id.eq.${u},opponent_id.eq.${u})&order=finished_at.desc.nullsfirst&limit=${Number(limit)}&select=*`);
+    },
+
+    async getBattle(id) {
+      const rows = await request(`/battles?id=eq.${enc(id)}&select=*`);
+      return rows && rows[0] ? rows[0] : null;
     },
 
     async getPromo(code) {

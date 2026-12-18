@@ -1,0 +1,12 @@
+{
+  "name": "opencaser-dev",
+  "private": true,
+  "description": "Локальная игра для тестов без деплоя: node tools/dev/server.mjs",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.2.17"
+  }
+}

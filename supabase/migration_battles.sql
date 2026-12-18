@@ -1,12 +1,18 @@
 -- =====================================================================
--- OpenCaser: битвы на картах между игроками
--- Выполнить ОДИН раз в Supabase → SQL Editor (целиком). Можно запускать повторно.
+-- OpenCaser: битвы на картах между игроками (комнаты, ходы по очереди)
+-- Выполнить в Supabase → SQL Editor (целиком). Можно запускать повторно,
+-- в том числе поверх прошлой версии этого файла.
 -- До запуска вкладка «Битвы» показывает «скоро», остальная игра работает как раньше.
 --
--- Как устроено: колода из 10 карт (1..10) тасуется на сервере при создании
--- битвы и хранится здесь. Из браузера таблица недоступна совсем — колоду
--- до конца битвы не видит никто, даже создатель. Ставки списываются и
--- выигрыш начисляется внутри одной транзакции (функции ниже).
+-- Как устроено:
+--   1. Игрок создаёт комнату: ставка и сколько карт тянет каждый (1..5).
+--      Ставка списывается, колода 1..10 тасуется на сервере.
+--   2. Соперник заходит — его ставка тоже списывается, игра начинается.
+--   3. Игроки по очереди тянут карты с общего стола (первым — создатель).
+--      Вытянутая карта открывается обоим; остальные не видит никто.
+--   4. Не потянул за отведённое время — сервер тянет за него.
+--   5. Когда у обоих по N карт — у кого сумма больше, тот забирает банк.
+-- Из браузера таблица недоступна совсем: всё идёт через сервер игры.
 -- =====================================================================
 begin;
 
@@ -19,25 +25,64 @@ create table if not exists public.battles (
   bet bigint not null check (bet > 0),
   cards integer not null check (cards between 1 and 5),
   deck jsonb not null,                       -- 10 чисел: значение карты на каждой позиции
-  creator_picks jsonb not null,              -- позиции, которые вытянул создатель
+  creator_picks jsonb not null default '[]'::jsonb,   -- позиции, вытянутые создателем (по порядку)
   opponent_picks jsonb,
   creator_sum integer,
   opponent_sum integer,
   winner_id text,                            -- null при ничьей
   prize bigint,
   fee bigint,
-  status text not null default 'open' check (status in ('open', 'done', 'cancelled')),
+  status text not null default 'open',
+  turn_id text,                              -- чей сейчас ход
+  turn_deadline timestamptz,                 -- до какого момента
+  started_at timestamptz,
   created_at timestamptz not null default now(),
   finished_at timestamptz
 );
+-- поверх первой версии таблицы
+alter table public.battles add column if not exists turn_id text;
+alter table public.battles add column if not exists turn_deadline timestamptz;
+alter table public.battles add column if not exists started_at timestamptz;
+alter table public.battles alter column creator_picks set default '[]'::jsonb;
+alter table public.battles drop constraint if exists battles_status_check;
+alter table public.battles add constraint battles_status_check check (status in ('open', 'playing', 'done', 'cancelled'));
+
 create index if not exists battles_open_idx on public.battles (created_at desc) where status = 'open';
+create index if not exists battles_playing_idx on public.battles (turn_deadline) where status = 'playing';
 create index if not exists battles_creator_idx on public.battles (creator_id, finished_at desc);
 create index if not exists battles_opponent_idx on public.battles (opponent_id, finished_at desc);
 
--- Создать битву: списать ставку у создателя и сохранить колоду.
+-- Комнаты первой версии (карты выбирались заранее) закрываются, ставки возвращаются
+with old as (
+  update public.battles
+     set status = 'cancelled', finished_at = now()
+   where status = 'open' and jsonb_array_length(creator_picks) > 0
+  returning creator_id, bet
+)
+update public.users u
+   set balance = coalesce(u.balance, 0) + o.total, rev = u.rev + 1
+  from (select creator_id, sum(bet) as total from old group by creator_id) o
+ where u.user_id::text = o.creator_id;
+
+drop function if exists public.battle_create(text, text, bigint, integer, jsonb, jsonb, integer);
+drop function if exists public.battle_join(bigint, text, text, jsonb, integer);
+
+-- Игрок уже в комнате или в игре?
+create or replace function public.battle_busy(p_user text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (select 1 from battles
+                  where status in ('open', 'playing')
+                    and (creator_id = p_user or opponent_id = p_user));
+$$;
+
+-- Создать комнату: списать ставку и сохранить колоду.
 create or replace function public.battle_create(
-  p_user_id text, p_name text, p_bet bigint, p_cards integer,
-  p_picks jsonb, p_deck jsonb, p_max_open integer)
+  p_user_id text, p_name text, p_bet bigint, p_cards integer, p_deck jsonb)
 returns jsonb
 language plpgsql
 security definer
@@ -47,8 +92,7 @@ declare
   u users%rowtype;
   b battles%rowtype;
 begin
-  if p_bet is null or p_bet <= 0 or p_cards not between 1 and 5
-     or jsonb_array_length(p_picks) <> p_cards or jsonb_array_length(p_deck) <> 10 then
+  if p_bet is null or p_bet <= 0 or p_cards not between 1 and 5 or jsonb_array_length(p_deck) <> 10 then
     raise exception 'bad_request';
   end if;
 
@@ -56,8 +100,8 @@ begin
   if not found then
     raise exception 'no_user';
   end if;
-  if (select count(*) from battles where creator_id = p_user_id and status = 'open') >= p_max_open then
-    raise exception 'too_many';
+  if battle_busy(p_user_id) then
+    raise exception 'busy_player';
   end if;
   if coalesce(u.balance, 0) + coalesce(u.autumn_leaves, 0) < p_bet then
     raise exception 'no_funds';
@@ -71,15 +115,15 @@ begin
    where user_id::text = p_user_id;
 
   insert into battles (creator_id, creator_name, bet, cards, deck, creator_picks)
-  values (p_user_id, left(coalesce(p_name, 'Игрок'), 64), p_bet, p_cards, p_deck, p_picks)
+  values (p_user_id, left(coalesce(p_name, 'Игрок'), 64), p_bet, p_cards, p_deck, '[]'::jsonb)
   returning * into b;
 
-  return to_jsonb(b) - 'deck';
+  return to_jsonb(b);
 end $$;
 
--- Принять битву: списать ставку, вскрыть карты, отдать банк победителю.
+-- Зайти в комнату: списать ставку, первый ход — у создателя.
 create or replace function public.battle_join(
-  p_battle_id bigint, p_user_id text, p_name text, p_picks jsonb, p_fee_pct integer)
+  p_battle_id bigint, p_user_id text, p_name text, p_first_sec integer)
 returns jsonb
 language plpgsql
 security definer
@@ -88,12 +132,6 @@ as $$
 declare
   b battles%rowtype;
   j users%rowtype;
-  c_sum integer;
-  o_sum integer;
-  pot bigint;
-  v_fee bigint;
-  v_prize bigint;
-  v_winner text;
 begin
   select * into b from battles where id = p_battle_id for update;
   if not found then
@@ -106,15 +144,6 @@ begin
     raise exception 'own_battle';
   end if;
 
-  -- столько же карт, все разные, и ни одна не занята создателем
-  if jsonb_array_length(p_picks) <> b.cards
-     or (select count(distinct e::text) from jsonb_array_elements(p_picks) e) <> b.cards
-     or exists (select 1 from jsonb_array_elements(p_picks) e
-                 where jsonb_typeof(e) <> 'number' or (e::text)::int not between 0 and 9
-                    or e in (select x from jsonb_array_elements(b.creator_picks) x)) then
-    raise exception 'bad_picks';
-  end if;
-
   -- оба игрока блокируются в одном порядке, чтобы не было взаимных ожиданий
   perform 1 from users
    where user_id::text in (b.creator_id, p_user_id)
@@ -125,18 +154,76 @@ begin
   if not found then
     raise exception 'no_user';
   end if;
+  if battle_busy(p_user_id) then
+    raise exception 'busy_player';
+  end if;
   if coalesce(j.balance, 0) + coalesce(j.autumn_leaves, 0) < b.bet then
     raise exception 'no_funds';
   end if;
-
-  select coalesce(sum((b.deck ->> ((e::text)::int))::int), 0) into c_sum from jsonb_array_elements(b.creator_picks) e;
-  select coalesce(sum((b.deck ->> ((e::text)::int))::int), 0) into o_sum from jsonb_array_elements(p_picks) e;
 
   update users
      set balance = coalesce(balance, 0) + coalesce(autumn_leaves, 0) - b.bet,
          autumn_leaves = 0,
          rev = rev + 1
    where user_id::text = p_user_id;
+
+  update battles
+     set opponent_id = p_user_id,
+         opponent_name = left(coalesce(p_name, 'Игрок'), 64),
+         opponent_picks = '[]'::jsonb,
+         status = 'playing',
+         turn_id = b.creator_id,
+         turn_deadline = now() + make_interval(secs => p_first_sec),
+         started_at = now()
+   where id = b.id
+  returning * into b;
+
+  return to_jsonb(b);
+end $$;
+
+-- Ход игрока, чья сейчас очередь (строка битвы уже заблокирована вызывающим).
+-- Когда у обоих по N карт — подсчёт и выплата.
+create or replace function public.battle_apply_move(
+  p_battle_id bigint, p_pos integer, p_fee_pct integer, p_next_deadline timestamptz)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  b battles%rowtype;
+  c_sum integer;
+  o_sum integer;
+  pot bigint;
+  v_fee bigint;
+  v_prize bigint;
+  v_winner text;
+begin
+  select * into b from battles where id = p_battle_id;
+  if b.turn_id = b.creator_id then
+    b.creator_picks := b.creator_picks || jsonb_build_array(p_pos);
+  else
+    b.opponent_picks := coalesce(b.opponent_picks, '[]'::jsonb) || jsonb_build_array(p_pos);
+  end if;
+
+  if jsonb_array_length(b.creator_picks) < b.cards or jsonb_array_length(b.opponent_picks) < b.cards then
+    update battles
+       set creator_picks = b.creator_picks,
+           opponent_picks = b.opponent_picks,
+           turn_id = case when b.turn_id = b.creator_id then b.opponent_id else b.creator_id end,
+           turn_deadline = p_next_deadline
+     where id = b.id;
+    return;
+  end if;
+
+  -- последняя карта: считаем и платим
+  select coalesce(sum((b.deck ->> ((e::text)::int))::int), 0) into c_sum from jsonb_array_elements(b.creator_picks) e;
+  select coalesce(sum((b.deck ->> ((e::text)::int))::int), 0) into o_sum from jsonb_array_elements(b.opponent_picks) e;
+
+  perform 1 from users
+   where user_id::text in (b.creator_id, b.opponent_id)
+   order by user_id::text
+   for update;
 
   pot := b.bet * 2;
   if c_sum = o_sum then
@@ -145,33 +232,103 @@ begin
     v_prize := 0;
     v_winner := null;
     update users set balance = coalesce(balance, 0) + b.bet, rev = rev + 1
-     where user_id::text in (b.creator_id, p_user_id);
+     where user_id::text in (b.creator_id, b.opponent_id);
   else
     v_fee := (pot * greatest(0, least(p_fee_pct, 50))) / 100;
     v_prize := pot - v_fee;
-    v_winner := case when c_sum > o_sum then b.creator_id else p_user_id end;
+    v_winner := case when c_sum > o_sum then b.creator_id else b.opponent_id end;
     update users set balance = coalesce(balance, 0) + v_prize, rev = rev + 1
      where user_id::text = v_winner;
   end if;
 
   update battles
-     set opponent_id = p_user_id,
-         opponent_name = left(coalesce(p_name, 'Игрок'), 64),
-         opponent_picks = p_picks,
+     set creator_picks = b.creator_picks,
+         opponent_picks = b.opponent_picks,
          creator_sum = c_sum,
          opponent_sum = o_sum,
          winner_id = v_winner,
          prize = v_prize,
          fee = v_fee,
          status = 'done',
+         turn_id = null,
+         turn_deadline = null,
          finished_at = now()
-   where id = b.id
-  returning * into b;
+   where id = b.id;
+end $$;
 
+-- Вытянуть карту со стола (только в свой ход).
+create or replace function public.battle_draw(
+  p_battle_id bigint, p_user_id text, p_pos integer, p_turn_sec integer, p_fee_pct integer)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  b battles%rowtype;
+begin
+  select * into b from battles where id = p_battle_id for update;
+  if not found then
+    raise exception 'battle_not_found';
+  end if;
+  if p_user_id not in (b.creator_id, coalesce(b.opponent_id, '')) then
+    raise exception 'not_participant';
+  end if;
+  if b.status <> 'playing' then
+    raise exception 'battle_not_playing';
+  end if;
+  if b.turn_id <> p_user_id then
+    raise exception 'not_your_turn';
+  end if;
+  if p_pos is null or p_pos not between 0 and 9
+     or b.creator_picks @> jsonb_build_array(p_pos)
+     or coalesce(b.opponent_picks, '[]'::jsonb) @> jsonb_build_array(p_pos) then
+    raise exception 'card_taken';
+  end if;
+
+  perform battle_apply_move(b.id, p_pos, p_fee_pct, now() + make_interval(secs => p_turn_sec));
+  select * into b from battles where id = p_battle_id;
   return to_jsonb(b);
 end $$;
 
--- Отменить свою битву, пока её никто не принял: ставка возвращается.
+-- Просроченные ходы: сервер тянет за игрока первую свободную карту
+-- (колода перемешана, так что это такая же случайная карта).
+-- p_battle_id = null — все битвы. Возвращает число сделанных ходов.
+create or replace function public.battle_tick(p_battle_id bigint, p_turn_sec integer, p_fee_pct integer)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  r record;
+  b battles%rowtype;
+  v_pos integer;
+  n integer := 0;
+begin
+  for r in
+    select id from battles
+     where status = 'playing' and turn_deadline < now()
+       and (p_battle_id is null or id = p_battle_id)
+     order by turn_deadline
+     limit 50
+     for update skip locked
+  loop
+    loop
+      select * into b from battles where id = r.id;
+      exit when b.status <> 'playing' or b.turn_deadline >= now();
+      select min(i) into v_pos from generate_series(0, 9) i
+       where not (b.creator_picks @> jsonb_build_array(i))
+         and not (coalesce(b.opponent_picks, '[]'::jsonb) @> jsonb_build_array(i));
+      -- следующий срок — от прошлого, чтобы брошенная игра доигралась за один раз
+      perform battle_apply_move(b.id, v_pos, p_fee_pct, b.turn_deadline + make_interval(secs => p_turn_sec));
+      n := n + 1;
+    end loop;
+  end loop;
+  return n;
+end $$;
+
+-- Отменить свою комнату, пока в неё никто не зашёл: ставка возвращается.
 create or replace function public.battle_cancel(p_battle_id bigint, p_user_id text)
 returns jsonb
 language plpgsql
@@ -200,14 +357,20 @@ begin
   return to_jsonb(b) - 'deck';
 end $$;
 
-revoke all on function public.battle_create(text, text, bigint, integer, jsonb, jsonb, integer) from public, anon, authenticated;
-revoke all on function public.battle_join(bigint, text, text, jsonb, integer) from public, anon, authenticated;
+revoke all on function public.battle_busy(text) from public, anon, authenticated;
+revoke all on function public.battle_create(text, text, bigint, integer, jsonb) from public, anon, authenticated;
+revoke all on function public.battle_join(bigint, text, text, integer) from public, anon, authenticated;
+revoke all on function public.battle_apply_move(bigint, integer, integer, timestamptz) from public, anon, authenticated;
+revoke all on function public.battle_draw(bigint, text, integer, integer, integer) from public, anon, authenticated;
+revoke all on function public.battle_tick(bigint, integer, integer) from public, anon, authenticated;
 revoke all on function public.battle_cancel(bigint, text) from public, anon, authenticated;
-grant execute on function public.battle_create(text, text, bigint, integer, jsonb, jsonb, integer) to service_role;
-grant execute on function public.battle_join(bigint, text, text, jsonb, integer) to service_role;
+grant execute on function public.battle_create(text, text, bigint, integer, jsonb) to service_role;
+grant execute on function public.battle_join(bigint, text, text, integer) to service_role;
+grant execute on function public.battle_draw(bigint, text, integer, integer, integer) to service_role;
+grant execute on function public.battle_tick(bigint, integer, integer) to service_role;
 grant execute on function public.battle_cancel(bigint, text) to service_role;
 
--- Из браузера таблица недоступна: список битв отдаёт только сервер (без колоды)
+-- Из браузера таблица недоступна: состояние битв отдаёт только сервер
 alter table public.battles enable row level security;
 revoke all on public.battles from anon, authenticated;
 grant all on public.battles to service_role;
