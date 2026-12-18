@@ -360,6 +360,7 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 .show.light .sl.empty{background:rgba(13,14,26,.07);border-color:rgba(13,14,26,.45);color:var(--ink)}
 #sProfile.tint{background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 42%,#fff) 0,color-mix(in srgb,var(--pc) 12%,#fff) 380px,#fff 620px)}
 .swatches{display:flex;flex-wrap:wrap;gap:9px}
+.guestview{display:flex;width:100%;margin:0 0 12px}
 .trim{background:#0D0E1A;color:#fff;border:2.5px solid var(--ink);border-radius:20px;box-shadow:var(--sh);padding:12px}
 .wave{position:relative;height:78px;border-radius:12px;background:#1b1d33;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 .wave canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -1623,6 +1624,15 @@ function previewColor(hex) {
   if (card) { card.style.background = hex; card.classList.toggle('light', lightHex(hex)); }
   tintProfile(hex);
 }
+// Свой профиль глазами гостя — с автозапуском сохранённого куска трека
+const EYE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>';
+function asGuest() {
+  if (music) music.stop(0.15);
+  prof = { mine: false, preview: true, id: userId, name: S.username, balance: S.balance, showcase: S.showcase, wall: S.wall, online: true, music: S.musicOn, clip: S.musicClip };
+  renderProfile();
+  $('#sProfile').scrollTop = 0;
+  if (S.musicOn) playPeer(S.musicOn, S.musicClip);
+}
 function renderProfile() {
   if (!prof) return;
   if (!prof.mine) {
@@ -1634,8 +1644,11 @@ function renderProfile() {
     tintProfile(prof.wall);
     $('#profBody').innerHTML = showcaseCard(prof.name, prof.balance, prof.showcase, prof.wall, false) +
       (prof.music ? musicCard(prof.music) : '') +
-      `<p class="note" style="margin:14px 0 0">${prof.online ? 'Сейчас в игре' : 'Сейчас не в игре'}</p>
-      <button class="cta" data-act="invite" data-id="${esc(prof.id)}" data-name="${esc(prof.name)}" style="margin-top:14px">Предложить обмен</button>`;
+      (prof.preview
+        ? `<p class="note" style="margin:14px 0 0">Так ваш профиль видят другие игроки: тот же цвет, витрина и сохранённый кусок трека.</p>
+      <button class="cta" data-act="profile" style="margin-top:14px">Вернуться к настройкам</button>`
+        : `<p class="note" style="margin:14px 0 0">${prof.online ? 'Сейчас в игре' : 'Сейчас не в игре'}</p>
+      <button class="cta" data-act="invite" data-id="${esc(prof.id)}" data-name="${esc(prof.name)}" style="margin-top:14px">Предложить обмен</button>`);
     paintMusic($('#profBody'));
     return;
   }
@@ -1643,7 +1656,8 @@ function renderProfile() {
   const owned = WALLPAPERS.filter(w => S.walls.includes(w.id));
   const kits = MUSIC_KITS.filter(k => S.music.includes(k.id));
   const myHex = isHex(S.wall) ? S.wall : null;
-  $('#profBody').innerHTML = showcaseCard(S.username, S.balance, S.showcase, S.wall, true) +
+  $('#profBody').innerHTML = `<button class="btn sm guestview" data-act="asGuest">${EYE}Как видят другие</button>` +
+    showcaseCard(S.username, S.balance, S.showcase, S.wall, true) +
     (!MUSIC_KITS.length ? '' : S.musicOn ? musicCard(S.musicOn) : `<div class="mk empty"><div class="top">${MK_BADGE}<small>не выбрана</small></div><div class="side"><b>Поставьте трек — его услышат все, кто откроет ваш профиль</b></div></div>`) +
     `<div class="stats"><div><b>${esc(short(S.inventory.length))}</b><span>предметов</span></div><div><b>${esc(short(S.ton))}</b><span>PON</span></div><div><b>${esc(String(S.refCount))}</b><span>друзей</span></div></div>
     <span class="lab">Имя в игре</span>
@@ -2239,7 +2253,8 @@ const A = {
   reload: () => location.reload(),
   openBot: () => openTg('https://t.me/' + BOT),
   channel: (el, e) => { e.preventDefault(); openTg(CHANNEL); },
-  profile: () => openProfile(userId),
+  profile: () => { if (music && prof && prof.preview) music.stop(0.15); openProfile(userId); },
+  asGuest: () => asGuest(),
   user: el => openProfile(el.dataset.id),
   case: el => openCase(el.dataset.k),
   qty: el => { if (spinning) return; qty = Number(el.dataset.n) || 1; $$('#qty button').forEach(b => b.classList.toggle('on', b === el)); paintOpenBtn(); },
@@ -2321,7 +2336,7 @@ document.addEventListener('click', e => {
   if (!fn) return;
   audio();
   // разблокировать звук музыки можно только внутри нажатия
-  if (music && (S.musicOn || el.dataset.act.startsWith('mk') || el.dataset.act === 'user')) music.unlock();
+  if (music && (S.musicOn || el.dataset.act.startsWith('mk') || el.dataset.act === 'user' || el.dataset.act === 'asGuest')) music.unlock();
   fn(el, e);
 });
 $('#promoIn').addEventListener('keydown', e => { if (e.key === 'Enter') redeem(); });
