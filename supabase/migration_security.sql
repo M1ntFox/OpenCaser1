@@ -43,6 +43,9 @@ alter table public.users add column if not exists autumn_last_play timestamptz;
 alter table public.users add column if not exists playtime_last_claim timestamptz;
 alter table public.users add column if not exists last_case_open timestamptz;
 alter table public.users add column if not exists created_at timestamptz default now();
+-- музыкальные наборы профиля
+alter table public.users add column if not exists music_kits jsonb default '[]'::jsonb;
+alter table public.users add column if not exists equipped_music text;
 
 -- inventory/showcase должны быть jsonb (серверные функции работают с jsonb)
 do $$
@@ -363,8 +366,8 @@ revoke all on public.users, public.trades, public.referrals, public.ton_bank,
               public.promo_codes, public.promo_redemptions
   from anon, authenticated;
 
--- users: публично видны только ник, баланс (рейтинг), витрина, фон и «онлайн»
-grant select (user_id, username, balance, showcase, equipped_wallpaper, last_seen)
+-- users: публично видны только ник, баланс (рейтинг), витрина, фон, музыка и «онлайн»
+grant select (user_id, username, balance, showcase, equipped_wallpaper, equipped_music, last_seen)
   on public.users to anon, authenticated;
 create policy users_public_read on public.users
   for select to anon, authenticated using (true);

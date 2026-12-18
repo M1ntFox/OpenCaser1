@@ -5,7 +5,7 @@ const crypto = require('crypto');
 const catalog = require('../../shared/catalog.js');
 
 const {
-  casesData, WALLPAPERS, dailyRewards, TON_PACKAGES,
+  casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES,
   RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS
 } = catalog;
 
@@ -33,6 +33,8 @@ for (const [caseKey, c] of Object.entries(casesData)) {
   }
 }
 const WALLPAPER_BY_ID = new Map(WALLPAPERS.map(w => [w.id, w]));
+const MUSIC_BY_ID = new Map(MUSIC_KITS.map(k => [k.id, k]));
+const FREE_MUSIC = MUSIC_KITS.filter(k => k.price === 0).map(k => k.id);
 const RARITIES = new Set(['common', 'uncommon', 'rare', 'epic', 'legendary']);
 const UID_RE = /^[A-Za-z0-9_-]{6,64}$/;
 const ICON_RE = /^\.?\/images\/[A-Za-z0-9_\-/]+\.(png|gif|svg|jpe?g|webp)$/;
@@ -173,8 +175,18 @@ function readState(row) {
     ? row.equipped_wallpaper
     : null;
 
+  // Музыка: бесплатные наборы есть у всех; колонок может не быть, пока не запущен SQL
+  const musicReady = hasOwn(row, 'music_kits');
+  const musicKits = [...new Set([...FREE_MUSIC, ...stringArray(row.music_kits).filter(id => MUSIC_BY_ID.has(id))])];
+  const equippedMusic = typeof row.equipped_music === 'string' && musicKits.includes(row.equipped_music)
+    ? row.equipped_music
+    : null;
+
   return {
     username: cleanName(row.username) || 'Игрок',
+    musicReady,
+    musicKits,
+    equippedMusic,
     // Листики (осенний ивент) отменены: остаток и реферальные начисления,
     // которые база ещё кладёт в autumn_leaves, переводятся в звёзды 1:1
     balance: toInt(row.balance) + toInt(row.autumn_leaves),
@@ -190,6 +202,8 @@ function readState(row) {
     referralsCount: toInt(row.referrals_count),
     referralsEarnings: toInt(row.referrals_earnings),
     lastCaseOpen: row.last_case_open || null,
+    // колонка осталась от удалённого осеннего ивента — теперь здесь пауза бесплатного кейса
+    lastFreeOpen: row.autumn_last_play || null,
     createdAt: row.created_at || null
   };
 }
@@ -207,7 +221,12 @@ function statePatch(st) {
     daily_streak: st.dailyStreak,
     purchased_wallpapers: st.purchasedWallpapers,
     equipped_wallpaper: st.equippedWallpaper,
-    last_case_open: st.lastCaseOpen
+    last_case_open: st.lastCaseOpen,
+    autumn_last_play: st.lastFreeOpen,
+    ...(st.musicReady ? {
+      music_kits: st.musicKits.filter(id => !FREE_MUSIC.includes(id)),
+      equipped_music: st.equippedMusic
+    } : {})
   };
 }
 
@@ -230,6 +249,8 @@ function publicState(st, userId, now) {
     dailyStreak: st.dailyStreak,
     purchasedWallpapers: st.purchasedWallpapers,
     equippedWallpaper: st.equippedWallpaper,
+    musicKits: st.musicKits,
+    equippedMusic: st.equippedMusic,
     referralsCount: st.referralsCount,
     referralsEarnings: st.referralsEarnings,
     serverTime: now
@@ -382,7 +403,11 @@ const actions = {
 
     const res = await mutate(ctx, (st, now) => {
       tonSpent = 0;
-      if (st.lastCaseOpen && now - Date.parse(st.lastCaseOpen) < LIMITS.CASE_OPEN_COOLDOWN_MS) {
+      // у бесплатного и платных кейсов свои паузы, друг другу они не мешают
+      const free = c.price === 0;
+      const last = free ? st.lastFreeOpen : st.lastCaseOpen;
+      const cooldown = free ? LIMITS.FREE_CASE_COOLDOWN_MS : LIMITS.CASE_OPEN_COOLDOWN_MS;
+      if (last && now - Date.parse(last) < cooldown) {
         throw new GameError('too_fast', 'Слишком быстро! Подождите пару секунд.', 429);
       }
       if (st.inventory.length + qty > MAX_INVENTORY) {
@@ -399,7 +424,8 @@ const actions = {
       const items = [];
       for (let i = 0; i < qty; i++) items.push(makeItem(rollFromCase(caseKey)));
       for (const it of items) st.inventory.unshift(it);
-      st.lastCaseOpen = new Date(now).toISOString();
+      if (free) st.lastFreeOpen = new Date(now).toISOString();
+      else st.lastCaseOpen = new Date(now).toISOString();
       return { items };
     });
 
@@ -459,6 +485,8 @@ const actions = {
       const idx = requireItem(st, params.uid);
       const mine = st.inventory[idx];
       if (!(mine.price > 0)) throw new GameError('bad_request', 'Этот предмет нельзя апгрейдить');
+      // NFT стоят в PON, а шанс считается в звёздах — их апгрейдить нельзя
+      if (mine.currency === 'ton' || mine.isNft) throw new GameError('bad_request', 'NFT нельзя апгрейдить — их можно продать или обменять');
       const exact = (mine.price / target.item.price) * 100;
       const shown = Math.round(exact);
       if (shown < LIMITS.UPGRADE_MIN_CHANCE || shown > LIMITS.UPGRADE_MAX_CHANCE) {
@@ -631,6 +659,30 @@ const actions = {
     return mutate(ctx, (st) => {
       if (id !== null && !st.purchasedWallpapers.includes(id)) throw new GameError('not_owned', 'Сначала купите этот фон');
       st.equippedWallpaper = id;
+      return {};
+    });
+  },
+
+  async buy_music(ctx, params) {
+    const kit = MUSIC_BY_ID.get(params.id);
+    if (!kit) throw new GameError('bad_request', 'Набор не найден');
+    return mutate(ctx, (st) => {
+      if (!st.musicReady) throw new GameError('not_ready', 'Музыка скоро появится', 503);
+      if (st.musicKits.includes(kit.id)) throw new GameError('owned', 'Этот набор уже ваш!');
+      if (st.balance < kit.price) throw new GameError('no_funds', 'Недостаточно звёзд!');
+      st.balance -= kit.price;
+      st.musicKits.push(kit.id);
+      st.equippedMusic = kit.id;
+      return {};
+    });
+  },
+
+  async equip_music(ctx, params) {
+    const id = params.id === null || params.id === undefined || params.id === '' ? null : params.id;
+    return mutate(ctx, (st) => {
+      if (!st.musicReady) throw new GameError('not_ready', 'Музыка скоро появится', 503);
+      if (id !== null && !st.musicKits.includes(id)) throw new GameError('not_owned', 'Сначала купите этот набор');
+      st.equippedMusic = id;
       return {};
     });
   },

@@ -1,6 +1,8 @@
 // 3D-кейс: падает сверху, крутится пальцем, эффектно открывается.
 // Three.js подгружается с CDN только когда кейс действительно нужен.
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+import { skin, lidInside, decal } from './case3d-art.js';
+import { STYLES, DEFAULT_STYLE, DEFAULT_SPOTS } from './case3d-styles.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -44,19 +46,6 @@ const radial = (stops) => canvasTex(128, 128, (g, w, h) => {
   stops.forEach(([o, c]) => gr.addColorStop(o, c));
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
 });
-function rr(g, x, y, w, h, r) {
-  g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
-  g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
-}
-function starPath(g, cx, cy, R, r) {
-  g.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r : R;
-    g.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
-  }
-  g.closePath();
-}
-
 // Мягкое окружение для бликов на пластике
 function makeEnv(renderer) {
   const pm = new THREE.PMREMGenerator(renderer);
@@ -103,83 +92,6 @@ function trayGeo(w, d, h, wall, r, bevel) {
   return g;
 }
 
-// Потёртый пластик: цвет + царапины и крапинки
-const texCache = new Map();
-function scuffTex(hex) {
-  const key = 'scuff' + hex;
-  if (texCache.has(key)) return texCache.get(key);
-  const t = canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = hex; g.fillRect(0, 0, w, h);
-    let seed = 7;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 1400; i++) {
-      g.fillStyle = `rgba(255,255,255,${0.015 + rnd() * 0.03})`;
-      g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 2, 1 + rnd() * 2);
-    }
-    for (let i = 0; i < 900; i++) {
-      g.fillStyle = `rgba(0,0,0,${0.04 + rnd() * 0.06})`;
-      g.fillRect(rnd() * w, rnd() * h, 1 + rnd() * 3, 1 + rnd() * 3);
-    }
-    g.lineCap = 'round';
-    for (let i = 0; i < 70; i++) {
-      const x = rnd() * w, y = rnd() * h, a = rnd() * Math.PI, l = 8 + rnd() * 40;
-      g.strokeStyle = `rgba(255,255,255,${0.03 + rnd() * 0.07})`;
-      g.lineWidth = 0.6 + rnd();
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
-    }
-  });
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(0.55, 0.55);
-  texCache.set(key, t);
-  return t;
-}
-// Ложемент внутри крышки, как в настоящем кейсе
-function foamTex(hex) {
-  return canvasTex(512, 340, (g, w, h) => {
-    g.fillStyle = hex; g.fillRect(0, 0, w, h);
-    const hole = (x, y, ww, hh, r) => {
-      rr(g, x, y, ww, hh, r); g.fillStyle = 'rgba(0,0,0,0.45)'; g.fill();
-      g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,0.10)'; g.stroke();
-      rr(g, x + 6, y + 6, ww - 12, hh - 12, r * 0.7); g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,0.35)'; g.stroke();
-    };
-    hole(26, 26, 150, 288, 18);
-    hole(196, 26, 290, 120, 18);
-    hole(196, 166, 130, 148, 18);
-    hole(346, 166, 140, 148, 18);
-  });
-}
-
-const DEFAULT_SPOTS = [
-  { x: -0.8, y: 0.15, z: 0.15, s: 1.1, rot: 0.15 },
-  { x: 0, y: 0.45, z: -0.2, s: 1.0, rot: 0 },
-  { x: 0.8, y: 0.15, z: 0.15, s: 1.1, rot: -0.12 }
-];
-// Общий вид для кейсов без своего стиля
-const DEFAULT_STYLE = {
-  w: 2.4, d: 1.6, h: 1.05, lidH: 0.4, depth: 0.62, wall: 0.16, ribInset: 0.45, lidOpen: 1.95,
-  shell: '#1b2038', trim: '#11142a', inner: '#262c4a', rough: 0.42, clearcoat: 0.8, scuff: false,
-  neon: '#3D6BFF', beam: '#ffd98a', light: '#ffc56b', lightPower: 9,
-  glowMid: 'rgba(255,200,90,0.95)', glowEdge: 'rgba(255,79,154,0.55)',
-  sticker: true, latches: '#FFD23F', emblem: true, items: []
-};
-// Свой стиль у каждого кейса — по его картинке
-const STYLES = {
-  // Матовый тёмно-синий пластиковый ящик, потёртый, с синим неоном снизу.
-  // Внутри: алмаз слева, сердце с бантом справа, шапка шута сзади.
-  bomj: {
-    w: 2.5, d: 1.7, h: 1.08, lidH: 0.46, depth: 0.7, wall: 0.17, ribInset: 0.48, lidOpen: 1.78,
-    shell: '#1c2139', trim: '#151a2e', inner: '#20253f', rough: 0.68, clearcoat: 0.15, scuff: true,
-    neon: '#2F5BFF', beam: '#b9ccff', light: '#8ea6ff', lightPower: 5,
-    glowMid: 'rgba(150,180,255,0.9)', glowEdge: 'rgba(47,91,255,0.5)',
-    sticker: false, latches: null, emblem: false,
-    items: [
-      { icon: './images/case_bomj/item6.png', x: 0.02, y: 0.78, z: -0.45, s: 1.2, rot: 0.08 },
-      { icon: './images/case_bomj/item2.png', x: -0.92, y: 0.12, z: 0.18, s: 1.5, rot: 0.32 },
-      { icon: './images/case_bomj/item1.png', x: 0.88, y: 0.2, z: 0.22, s: 1.42, rot: -0.1 }
-    ]
-  }
-};
-
 async function fontsReady() {
   try {
     await Promise.race([
@@ -192,10 +104,7 @@ async function fontsReady() {
 export const hasStyle = key => Object.prototype.hasOwnProperty.call(STYLES, key);
 
 export async function mountCase3D(host, opts = {}) {
-  const label = String(opts.label || 'КЕЙС').toUpperCase();
-  const tag = String(opts.tag || 'кейс').toUpperCase();
   const S = { ...DEFAULT_STYLE, ...(STYLES[opts.style] || {}) };
-  if (!S.items.length && opts.icons) S.items = opts.icons.slice(0, 3).map((icon, i) => ({ icon, ...DEFAULT_SPOTS[i] }));
   const cb = name => (...a) => { try { opts[name] && opts[name](...a); } catch (_) { } };
   const onLand = cb('onLand'), onOpen = cb('onOpen'), onTouch = cb('onTouch'), onTap = cb('onTap');
 
@@ -221,76 +130,112 @@ export async function mountCase3D(host, opts = {}) {
   const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(-3, 6, 5); scene.add(key);
   const rim = new THREE.DirectionalLight(0xff7ab8, 1.6); rim.position.set(4, 3, -4); scene.add(rim);
 
-  // ---------- модель (по стилю кейса) ----------
-  const W = S.w, D = S.d, BASE = 0.12, BODY = S.h, LIDH = S.lidH;
+  // ---------- модель (по стилю кейса, см. case3d-styles.js) ----------
+  const W = S.w, D = S.d, BASE = S.neon ? 0.12 : 0.04, BODY = S.h, LIDH = S.lidH;
   const TOP = BASE + BODY;
   const FLOOR = TOP - S.depth;
-  const neonColor = new THREE.Color(S.neon || '#3D6BFF');
+  const R = S.shape === 'crate' ? 0.24 : S.shape === 'suitcase' ? 0.2 : 0.12;
 
-  const shellMap = S.scuff ? scuffTex(S.shell) : null;
-  const shell = new THREE.MeshPhysicalMaterial({
-    color: shellMap ? 0xffffff : S.shell, map: shellMap, roughness: S.rough, metalness: 0.04,
-    clearcoat: S.clearcoat, clearcoatRoughness: 0.45
-  });
+  const skinTex = S.skin ? skin(S.skin, S.shell, S.accent || S.trim) : {};
+  const shellOpts = {
+    color: skinTex.map ? 0xffffff : S.shell, map: skinTex.map || null,
+    roughness: S.rough, metalness: S.metalness, clearcoat: S.clearcoat, clearcoatRoughness: 0.4,
+    vertexColors: !!S.gradient
+  };
+  if (skinTex.emissiveMap) Object.assign(shellOpts, { emissiveMap: skinTex.emissiveMap, emissive: new THREE.Color(S.accent), emissiveIntensity: 1.2 });
+  if (skinTex.bumpMap) Object.assign(shellOpts, { bumpMap: skinTex.bumpMap, bumpScale: 1.2 });
+  const shell = new THREE.MeshPhysicalMaterial(shellOpts);
+  const lidShell = S.lidGradient ? new THREE.MeshPhysicalMaterial({ ...shellOpts, vertexColors: true }) : shell;
+  const trimSkin = S.skin === 'scuff' || S.skin === 'frost' ? skin(S.skin, S.trim) : {};
   const trim = new THREE.MeshPhysicalMaterial({
-    color: shellMap ? 0xffffff : S.trim, map: shellMap ? scuffTex(S.trim) : null, roughness: Math.min(1, S.rough + 0.08), metalness: 0.04,
-    clearcoat: S.clearcoat * 0.6, clearcoatRoughness: 0.5
+    color: trimSkin.map ? 0xffffff : S.trim, map: trimSkin.map || null, roughness: Math.min(1, S.rough + 0.08),
+    metalness: S.metalness, clearcoat: S.clearcoat * 0.6, clearcoatRoughness: 0.5
   });
+  const metal = new THREE.MeshStandardMaterial({ color: S.metal || '#c9ced6', roughness: 0.3, metalness: 0.85 });
+  const neonColor = new THREE.Color(S.neon || S.glow || '#3D6BFF');
   const neon = new THREE.MeshStandardMaterial({ color: neonColor, emissive: neonColor, emissiveIntensity: 1, roughness: 0.3, toneMapped: false });
-  const brass = new THREE.MeshStandardMaterial({ color: S.latches || 0xffd23f, roughness: 0.28, metalness: 0.55, emissive: 0x3a2800, emissiveIntensity: 0.4 });
-  const innerMat = new THREE.MeshStandardMaterial({ color: S.inner, roughness: 0.9, emissive: S.light, emissiveIntensity: 0 });
-  const foamMat = new THREE.MeshStandardMaterial({ map: foamTex(S.inner), roughness: 0.95, emissive: S.light, emissiveIntensity: 0 });
+  const lightColor = new THREE.Color(S.light);
+  const innerMat = new THREE.MeshStandardMaterial({ color: S.inner, roughness: 0.9, emissive: lightColor, emissiveIntensity: 0 });
+  const lidArt = lidInside(S.lid, S.lidColor || S.inner, S.lidAccent || S.accent || S.light, S.lidText);
+  const foamMat = new THREE.MeshStandardMaterial({
+    map: lidArt.map, roughness: 0.9, emissive: lidArt.emissive ? 0xffffff : lightColor,
+    emissiveMap: lidArt.emissive ? lidArt.map : null, emissiveIntensity: lidArt.emissive ? 0.9 : 0
+  });
 
   const root = new THREE.Group();
   const squash = new THREE.Group();
   root.add(squash);
   scene.add(root);
   const add = (geo, mat, x, y, z, parent = squash) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
+  const gradientize = (geo, y0, y1, [c0, c1]) => {
+    const p = geo.attributes.position, col = new Float32Array(p.count * 3);
+    const a = new THREE.Color(c0), b = new THREE.Color(c1), c = new THREE.Color();
+    for (let i = 0; i < p.count; i++) { c.copy(a).lerp(b, clamp((p.getY(i) - y0) / (y1 - y0), 0, 1)); col.set([c.r, c.g, c.b], i * 3); }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return geo;
+  };
 
   // неон под дном
-  add(roundedBox(W - 0.14, BASE, D - 0.14, 0.05), neon, 0, BASE / 2, 0);
+  if (S.neon) add(roundedBox(W - 0.14, BASE, D - 0.14, 0.05), neon, 0, BASE / 2, 0);
   // полый корпус: стенки + дно внутри
-  add(trayGeo(W, D, BODY, S.wall, 0.24, 0.06), shell, 0, BASE, 0);
+  const bodyGeo = trayGeo(W, D, BODY, S.wall, R, 0.06);
+  if (S.gradient) gradientize(bodyGeo, 0, BODY, S.gradient);
+  add(bodyGeo, shell, 0, BASE, 0);
   add(roundedBox(W - 2 * S.wall - 0.1, 0.06, D - 2 * S.wall - 0.1, 0.03), innerMat, 0, FLOOR - 0.03, 0);
   add(roundedBox(W - 2 * S.wall - 0.1, BODY - S.depth, D - 2 * S.wall - 0.1, 0.03), innerMat, 0, BASE + (BODY - S.depth) / 2, 0);
-  // толстый бортик сверху и бампер снизу
-  add(trayGeo(W + 0.14, D + 0.14, 0.17, S.wall + 0.08, 0.28, 0.06), trim, 0, TOP - 0.17, 0);
-  add(trayGeo(W + 0.08, D + 0.08, 0.2, S.wall + 0.05, 0.27, 0.06), trim, 0, BASE, 0);
-  // рёбра жёсткости
-  const ribH = BODY - 0.42, ribY = BASE + 0.2 + ribH / 2;
-  const ribF = roundedBox(0.18, ribH, 0.1, 0.04), ribS = roundedBox(0.1, ribH, 0.18, 0.04);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    add(ribF, trim, sx * (W / 2 - S.ribInset), ribY, sz * (D / 2 + 0.025));
-    add(ribS, trim, sx * (W / 2 + 0.025), ribY, sz * (D / 2 - S.ribInset * 0.75));
-    add(roundedBox(0.26, BODY - 0.3, 0.26, 0.09), trim, sx * (W / 2 - 0.1), BASE + 0.15 + (BODY - 0.3) / 2, sz * (D / 2 - 0.1));
-  }
-  // канавка посередине
-  add(trayGeo(W + 0.03, D + 0.03, 0.045, 0.1, 0.25, 0.012), trim, 0, BASE + BODY * 0.47, 0);
 
-  // наклейка спереди (если у стиля есть)
-  if (S.sticker) {
-    const labelTex = canvasTex(512, 240, (g, w, h) => {
-      rr(g, 8, 8, w - 16, h - 16, 34); g.fillStyle = '#fff'; g.fill();
-      g.lineWidth = 12; g.strokeStyle = '#0D0E1A'; g.stroke();
-      g.fillStyle = '#FF4F9A'; g.font = '700 34px "Golos Text", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText(tag.split('').join(' '), w / 2, 62);
-      let size = 96; g.font = `${size}px "Dela Gothic One", sans-serif`;
-      while (g.measureText(label).width > w - 70 && size > 30) { size -= 4; g.font = `${size}px "Dela Gothic One", sans-serif`; }
-      g.fillStyle = '#0D0E1A'; g.fillText(label, w / 2, 150);
-      starPath(g, 52, 62, 20, 9); g.fillStyle = '#FFD23F'; g.fill(); g.lineWidth = 5; g.stroke();
-      starPath(g, w - 52, 62, 20, 9); g.fill(); g.stroke();
-    });
-    add(new THREE.PlaneGeometry(1.1, 0.515), new THREE.MeshStandardMaterial({ map: labelTex, roughness: 0.55 }), 0, BASE + BODY * 0.42, D / 2 + 0.065);
+  // декоративные части по форме
+  const corner = (x, y, z, s, parent) => add(roundedBox(s, s, s, s * 0.3), metal, x, y, z, parent);
+  if (S.shape === 'crate') {
+    add(trayGeo(W + 0.14, D + 0.14, 0.17, S.wall + 0.08, R + 0.04, 0.06), trim, 0, TOP - 0.17, 0);
+    add(trayGeo(W + 0.08, D + 0.08, 0.2, S.wall + 0.05, R + 0.03, 0.06), trim, 0, BASE, 0);
+    const ribH = BODY - 0.42, ribY = BASE + 0.2 + ribH / 2;
+    const ribF = roundedBox(0.18, ribH, 0.1, 0.04), ribS = roundedBox(0.1, ribH, 0.18, 0.04), post = roundedBox(0.26, BODY - 0.3, 0.26, 0.09);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      add(ribF, trim, sx * (W / 2 - 0.48), ribY, sz * (D / 2 + 0.025));
+      add(ribS, trim, sx * (W / 2 + 0.025), ribY, sz * (D / 2 - 0.36));
+      add(post, trim, sx * (W / 2 - 0.1), BASE + 0.15 + (BODY - 0.3) / 2, sz * (D / 2 - 0.1));
+    }
+    add(trayGeo(W + 0.03, D + 0.03, 0.045, 0.1, R + 0.01, 0.012), trim, 0, BASE + BODY * 0.47, 0);
+  } else if (S.shape === 'trunk') {
+    add(trayGeo(W + 0.12, D + 0.12, 0.16, S.wall + 0.07, R + 0.04, 0.05), trim, 0, TOP - 0.16, 0);
+    add(trayGeo(W + 0.1, D + 0.1, 0.18, S.wall + 0.06, R + 0.04, 0.05), trim, 0, BASE, 0);
+    if (S.corners) for (const sx of [-1, 1]) for (const sz of [-1, 1]) corner(sx * (W / 2 + 0.02), BASE + 0.12, sz * (D / 2 + 0.02), 0.26);
+  } else {
+    add(trayGeo(W + 0.05, D + 0.05, 0.08, S.wall + 0.04, R + 0.02, 0.03), metal, 0, TOP - 0.08, 0);
+    if (S.corners) for (const sx of [-1, 1]) for (const sz of [-1, 1]) corner(sx * (W / 2 - 0.04), BASE + 0.12, sz * (D / 2 - 0.04), 0.3);
+    if (S.handle) {
+      const h = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.06, 12, 28, Math.PI), metal);
+      h.rotation.z = Math.PI; h.position.set(0, BASE + BODY * 0.62, D / 2 + 0.1); squash.add(h);
+      for (const sx of [-1, 1]) add(roundedBox(0.16, 0.14, 0.12, 0.04), metal, sx * 0.34, BASE + BODY * 0.62, D / 2 + 0.05);
+    }
+  }
+
+  // надпись спереди
+  const frontY = S.shape === 'suitcase' ? BASE + BODY * 0.3 : BASE + BODY * 0.46;
+  if (S.front) {
+    const aspect = S.front.style === 'emblem' ? 1 : 2.2;
+    const fw = S.front.style === 'emblem' ? 0.62 : S.shape === 'crate' ? 1.3 : Math.min(W * 0.72, 1.75);
+    add(new THREE.PlaneGeometry(fw, fw / aspect), new THREE.MeshStandardMaterial({
+      map: decal(S.front.text, S.front.style, S.front.color, aspect), transparent: true, roughness: 0.5,
+      metalness: S.front.style === 'gold' || S.front.style === 'emblem' ? 0.6 : 0,
+      emissive: S.front.style === 'graffiti' ? new THREE.Color(S.front.color) : 0x000000,
+      emissiveMap: S.front.style === 'graffiti' ? decal(S.front.text, S.front.style, S.front.color, aspect) : null,
+      emissiveIntensity: S.front.style === 'graffiti' ? 0.35 : 0
+    }), 0, frontY, D / 2 + (S.shape === 'crate' ? 0.065 : 0.008));
   }
 
   // защёлки: ось внизу, при открытии откидываются вперёд
   const latches = [];
+  const LATCH_X = S.shape === 'crate' ? 0.72 : 0.78;
   if (S.latches) {
-    const latchGeo = roundedBox(0.22, 0.5, 0.08, 0.035);
+    const latchGeo = roundedBox(0.2, 0.42, 0.07, 0.03);
+    const zOff = S.shape === 'trunk' ? 0.1 : S.shape === 'suitcase' ? 0.06 : 0.1;
     for (const sx of [-1, 1]) {
       const pivot = new THREE.Group();
-      pivot.position.set(sx * 0.72, TOP - 0.32, D / 2 + 0.1);
-      add(latchGeo, brass, 0, 0.25, 0, pivot);
+      pivot.position.set(sx * LATCH_X, TOP - 0.26, D / 2 + zOff);
+      add(latchGeo, metal, 0, 0.21, 0, pivot);
+      add(roundedBox(0.26, 0.12, 0.08, 0.03), metal, 0, -0.02, -0.02, pivot);
       squash.add(pivot);
       latches.push(pivot);
     }
@@ -298,31 +243,44 @@ export async function mountCase3D(host, opts = {}) {
 
   // крышка: ось на заднем верхнем ребре
   const lidPivot = new THREE.Group();
-  lidPivot.position.set(0, TOP, -D / 2 - 0.07);
+  const LZ = D / 2 + (S.shape === 'crate' ? 0.07 : 0.05);
+  lidPivot.position.set(0, TOP, -LZ);
   squash.add(lidPivot);
-  const LZ = D / 2 + 0.07;
-  add(trayGeo(W + 0.14, D + 0.14, LIDH, S.wall + 0.08, 0.28, 0.06), shell, 0, 0, LZ, lidPivot);
-  add(roundedBox(W + 0.14, 0.12, D + 0.14, 0.06), shell, 0, LIDH - 0.06, LZ, lidPivot);
-  add(trayGeo(W + 0.16, D + 0.16, 0.12, S.wall + 0.1, 0.29, 0.05), trim, 0, 0, LZ, lidPivot);
-  add(roundedBox(W - 0.55, 0.07, D - 0.55, 0.035), trim, 0, LIDH + 0.01, LZ, lidPivot);
-  for (const sx of [-1, 1]) add(roundedBox(0.18, 0.1, D + 0.18, 0.04), trim, sx * (W / 2 - S.ribInset), LIDH - 0.02, LZ, lidPivot);
-  if (S.emblem) {
-    const emblemTex = canvasTex(256, 256, (g, w) => {
-      g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 10, 0, Math.PI * 2); g.fillStyle = '#FFD23F'; g.fill();
-      g.lineWidth = 14; g.strokeStyle = '#0D0E1A'; g.stroke();
-      starPath(g, w / 2, w / 2 + 6, 78, 34); g.fillStyle = '#0D0E1A'; g.fill();
-    });
-    const emblem = add(new THREE.CircleGeometry(0.3, 40), new THREE.MeshStandardMaterial({ map: emblemTex, roughness: 0.4, metalness: 0.2 }), 0, LIDH + 0.05, LZ, lidPivot);
-    emblem.rotation.x = -Math.PI / 2;
+  const LW = W + (S.shape === 'crate' ? 0.14 : 0.1), LD = D + (S.shape === 'crate' ? 0.14 : 0.1);
+  const lidRing = trayGeo(LW, LD, LIDH, S.wall + 0.06, R + 0.04, 0.06);
+  const lidPlate = roundedBox(LW, 0.12, LD, 0.06);
+  if (S.lidGradient) { gradientize(lidRing, 0, LIDH, S.lidGradient); gradientize(lidPlate, -0.06, 0.06, [S.lidGradient[1], S.lidGradient[1]]); }
+  add(lidRing, lidShell, 0, 0, LZ, lidPivot);
+  add(lidPlate, lidShell, 0, LIDH - 0.06, LZ, lidPivot);
+  if (S.shape === 'crate') {
+    add(trayGeo(W + 0.16, D + 0.16, 0.12, S.wall + 0.1, R + 0.05, 0.05), trim, 0, 0, LZ, lidPivot);
+    add(roundedBox(W - 0.55, 0.07, D - 0.55, 0.035), trim, 0, LIDH + 0.01, LZ, lidPivot);
+    for (const sx of [-1, 1]) add(roundedBox(0.18, 0.1, D + 0.18, 0.04), trim, sx * (W / 2 - 0.48), LIDH - 0.02, LZ, lidPivot);
+  } else if (S.shape === 'trunk') {
+    add(trayGeo(LW + 0.04, LD + 0.04, 0.12, S.wall + 0.08, R + 0.05, 0.04), trim, 0, 0, LZ, lidPivot);
+    if (S.corners) for (const sx of [-1, 1]) for (const sz of [-1, 1]) corner(sx * (LW / 2), LIDH - 0.08, LZ + sz * (LD / 2), 0.24, lidPivot);
+  } else {
+    add(trayGeo(LW + 0.02, LD + 0.02, 0.07, S.wall + 0.05, R + 0.03, 0.03), metal, 0, 0, LZ, lidPivot);
+    if (S.corners) for (const sx of [-1, 1]) for (const sz of [-1, 1]) corner(sx * (LW / 2 - 0.06), LIDH - 0.1, LZ + sz * (LD / 2 - 0.06), 0.3, lidPivot);
   }
+  if (S.lidTop) {
+    const lt = add(new THREE.PlaneGeometry(1.6, 1.6 / 2.2), new THREE.MeshStandardMaterial({
+      map: decal(S.lidTop.text, S.lidTop.style, S.lidTop.color, 2.2), transparent: true, roughness: 0.5,
+      emissive: new THREE.Color(S.lidTop.color), emissiveMap: decal(S.lidTop.text, S.lidTop.style, S.lidTop.color, 2.2), emissiveIntensity: 0.7
+    }), 0, LIDH + 0.008, LZ, lidPivot);
+    lt.rotation.x = -Math.PI / 2;
+  }
+  // внутренняя сторона крышки: картинка читается, когда крышка открыта
   const lidInner = add(new THREE.PlaneGeometry(W - 2 * S.wall - 0.1, D - 2 * S.wall - 0.1), foamMat, 0, LIDH - 0.125, LZ, lidPivot);
   lidInner.rotation.x = Math.PI / 2;
 
   // свечение со дна
-  const glowTex = radial([[0, 'rgba(255,248,214,1)'], [0.35, S.glowMid], [0.75, S.glowEdge], [1, 'rgba(27,32,56,0)']]);
+  const lc = lightColor;
+  const lrgba = a => `rgba(${Math.round(lc.r * 255)},${Math.round(lc.g * 255)},${Math.round(lc.b * 255)},${a})`;
+  const glowTex = radial([[0, 'rgba(255,250,230,1)'], [0.35, lrgba(0.9)], [0.75, lrgba(0.45)], [1, lrgba(0)]]);
   const inside = add(new THREE.PlaneGeometry(W - 0.5, D - 0.5), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }), 0, FLOOR + 0.01, 0);
   inside.rotation.x = -Math.PI / 2;
-  const innerLight = new THREE.PointLight(S.light, 0, 7, 1.6);
+  const innerLight = new THREE.PointLight(lightColor, 0, 7, 1.6);
   innerLight.position.set(0, TOP + 0.3, 0.3);
   squash.add(innerLight);
 
@@ -346,17 +304,20 @@ export async function mountCase3D(host, opts = {}) {
   beam.visible = false;
 
   // содержимое: лежит в кейсе как на картинке
+  const pool = opts.pool || [];
+  const picks = (S.pick || []).map(i => pool[i]).filter(Boolean);
+  const spots = S.spots && S.spots.length === picks.length ? S.spots : (DEFAULT_SPOTS[picks.length] || DEFAULT_SPOTS[3]);
   const loader = new THREE.TextureLoader();
-  const items = S.items.map((it, i) => {
+  const items = picks.map((src, i) => {
     const mat = new THREE.SpriteMaterial({ transparent: true, opacity: 0, depthWrite: false });
-    loader.load(it.icon, t => {
+    const s = new THREE.Sprite(mat);
+    loader.load(src, t => {
       t.colorSpace = THREE.SRGBColorSpace; mat.map = t; mat.needsUpdate = true;
       const img = t.image; if (img && img.width && img.height) s.userData.aspect = img.width / img.height;
     });
-    const s = new THREE.Sprite(mat);
     s.visible = false;
     s.renderOrder = 2;
-    s.userData = { ...it, phase: i * 2.1, aspect: 1 };
+    s.userData = { ...spots[i], phase: i * 2.1, aspect: 1 };
     squash.add(s);
     return s;
   });
@@ -400,6 +361,7 @@ export async function mountCase3D(host, opts = {}) {
   }));
   shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.002; scene.add(shadow);
   const nc = neonColor;
+  const hasFloorGlow = !!(S.neon || S.glow);
   const rgba = a => `rgba(${Math.round(nc.r * 255)},${Math.round(nc.g * 255)},${Math.round(nc.b * 255)},${a})`;
   const floorGlow = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.2), new THREE.MeshBasicMaterial({
     map: radial([[0, rgba(1)], [0.3, rgba(0.8)], [0.6, rgba(0.3)], [1, rgba(0)]]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false
@@ -512,6 +474,9 @@ export async function mountCase3D(host, opts = {}) {
     if (my !== seq) return;
     tween(0.95, e => { P.items = e; }, E.outBack);
     await wait(0.6);
+    if (my !== seq) return;
+    // луч гаснет до мягкого свечения, чтобы было видно рисунок в крышке
+    tween(1.4, e => { if (my === seq) P.beam = 1 - 0.7 * e; }, E.inOutCubic);
   }
 
   async function reset() {
@@ -619,7 +584,7 @@ export async function mountCase3D(host, opts = {}) {
     inside.material.opacity = clamp(P.glow, 0, 1);
     innerLight.intensity = S.lightPower * P.glow + (P.beam > 0 ? Math.sin(time * 9) * 0.6 * P.glow : 0);
     innerMat.emissiveIntensity = 0.35 * P.glow;
-    foamMat.emissiveIntensity = 0.12 * P.glow;
+    foamMat.emissiveIntensity = lidArt.emissive ? 0.9 : 0.12 * P.glow;
     beamMat.uniforms.uTime.value = time;
     beamMat.uniforms.uAmt.value = clamp(P.beam, 0, 1.2);
     beam.scale.set(lerp(0.6, 1, P.beam), Math.max(0.001, P.beam), lerp(0.6, 1, P.beam));
@@ -651,7 +616,8 @@ export async function mountCase3D(host, opts = {}) {
     shadow.scale.setScalar(lerp(1, 0.35, air) / Math.sqrt(P.squash));
     shadow.material.opacity = lerp(1, 0.15, air);
     floorGlow.scale.setScalar(lerp(1, 0.4, air) * (1 + 0.1 * P.glow));
-    floorGlow.material.opacity = Math.min(1, lerp(1, 0.1, air) + 0.15 * P.glow);
+    floorGlow.visible = hasFloorGlow;
+    floorGlow.material.opacity = Math.min(1, lerp(S.neon ? 1 : 0.55, 0.1, air) + 0.15 * P.glow);
 
     camShake *= Math.exp(-7 * dt);
     const cz = CAM.z - 1.0 * P.cam, cy = CAM.y + 0.35 * P.cam;

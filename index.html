@@ -207,6 +207,12 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 .qty button{min-height:46px;border-radius:13px;background:#fff;color:var(--ink);border:2.5px solid var(--ink);font:17px/1 var(--disp);box-shadow:0 3px 0 var(--ink)}
 .qty button.on{background:var(--sun)}
 .qty button:disabled{opacity:.5}
+.fast{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;padding:7px 14px;border-radius:999px;background:#fff;color:var(--ink);
+  border:2px solid var(--ink);font:800 13px var(--body)}
+.fast i{width:30px;height:18px;border-radius:999px;background:#CBCFDD;border:2px solid var(--ink);position:relative;transition:background .15s}
+.fast i::after{content:'';position:absolute;top:1px;left:1px;width:12px;height:12px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);transition:transform .15s}
+.fast.on i{background:var(--ok)}
+.fast.on i::after{transform:translateX(12px)}
 .sub{font:20px/1.1 var(--disp);margin:30px 0 12px}
 
 /* --- шторки --- */
@@ -360,6 +366,58 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 .wpchip i{display:block;height:52px;background:var(--mist) center/cover}
 .wpchip span{display:block;font-size:12px;font-weight:800;padding:4px 4px 5px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wpchip.on{background:var(--sun);box-shadow:0 3px 0 var(--ink)}
+/* Музыкальный набор: обложка + пластинка, значок как music kit в CS2 */
+.mkbadge{display:inline-flex;align-items:center;gap:6px;background:#0D0E1A;color:#fff;border:2px solid #fff3;border-radius:8px;
+  padding:3px 8px 3px 4px;font:800 11px/1 var(--body);letter-spacing:.08em}
+.mkbadge svg{width:18px;height:18px;flex:none}
+.mk{position:relative;margin-top:14px;background:radial-gradient(120% 90% at 0% 0%,#2b2f6b 0,#0D0E1A 60%);color:#fff;border:2.5px solid var(--ink);
+  border-radius:22px;box-shadow:var(--sh);padding:12px 14px 14px;overflow:hidden}
+.mk .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.mk .top small{font:700 12px var(--body);color:#ffffffa0}
+.mk .row{display:flex;align-items:center;gap:12px}
+.deck{position:relative;flex:none;width:156px;height:112px}
+.deck .sleeve{position:absolute;left:0;top:0;width:112px;height:112px;border-radius:8px;border:2.5px solid #000;background:#222 center/cover;z-index:2;
+  box-shadow:4px 4px 0 #0008, inset 0 0 0 1px #fff2}
+.deck .sleeve::after{content:'';position:absolute;inset:0;border-radius:6px;background:linear-gradient(115deg,#fff3 0,#fff0 38%)}
+.deck .vinyl{position:absolute;left:8px;top:4px;width:104px;height:104px;z-index:1;transform:translateX(18px);transition:transform .7s cubic-bezier(.2,.9,.25,1.15)}
+.mk.on .deck .vinyl,.deck.on .vinyl{transform:translateX(42px)}
+.vinyl .disc{position:absolute;inset:0;border-radius:50%;background:#141414;box-shadow:0 2px 6px #0009}
+.vinyl .disc::before{content:'';position:absolute;inset:3%;border-radius:50%;
+  background:repeating-radial-gradient(circle at 50% 50%,#0000 0 1.4px,#ffffff10 1.6px 2px)}
+.vinyl .lbl{position:absolute;inset:32%;border-radius:50%;background:#333 center/cover;border:2px solid #0006}
+.vinyl .lbl::after{content:'';position:absolute;left:50%;top:50%;width:14%;height:14%;margin:-7% 0 0 -7%;border-radius:50%;background:#0D0E1A}
+.vinyl .sheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 20deg,#fff0 0 8%,#ffffff2a 13%,#fff0 20% 52%,#ffffff22 58%,#fff0 66%)}
+.mk.on .vinyl .disc,.deck.on .vinyl .disc{animation:spin 1.8s linear infinite}
+.vinyl.clear .disc{background:radial-gradient(circle,var(--vc) 0 30%,color-mix(in srgb,var(--vc) 70%,#000) 31% 100%);opacity:.93}
+.vinyl.gold .disc{background:conic-gradient(from 0deg,#a8700a,#fff1a8,#f2b51d,#a8700a,#ffd96a,#a8700a)}
+.vinyl.splatter .disc{background:radial-gradient(circle at 30% 35%,var(--vc) 0 7%,#0000 8%),radial-gradient(circle at 68% 60%,var(--vc) 0 9%,#0000 10%),
+  radial-gradient(circle at 60% 25%,#fff 0 3%,#0000 4%),radial-gradient(circle at 25% 70%,var(--vc) 0 5%,#0000 6%),#111}
+.mk .side{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.mk .side b{font:17px/1.05 var(--disp);overflow-wrap:anywhere}
+.mk .side span{font:700 12px/1.2 var(--body);color:#ffffffb0}
+.mk .ctl{display:flex;align-items:center;gap:10px}
+.play{flex:none;width:46px;height:46px;border-radius:50%;background:var(--sun);border:2.5px solid var(--ink);box-shadow:0 3px 0 #000;display:grid;place-items:center}
+.play:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+.play svg{width:20px;height:20px}
+.play .ps{display:none}
+.mk.on .play .ps,.play.on .ps{display:block}
+.mk.on .play .pl,.play.on .pl{display:none}
+.eq{display:flex;align-items:flex-end;gap:3px;height:28px;flex:1}
+.eq i{flex:1;max-width:6px;border-radius:2px;background:linear-gradient(#ff4f9a,#ffd23f);height:12%;transition:height .08s}
+.mk.empty .side b{font-size:15px}
+.mkchips .wpchip i{height:84px;background-color:#222;background-position:center;background-size:cover}
+.wcard.music .pic{aspect-ratio:1;background-color:#222}
+.wcard.music .pic .mkbadge{position:absolute;right:6px;top:6px;padding:3px;border-radius:9px;font-size:0;gap:0}
+.wcard.music .pic .mkbadge svg{width:20px;height:20px}
+.wcard.music small{display:block;margin-top:2px;font:600 12px var(--body);color:var(--muted)}
+.mkbig{display:flex;justify-content:center;margin:4px 0 16px}
+.mkbig .deck{width:250px;height:180px}
+.mkbig .deck .sleeve{width:180px;height:180px}
+.mkbig .deck .vinyl{left:12px;top:6px;width:168px;height:168px;transform:translateX(34px)}
+.mkbig .deck.on .vinyl{transform:translateX(72px)}
+.mkmeta{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.mkmeta .play{width:54px;height:54px}
 
 /* --- ежедневка --- */
 .tickets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -541,6 +599,9 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
     <h2 class="title" style="margin-top:34px">Фоны для витрины</h2>
     <p class="lead">Фон виден всем, кто открывает ваш профиль.</p>
     <div class="grid2" id="walls"></div>
+    <h2 class="title" style="margin-top:34px" id="musicTitle">Музыкальные наборы</h2>
+    <p class="lead">Трек играет у всех, кто открывает ваш профиль, и когда вам выпадает легендарка.</p>
+    <div class="grid2" id="kits"></div>
   </section>
 </main>
 
@@ -568,6 +629,7 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
     </div>
     <div class="qty" id="qty"></div>
     <button class="cta" data-act="open" id="btnOpen">Открыть</button>
+    <button class="fast" data-act="fast" id="btnFast" aria-pressed="false"><i></i>Быстрое открытие</button>
     <div class="sub">Что внутри</div>
     <div class="loot" id="cLoot"></div>
   </div>
@@ -646,6 +708,7 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 
 <!-- Примерка фона -->
 <div class="sheet" id="sWall"><div class="grab"></div><div id="wallBody"></div></div>
+<div class="sheet" id="sMusic"><div class="grab"></div><div id="musicBody"></div></div>
 
 <!-- Обновление -->
 <div class="sheet" id="sUpdate"><div class="grab"></div>
@@ -662,7 +725,7 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 
 // ===================== Основа =====================
 const tg = (window.Telegram && window.Telegram.WebApp) || null;
-const { casesData, WALLPAPERS, dailyRewards, TON_PACKAGES, TON_BANK_TOTAL, LIMITS } = window.GAME_CATALOG;
+const { casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES, TON_BANK_TOTAL, LIMITS } = window.GAME_CATALOG;
 // Публичный ключ: им можно ТОЛЬКО читать публичные данные. Все изменения делает сервер /api/game.
 const sb = window.supabase.createClient('https://jbywybwncekaoawzqury.supabase.co', 'sb_publishable_WAL11ngzElD9llZZKnpJ9g_cWMgT1kz');
 const BOT = 'BattleCaser_bot';
@@ -784,6 +847,8 @@ function applyState(s) {
   S.dailyStreak = Number(s.dailyStreak) || 0;
   S.walls = Array.isArray(s.purchasedWallpapers) ? s.purchasedWallpapers : [];
   S.wall = s.equippedWallpaper || null;
+  S.music = Array.isArray(s.musicKits) ? s.musicKits : MUSIC_KITS.filter(k => k.price === 0).map(k => k.id);
+  S.musicOn = s.equippedMusic || null;
   S.refCount = Number(s.referralsCount) || 0;
   S.refEarn = Number(s.referralsEarnings) || 0;
   if (s.serverTime) offset = Number(s.serverTime) - Date.now();
@@ -962,8 +1027,8 @@ function showReels(n) {
   multi.hidden = n <= 1;
   if (n > 1) multi.innerHTML = Array.from({ length: n }, () => '<div class="reel"><div class="pin"></div><div class="tape"></div></div>').join('');
 }
-// ----- 3D-кейс (пока только «Бомж»). Вид каждого кейса — STYLES в shared/case3d.js -----
-const CASE_3D = { bomj: { label: 'Бомж', tag: 'кейс', neon: '#3D6BFF' } };
+// ----- 3D-кейсы -----
+const CASE_3D_ON = true; // 3D у всех кейсов; вид — shared/case3d-styles.js
 let c3d = null, c3dLoad = null;
 function loadCase3D() {
   if (!c3dLoad) {
@@ -984,12 +1049,9 @@ async function mount3D(k) {
   let ctl = null;
   if (mod) {
     try {
-      const pool = [...casesData[k].pool].sort((a, b) => b.price - a.price);
-      const pick = [pool[0], pool[Math.floor(pool.length / 2)], pool[1]].filter(Boolean);
       ctl = await mod.mountCase3D($('#c3d'), {
-        ...CASE_3D[k],
         style: k,
-        icons: pick.map(p => icon(p.icon)),
+        pool: casesData[k].pool.map(p => icon(p.icon)),
         onLand: f => { sfx.thud(f); haptic(f > 0.7 ? 'medium' : 'tap'); },
         onOpen: () => { sfx.open(); haptic('heavy'); },
         onTouch: () => $('#c3d').classList.add('touched'),
@@ -1032,20 +1094,32 @@ function openCase(k) {
   $('#pCase').scrollTop = 0;
   requestAnimationFrame(idleTape);
   paintOpenBtn();
-  if (CASE_3D[k]) mount3D(k);
+  if (CASE_3D_ON) mount3D(k);
 }
 guard.pCase = () => !spinning;
 onClose.pCase = () => { curCase = null; unmount3D(); };
 onClose.sWin = () => { if (curCase && !spinning) close3D(); };
+// Быстрое открытие: короткая лента (запоминается на устройстве)
+let fastOpen = false;
+try { fastOpen = localStorage.getItem('opencaser_fast') === '1'; } catch (_) { }
+function paintFast() { const b = $('#btnFast'); b.classList.toggle('on', fastOpen); b.setAttribute('aria-pressed', String(fastOpen)); }
+// когда сервер снова разрешит открыть кейс (та же пауза, что и на сервере)
+const nextOpenAt = { free: 0, paid: 0 };
+let openTimer = 0;
 function paintOpenBtn() {
   if (!curCase) return;
+  paintFast();
   const c = casesData[curCase];
   const total = c.price * qty;
   const ton = isTonCase(curCase);
   const have = ton ? S.ton : S.balance;
   const btn = $('#btnOpen');
-  btn.disabled = spinning || have < total;
+  const wait = nextOpenAt[c.price === 0 ? 'free' : 'paid'] - Date.now();
+  clearTimeout(openTimer);
+  if (!spinning && wait > 0) openTimer = setTimeout(paintOpenBtn, wait + 30);
+  btn.disabled = spinning || have < total || wait > 0;
   if (spinning) btn.textContent = 'Крутится…';
+  else if (wait > 0) btn.textContent = 'Секунду…';
   else if (total === 0) btn.textContent = qty > 1 ? `Открыть ${qty} бесплатно` : 'Открыть бесплатно';
   else if (have < total) btn.innerHTML = `Не хватает ${ton ? 'PON' : 'звёзд'}`;
   else btn.innerHTML = `Открыть${qty > 1 ? ' ' + qty : ''} за ${money(total, ton, true)}`;
@@ -1061,7 +1135,7 @@ async function doOpen() {
   if (cube) { $('#cStage').classList.remove('opened'); cube.charge(); }
   let d;
   try {
-    [d] = await Promise.all([api('open_case', { caseKey: key, qty }), cube ? sleep(450) : null]);
+    [d] = await Promise.all([api('open_case', { caseKey: key, qty }), cube && !fastOpen ? sleep(450) : null]);
   } catch (e) {
     spinning = false;
     paintOpenBtn();
@@ -1070,6 +1144,8 @@ async function doOpen() {
     return;
   }
   const items = d.items || [];
+  if (c.price === 0) nextOpenAt.free = Date.now() + LIMITS.FREE_CASE_COOLDOWN_MS + 150;
+  else nextOpenAt.paid = Date.now() + LIMITS.CASE_OPEN_COOLDOWN_MS + 150;
   if (curCase !== key) { spinning = false; return; }
   showReels(items.length);
   if (cube && c3d === cube) {
@@ -1078,9 +1154,9 @@ async function doOpen() {
     await cube.burst();
     if (curCase !== key) { spinning = false; return; }
     $('#cStage').classList.add('opened');
-    await sleep(160);
+    await sleep(fastOpen ? 60 : 160);
   }
-  const DUR = 4600;
+  const DUR = fastOpen ? 1500 : 4600;
   if (items.length === 1) {
     buildTape($('#tape'), c.pool, items[0]);
     requestAnimationFrame(() => spinTape($('#tape'), 96, 8, DUR));
@@ -1113,7 +1189,7 @@ function showWin(items) {
   }
   const sellLabel = items.length === 1 ? `Продать за ${itemMoney(items[0], true)}` : 'Продать всё';
   $('#winBtns').innerHTML = `<button class="btn" data-act="winSell">${sellLabel}</button><button class="btn pink" data-act="winKeep">В рюкзак</button>`;
-  if (rar(best.rarity) === 'legendary' || rar(best.rarity) === 'epic') { sfx.win(); haptic('success'); } else { sfx.coin(); haptic('success'); }
+  if (rar(best.rarity) === 'legendary' || rar(best.rarity) === 'epic') { if (!playMvp()) sfx.win(); haptic('success'); } else { sfx.coin(); haptic('success'); }
   openLayer('sWin');
 }
 async function winSell() {
@@ -1198,16 +1274,53 @@ function openPicker(title, note, html, emptyText) {
   $('#pickGrid').innerHTML = html || `<div class="empty dark" style="grid-column:1/-1">${esc(emptyText)}</div>`;
   openLayer('sPick');
 }
+// Стрелка апгрейда: разгоняется сразу по нажатию, а когда сервер ответил —
+// плавно тормозит на нужном угле (скорость в момент торможения не скачет)
+function spinNeedle(needle) {
+  const MAX = 900; // градусов в секунду
+  let ang = 0, speed = 0, last = performance.now(), raf = 0;
+  let target = null, from = 0, t0 = 0, T = 1;
+  needle.style.transition = 'none';
+  const frame = t => {
+    const dt = Math.min(0.05, (t - last) / 1000);
+    last = t;
+    if (target === null) {
+      speed = Math.min(MAX, speed + MAX * 2.5 * dt);
+      ang += speed * dt;
+    } else {
+      const p = Math.min(1, (t - t0) / T);
+      ang = from + (target - from) * (1 - Math.pow(1 - p, 3));
+      if (p >= 1) { needle.style.transform = `rotate(${target}deg)`; return; }
+    }
+    needle.style.transform = `rotate(${ang}deg)`;
+    raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+  return {
+    // возвращает, сколько миллисекунд займёт торможение
+    land(stopDeg) {
+      from = ang;
+      target = Math.ceil(ang / 360) * 360 + 720 + stopDeg;
+      T = Math.min(4200, Math.max(2600, 3 * (target - from) / Math.max(speed, 300) * 1000));
+      t0 = performance.now();
+      return T;
+    },
+    cancel() { cancelAnimationFrame(raf); needle.style.transform = 'rotate(0deg)'; }
+  };
+}
 async function doUpgrade() {
   if (busy || !up.mine || !up.target) return;
   busy = true;
   $('#btnUp').disabled = true;
   $('#btnUp').textContent = 'Крутится…';
   const mine = up.mine, target = up.target;
+  const needle = $('#needle');
+  const spin = spinNeedle(needle); // крутим сразу, не дожидаясь сервера
   let d;
   try {
     d = await api('upgrade', { uid: mine.uid, targetName: target.name });
   } catch (e) {
+    spin.cancel();
     busy = false;
     toast(e.message, 'error');
     up.mine = null; up.target = null;
@@ -1217,11 +1330,9 @@ async function doUpgrade() {
   }
   const deg = (d.chance || 1) * 3.6;
   const stop = d.success ? (deg > 16 ? 8 + Math.random() * (deg - 16) : deg / 2) : deg + 8 + Math.random() * (360 - deg - 16);
-  const needle = $('#needle');
-  needle.style.transition = 'transform 3.2s cubic-bezier(.12,.8,.14,1)';
-  needle.style.transform = `rotate(${5 * 360 + stop}deg)`;
-  sfx.ticks(3200);
-  await sleep(3400);
+  const landMs = spin.land(stop);
+  sfx.ticks(landMs);
+  await sleep(landMs + 200);
   if (d.success && d.item) {
     collect([d.item]);
     lastWin = [d.item.uid];
@@ -1237,8 +1348,7 @@ async function doUpgrade() {
     sfx.fail(); haptic('error');
   }
   openLayer('sWin');
-  needle.style.transition = 'none';
-  needle.style.transform = 'rotate(0deg)';
+  spin.cancel();
   busy = false;
   up.mine = null; up.target = null;
   $('#btnUp').textContent = 'Апгрейд';
@@ -1275,16 +1385,16 @@ async function doFuse() {
   if (busy || !fuseName) return;
   busy = true;
   $('#btnFuse').disabled = true;
+  const forge = $('#forge');
+  forge.classList.add('merge'); // анимация идёт параллельно с запросом
+  sfx.ticks(900);
   let d;
   try {
-    d = await api('fuse', { name: fuseName });
+    [d] = await Promise.all([api('fuse', { name: fuseName }), sleep(950)]);
   } catch (e) {
+    forge.classList.remove('merge');
     busy = false; toast(e.message, 'error'); fuseName = null; renderCraft(); return;
   }
-  const forge = $('#forge');
-  forge.classList.add('merge');
-  sfx.ticks(900);
-  await sleep(950);
   forge.classList.remove('merge');
   const nft = d.nft;
   collect([nft]);
@@ -1406,7 +1516,12 @@ async function openProfile(id) {
     const { data, error } = await sb.from('users').select('user_id, username, balance, showcase, equipped_wallpaper, last_seen').eq('user_id', id).maybeSingle();
     if (error || !data) { toast('Не удалось загрузить профиль', 'error'); return; }
     prof = { mine: false, id, name: data.username || 'Игрок', balance: data.balance, showcase: Array.isArray(data.showcase) ? data.showcase : [],
-      wall: data.equipped_wallpaper, online: data.last_seen && now() - Date.parse(data.last_seen) < 30000 };
+      wall: data.equipped_wallpaper, online: data.last_seen && now() - Date.parse(data.last_seen) < 30000, music: null };
+    // музыку читаем отдельно: если колонку ещё не добавили в базу, профиль всё равно откроется
+    try {
+      const m = await sb.from('users').select('equipped_music').eq('user_id', id).maybeSingle();
+      if (m && m.data && kitById(m.data.equipped_music)) prof.music = m.data.equipped_music;
+    } catch (_) { }
   }
   renderProfile();
   openLayer('sProfile');
@@ -1419,25 +1534,32 @@ function showcaseCard(name, balance, sc, wallId, editable) {
     <div class="slots3">${[0, 1, 2].map(i => {
       const it = sc[i] && typeof sc[i] === 'object' ? sc[i] : null;
       if (it) return `<${editable ? 'button' : 'div'} class="sl r-${rar(it.rarity)}"${editable ? ` data-act="slotTap" data-i="${i}"` : ''} title="${esc(it.name)}"><img src="${esc(icon(it.icon))}" alt=""></${editable ? 'button' : 'div'}>`;
-      return `<${editable ? 'button' : 'div'} class="sl empty"${editable ? ` data-act="slotTap" data-i="${i}"` : ''}>+</${editable ? 'button' : 'div'}>`;
+      return `<${editable ? 'button' : 'div'} class="sl empty"${editable ? ` data-act="slotTap" data-i="${i}"` : ''}>${editable ? '+' : ''}</${editable ? 'button' : 'div'}>`;
     }).join('')}</div></div>`;
 }
 function renderProfile() {
   if (!prof) return;
   if (!prof.mine) {
     $('#profBody').innerHTML = showcaseCard(prof.name, prof.balance, prof.showcase, prof.wall, false) +
+      (prof.music ? musicCard(prof.music) : '') +
       `<p class="note" style="margin:14px 0 0">${prof.online ? 'Сейчас в игре' : 'Сейчас не в игре'}</p>
       <button class="cta" data-act="invite" data-id="${esc(prof.id)}" data-name="${esc(prof.name)}" style="margin-top:14px">Предложить обмен</button>`;
+    paintMusic($('#profBody'));
     return;
   }
   const owned = WALLPAPERS.filter(w => S.walls.includes(w.id));
+  const kits = MUSIC_KITS.filter(k => S.music.includes(k.id));
   $('#profBody').innerHTML = showcaseCard(S.username, S.balance, S.showcase, S.wall, true) +
     `<div class="stats"><div><b>${esc(short(S.inventory.length))}</b><span>предметов</span></div><div><b>${esc(short(S.ton))}</b><span>PON</span></div><div><b>${esc(String(S.refCount))}</b><span>друзей</span></div></div>
     <span class="lab">Имя в игре</span>
     <div class="linkbox"><input class="field" id="nameIn" maxlength="${LIMITS.NAME_MAX_LENGTH}" value="${esc(S.username)}"><button class="btn sm" data-act="saveName" style="min-height:52px">Сохранить</button></div>
     <span class="lab">Фон витрины</span>
     <div class="wpchips"><button class="wpchip${S.wall ? '' : ' on'}" data-act="equip" data-id=""><i style="background:var(--blue2)"></i><span>Без фона</span></button>${owned.map(w => `<button class="wpchip${S.wall === w.id ? ' on' : ''}" data-act="equip" data-id="${esc(w.id)}"><i style="background-image:url('${esc(w.image)}')"></i><span>${esc(w.name)}</span></button>`).join('')}</div>
-    ${owned.length ? '' : '<p class="note" style="margin-top:8px">Фоны продаются в магазине.</p>'}`;
+    ${owned.length ? '' : '<p class="note" style="margin-top:8px">Фоны продаются в магазине.</p>'}
+    <span class="lab">Музыка в профиле</span>
+    ${S.musicOn ? musicCard(S.musicOn) : `<div class="mk empty"><div class="top">${MK_BADGE}<small>не выбрана</small></div><div class="side"><b>Поставьте трек — его услышат все, кто откроет ваш профиль</b></div></div>`}
+    <div class="wpchips mkchips" style="margin-top:12px"><button class="wpchip${S.musicOn ? '' : ' on'}" data-act="mkEquip" data-id=""><i style="background:var(--blue2)"></i><span>Без музыки</span></button>${kits.map(k => `<button class="wpchip${S.musicOn === k.id ? ' on' : ''}" data-act="mkEquip" data-id="${esc(k.id)}"><i data-cover="${esc(k.id)}"></i><span>${esc(k.name)}</span></button>`).join('')}<button class="wpchip" data-act="mkShop"><i style="background:var(--sun);display:grid;place-items:center;font:28px var(--disp)">+</i><span>Ещё треки</span></button></div>`;
+  paintMusic($('#profBody'));
 }
 async function slotTap(i) {
   const it = S.showcase[i];
@@ -1558,6 +1680,15 @@ function renderShop(reload = true) {
     else st = `<span>${money(w.price, false, true)}</span>`;
     return `<button class="wcard" data-act="wall" data-id="${esc(w.id)}"><span class="pic" style="background-image:url('${esc(w.image)}')">${on ? '<em>Надет</em>' : ''}</span><span class="bd"><b>${esc(w.name)}</b>${st}</span></button>`;
   }).join('');
+  renderKits();
+}
+function renderKits() {
+  $('#kits').innerHTML = MUSIC_KITS.map(k => {
+    const own = S.music.includes(k.id), on = S.musicOn === k.id;
+    const st = on ? '<span class="t">Играет в профиле</span>' : own ? '<span class="t">Ваш · нажмите, чтобы поставить</span>' : `<span>${k.price ? money(k.price, false, true) : 'Бесплатно'}</span>`;
+    return `<button class="wcard music" data-act="mkOpen" data-id="${esc(k.id)}"><span class="pic" data-cover="${esc(k.id)}">${on ? '<em>В профиле</em>' : ''}${MK_BADGE}</span><span class="bd"><b>${esc(k.name)}</b><small>${esc(k.artist)} · ${esc(k.genre)}</small>${st}</span></button>`;
+  }).join('');
+  paintMusic($('#kits'));
 }
 async function buyTon(amount) {
   const p = TON_PACKAGES.find(x => x.amount === amount);
@@ -1604,6 +1735,117 @@ async function equip(id) {
   if (stack.includes('sProfile')) renderProfile();
 }
 
+// ===================== Музыка в профиле =====================
+// Звук и обложки — shared/music.js (грузится лениво). Здесь только интерфейс.
+const MK_BADGE = `<span class="mkbadge"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="3" width="15" height="18" rx="2.5" fill="#FF4F9A" stroke="#fff" stroke-width="1.5"/><circle cx="16" cy="12" r="6.5" fill="#0D0E1A" stroke="#fff" stroke-width="1.5"/><circle cx="16" cy="12" r="2" fill="#FFD23F"/><path d="M6 15.5V8.5l5-1.2v6.6" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><circle cx="5" cy="15.8" r="1.6" fill="#fff"/><circle cx="10" cy="14.2" r="1.6" fill="#fff"/></svg>MUSIC KIT</span>`;
+const PLAY_ICO = '<svg class="pl" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="#0D0E1A"/></svg><svg class="ps" viewBox="0 0 24 24"><rect x="5.5" y="4.5" width="4.5" height="15" rx="1" fill="#0D0E1A"/><rect x="14" y="4.5" width="4.5" height="15" rx="1" fill="#0D0E1A"/></svg>';
+const kitById = id => MUSIC_KITS.find(k => k.id === id) || null;
+let music = null, musicLoad = null, eqRaf = 0;
+function loadMusic() {
+  if (!musicLoad) {
+    musicLoad = import('./shared/music.js').then(m => {
+      music = m;
+      m.onChange(syncMusic);
+      return m;
+    }).catch(e => { console.warn('Музыка недоступна:', e); musicLoad = null; return null; });
+  }
+  return musicLoad;
+}
+function deckHTML(id) {
+  return `<div class="deck" data-deck="${esc(id)}"><div class="vinyl"><div class="disc"><div class="lbl" data-cover="${esc(id)}"></div></div><div class="sheen"></div></div><div class="sleeve" data-cover="${esc(id)}"></div></div>`;
+}
+function musicCard(id) {
+  const k = kitById(id);
+  if (!k) return '';
+  return `<div class="mk" data-mk="${esc(id)}"><div class="top">${MK_BADGE}<small>${esc(k.genre)}</small></div>
+    <div class="row">${deckHTML(id)}<div class="side"><b>${esc(k.name)}</b><span>${esc(k.artist)}</span>
+    <div class="ctl"><button class="play" data-act="mkPlay" data-id="${esc(id)}" aria-label="Слушать">${PLAY_ICO}</button><div class="eq">${'<i></i>'.repeat(9)}</div></div></div></div></div>`;
+}
+// обложки и цвет пластинок дорисовываются, когда модуль музыки загружен
+function paintMusic(root) {
+  loadMusic().then(m => {
+    if (!m || !root) return;
+    root.querySelectorAll('[data-cover]').forEach(el => {
+      const id = el.dataset.cover;
+      if (!kitById(id)) return;
+      m.coverURL(id).then(url => { el.style.backgroundImage = `url(${url})`; });
+    });
+    root.querySelectorAll('[data-deck] .vinyl').forEach(v => {
+      const r = m.RECIPES[v.closest('[data-deck]').dataset.deck];
+      if (!r) return;
+      v.className = 'vinyl ' + r.vinyl.style;
+      v.style.setProperty('--vc', r.vinyl.color);
+    });
+    syncMusic(m.current());
+  });
+}
+function syncMusic(cur) {
+  $$('[data-mk]').forEach(el => el.classList.toggle('on', el.dataset.mk === cur));
+  $$('[data-deck]').forEach(el => { if (!el.closest('[data-mk]')) el.classList.toggle('on', el.dataset.deck === cur); });
+  $$('.play[data-id]').forEach(el => { if (!el.closest('[data-mk]')) el.classList.toggle('on', el.dataset.id === cur); });
+  cancelAnimationFrame(eqRaf);
+  if (!cur) { $$('.eq i').forEach(i => { i.style.height = '12%'; }); return; }
+  const frame = () => {
+    if (!music || !music.current()) return;
+    const list = $$('[data-mk].on .eq i');
+    const lv = music.levels(list.length || 9);
+    list.forEach((i, n) => { i.style.height = Math.max(10, Math.min(100, lv[n] * 130)) + '%'; });
+    eqRaf = requestAnimationFrame(frame);
+  };
+  eqRaf = requestAnimationFrame(frame);
+}
+async function mkPlay(id) {
+  const m = music || await loadMusic();
+  if (!m) { toast('Звук не поддерживается на этом устройстве', 'error'); return; }
+  m.unlock();
+  // в магазине — превью на 25 секунд, в профиле — пока не закроют
+  m.toggle(id, { seconds: stack.includes('sMusic') ? 25 : 0 });
+}
+function openKit(id) {
+  const k = kitById(id);
+  if (!k) return;
+  const own = S.music.includes(id), on = S.musicOn === id;
+  let btn;
+  if (on) btn = '<button class="cta" data-act="mkEquip" data-id="">Убрать из профиля</button>';
+  else if (own) btn = `<button class="cta" data-act="mkEquip" data-id="${esc(id)}">Поставить в профиль</button>`;
+  else btn = `<button class="cta" data-act="mkBuy" data-id="${esc(id)}"${S.balance < k.price ? ' disabled' : ''}>${S.balance < k.price ? 'Не хватает звёзд' : 'Купить за ' + money(k.price, false, true)}</button>`;
+  $('#musicBody').innerHTML = `<div class="mkbig">${deckHTML(id)}</div>
+    <div class="mkmeta"><button class="play" data-act="mkPlay" data-id="${esc(id)}" aria-label="Слушать">${PLAY_ICO}</button>
+    <div style="min-width:0"><h3 style="margin:0 0 4px">${esc(k.name)}</h3><p class="note" style="margin:0">${esc(k.artist)} · ${esc(k.genre)}</p></div></div>
+    ${btn}`;
+  openLayer('sMusic');
+  paintMusic($('#musicBody'));
+}
+async function buyKit(id) {
+  const k = kitById(id);
+  if (!k) return;
+  const okd = await ask(`Купить «${k.name}»?`, `Спишем ${fmt(k.price)} звёзд. Трек сразу встанет в профиль.`, 'Купить');
+  if (!okd) return;
+  try {
+    await api('buy_music', { id });
+    sfx.coin(); toast(`«${k.name}» теперь ваш`);
+    openKit(id);
+    renderKits();
+  } catch (e) { toast(e.message, 'error'); }
+}
+async function equipKit(id) {
+  try {
+    await api('equip_music', { id: id || null });
+    toast(id ? 'Трек стоит в профиле' : 'Музыка убрана', 'info');
+  } catch (e) { toast(e.message, 'error'); }
+  const open = $('#sMusic.on [data-deck]');
+  if (open) openKit(open.dataset.deck);
+  if (stack.includes('sProfile')) renderProfile();
+  if (tab === 'shop') renderKits();
+}
+// MVP-музыка: на легендарке или эпике играет ваш трек (как в CS2)
+function playMvp() {
+  if (!S.musicOn || !music) return false;
+  return music.play(S.musicOn, { fromBar: 4, seconds: 9, volume: 0.75 });
+}
+onClose.sProfile = () => { if (music && !stack.includes('sMusic')) music.stop(); };
+onClose.sMusic = () => { if (music) music.stop(); };
+
 // ===================== Обмен =====================
 const T = { id: null, sender: false, peerName: '', status: 'pending', my: [], peer: [], ready: false, peerReady: false, sub: null, chain: Promise.resolve(), done: new Set(), invite: null };
 async function invite(peerId, name) {
@@ -1623,23 +1865,32 @@ function startTrade(id, sender, name, status) {
   openLayer('pTrade');
   $('#pTrade').scrollTop = 0;
 }
+function applyTradeRow(t) {
+  if (!t || String(t.id) !== String(T.id)) return;
+  if (t.status === 'cancelled') { endTrade(); toast('Обмен отменён', 'error'); refreshState(); return; }
+  if (t.status === 'completed') { finishTrade(String(t.id)); return; }
+  const peer = (T.sender ? t.receiver_items : t.sender_items) || [];
+  const peerReady = !!(T.sender ? t.receiver_ready : t.sender_ready);
+  const ready = !!(T.sender ? t.sender_ready : t.receiver_ready);
+  if (t.status === T.status && peerReady === T.peerReady && ready === T.ready && JSON.stringify(peer) === JSON.stringify(T.peer)) return;
+  Object.assign(T, { status: t.status, peer, peerReady, ready });
+  renderTrade();
+}
 function subTrade(id) {
   if (T.sub) sb.removeChannel(T.sub);
   T.sub = sb.channel('trade:' + id)
-    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'trades', filter: `id=eq.${id}` }, payload => {
-      const t = payload.new;
-      if (!t || String(t.id) !== String(T.id)) return;
-      if (t.status === 'cancelled') { endTrade(); toast('Обмен отменён', 'error'); refreshState(); return; }
-      if (t.status === 'completed') { finishTrade(String(t.id)); return; }
-      T.status = t.status;
-      T.peer = (T.sender ? t.receiver_items : t.sender_items) || [];
-      T.peerReady = !!(T.sender ? t.receiver_ready : t.sender_ready);
-      T.ready = !!(T.sender ? t.sender_ready : t.receiver_ready);
-      renderTrade();
-    })
+    .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'trades', filter: `id=eq.${id}` }, payload => applyTradeRow(payload.new))
     .subscribe();
+  // запасной путь: если realtime-сообщение потерялось (плохая связь), обмен не зависнет
+  clearInterval(T.poll);
+  T.poll = setInterval(async () => {
+    if (!T.id || document.hidden) return;
+    const { data } = await sb.from('trades').select('*').eq('id', T.id).maybeSingle();
+    if (data) applyTradeRow(data);
+  }, 4000);
 }
 function endTrade() {
+  clearInterval(T.poll);
   if (T.sub) { sb.removeChannel(T.sub); T.sub = null; }
   T.id = null;
   if (stack.includes('pTrade')) { guardOff = true; closeLayer('pTrade'); guardOff = false; }
@@ -1779,6 +2030,7 @@ const A = {
   case: el => openCase(el.dataset.k),
   qty: el => { if (spinning) return; qty = Number(el.dataset.n) || 1; $$('#qty button').forEach(b => b.classList.toggle('on', b === el)); paintOpenBtn(); },
   open: () => doOpen(),
+  fast: () => { fastOpen = !fastOpen; try { localStorage.setItem('opencaser_fast', fastOpen ? '1' : '0'); } catch (_) { } paintFast(); },
   winSell: () => winSell(),
   winKeep: el => { closeLayer('sWin'); if (el.dataset.again) pickMine(); },
   craftMode: el => { if (busy) return; craftMode = el.dataset.m; renderCraft(); },
@@ -1832,6 +2084,11 @@ const A = {
   wall: el => openWall(el.dataset.id),
   buyWall: el => buyWall(el.dataset.id),
   equipWall: async el => { await equip(el.dataset.id); closeLayer('sWall'); renderShop(false); },
+  mkPlay: el => mkPlay(el.dataset.id),
+  mkOpen: el => openKit(el.dataset.id),
+  mkBuy: el => buyKit(el.dataset.id),
+  mkEquip: el => equipKit(el.dataset.id),
+  mkShop: () => { closeLayer('sProfile'); go('shop'); setTimeout(() => { const t = $('#musicTitle'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); },
   askOk: () => { const r = askResolve; askResolve = null; closeLayer('sAsk'); if (r) r(true); },
   askNo: () => closeLayer('sAsk'),
   tradeAdd: el => tradeAdd(el.dataset.uid),
@@ -1846,6 +2103,8 @@ document.addEventListener('click', e => {
   const fn = A[el.dataset.act];
   if (!fn) return;
   audio();
+  // разблокировать звук музыки можно только внутри нажатия
+  if (music && (S.musicOn || el.dataset.act.startsWith('mk'))) music.unlock();
   fn(el, e);
 });
 $('#promoIn').addEventListener('keydown', e => { if (e.key === 'Enter') redeem(); });
@@ -1907,10 +2166,12 @@ async function boot() {
   setTimeout(() => $('#boot').remove(), 450);
   if (init.welcomeBonus) toast(`Подарок от друга: +${fmt(init.welcomeBonus)} звёзд`);
   api('heartbeat').catch(() => { });
-  setInterval(() => api('heartbeat').catch(() => { }), 15000);
+  // «в сети» — только пока игра на экране: в свёрнутом Telegram не дёргаем сервер
+  setInterval(() => { if (!document.hidden) api('heartbeat').catch(() => { }); }, 15000);
   listen();
   loadBank();
   setTimeout(loadCase3D, 1500);
+  setTimeout(loadMusic, 2500);
   checkVersion();
   setInterval(checkVersion, 60000);
 }

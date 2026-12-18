@@ -1,12 +1,9 @@
 // Доступ к Supabase через REST (PostgREST) с service_role ключом.
 // Ключ живёт только на сервере (переменная окружения Vercel), в браузер он не попадает.
 
-const USER_COLUMNS = [
-  'user_id', 'username', 'balance', 'ton_balance', 'autumn_leaves', 'inventory', 'showcase',
-  'last_daily_claim', 'daily_streak', 'redeemed_promo_codes', 'purchased_wallpapers',
-  'equipped_wallpaper', 'referred_by', 'referrals_count', 'referrals_earnings', 'rev',
-  'autumn_last_play', 'playtime_last_claim', 'last_case_open', 'created_at'
-].join(',');
+// Все колонки: так сервер не падает, если новую колонку ещё не добавили в базу
+// (например, музыку до запуска supabase/migration_music.sql) — просто выключает фичу.
+const USER_COLUMNS = '*';
 
 class StoreError extends Error {}
 

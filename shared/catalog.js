@@ -357,6 +357,19 @@
     }
   ];
 
+  // Музыкальные наборы для профиля (как music kit в CS2). Треки свои:
+  // синтезируются в браузере (shared/music.js), файлов и чужих песен нет.
+  const MUSIC_KITS = [
+    { id: 'theme', name: 'Case Battle', artist: 'OpenCaser', genre: 'Синти-поп', price: 0 },
+    { id: 'podyezd', name: 'Подъезд, 3 этаж', artist: 'Тихий Сосед', genre: 'Лоу-фай', price: 150000 },
+    { id: 'chip', name: '8 бит в кармане', artist: 'Тетрис Петрович', genre: 'Чиптюн', price: 300000 },
+    { id: 'mkad', name: 'Ночной МКАД', artist: 'Neon Бабушка', genre: 'Синтвейв', price: 600000 },
+    { id: 'phonk', name: 'Дрифт на девятке', artist: 'KOBRA 808', genre: 'Фонк', price: 1200000 },
+    { id: 'trap', name: 'Кейс за кейсом', artist: 'Lil Звёздочка', genre: 'Трэп', price: 2500000 },
+    { id: 'metro', name: 'Метро до утра', artist: 'Сабвуфер', genre: 'Драм-н-бейс', price: 5000000 },
+    { id: 'jackpot', name: 'Джекпот', artist: 'Однорукий Бандит', genre: 'Хаус', price: 12000000 }
+  ];
+
   const dailyRewards = [
     { day: 1, type: 'stars', amount: 50000, label: '50,000 ⭐' },
     { day: 2, type: 'stars', amount: 100000, label: '100,000 ⭐' },
@@ -389,7 +402,8 @@
 
   // Промежутки и лимиты, которые проверяет сервер
   const LIMITS = {
-    CASE_OPEN_COOLDOWN_MS: 4500,      // не чаще одного открытия (до 5 кейсов) в ~4.5 c — длительность анимации
+    CASE_OPEN_COOLDOWN_MS: 1500,      // платные кейсы: не чаще раза в 1.5 c (они и так в минус, ферма не выйдет)
+    FREE_CASE_COOLDOWN_MS: 4500,      // бесплатный «Бомж» — не чаще раза в 4.5 c
     MAX_CASES_PER_OPEN: 5,
     FREE_CASE_MAX_QTY: 1,                   // бесплатный кейс — только по одному, иначе это ферма
     REFERRAL_WELCOME_STARS: 10000,          // новичку, пришедшему по ссылке друга
@@ -404,5 +418,5 @@
     FUSE_MIN_PRICE: 5000000                 // NFT стоит round(цена / 10 млн) PON: дешевле 5 млн в NFT не сплавить
   };
 
-  return { casesData, WALLPAPERS, dailyRewards, TON_PACKAGES, RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS };
+  return { casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES, RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS };
 });
