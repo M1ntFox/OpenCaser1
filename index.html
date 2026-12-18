@@ -702,6 +702,19 @@ button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
 .cbsel .cbc img{width:40px;height:40px}
 .cbsel .cbc i{position:absolute;top:-8px;right:-7px;width:20px;height:20px;border-radius:50%;background:var(--bad);color:#fff;border:2px solid var(--ink);font:12px/16px var(--disp);font-style:normal}
 .cbsel .ph{display:grid;place-items:center;width:62px;min-height:68px;border-style:dashed;background:none;color:var(--muted);font:22px/1 var(--disp)}
+
+/* ---------- Категории магазина ---------- */
+.shcats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:6px 0 24px}
+.shcat{display:grid;justify-items:center;gap:2px;padding:12px 6px 10px;border-radius:18px;background:#fff;color:var(--ink);border:2.5px solid var(--ink);box-shadow:var(--sh);text-align:center}
+.shcat:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shc)}
+.shcat img,.shcat .shpic{width:52px;height:52px;object-fit:contain;border-radius:14px}
+.shcat .shpic{display:grid;place-items:center;background:var(--mist) center/cover;border:2px solid var(--ink);font-size:28px}
+.shcat .shpic.mus{background:var(--pink)}
+.shcat b{font:16px/1.1 var(--disp);margin-top:4px}
+.shcat small{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#shopPon,#shopWalls,#musicShop{scroll-margin-top:84px}
+.flashsec{animation:flashsec 1.1s ease}
+@keyframes flashsec{0%,40%{color:var(--sun)}100%{color:inherit}}
 </style>
 </head>
 <body>
@@ -844,7 +857,12 @@ button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
 
   <!-- Магазин -->
   <section class="scr" id="scr-shop">
-    <h2 class="title">Банк PON</h2>
+    <div class="shcats" id="shopCats">
+      <button class="shcat" data-act="shopGo" data-to="shopPon"><img src="./images/logos/ton.png" alt=""><b>PON</b><small>Валюта</small></button>
+      <button class="shcat" data-act="shopGo" data-to="shopWalls"><span class="shpic" id="shopWallPic"></span><b>Фоны</b><small id="shopWallN">для витрины</small></button>
+      <button class="shcat" data-act="shopGo" data-to="musicShop" id="shopMusicCat"><span class="shpic mus">🎵</span><b>Музыка</b><small id="shopMusicN">треки</small></button>
+    </div>
+    <h2 class="title" id="shopPon">Банк PON</h2>
     <p class="lead">PON общий на всех. Когда игроки тратят его на кейсы, он возвращается в банк.</p>
     <div class="bank">
       <img src="./images/logos/ton.png" alt="">
@@ -853,7 +871,7 @@ button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
       <div class="meter"><i id="bankBar" style="width:0"></i></div>
     </div>
     <div class="pkgs" id="pkgs"></div>
-    <h2 class="title" style="margin-top:34px">Фоны для витрины</h2>
+    <h2 class="title" style="margin-top:34px" id="shopWalls">Фоны для витрины</h2>
     <p class="lead">Фон виден всем, кто открывает ваш профиль.</p>
     <div class="grid2" id="walls"></div>
     <div id="musicShop">
@@ -2073,6 +2091,10 @@ function renderShop(reload = true) {
 }
 function renderKits() {
   $('#musicShop').hidden = !MUSIC_KITS.length;
+  $('#shopMusicCat').hidden = !MUSIC_KITS.length;
+  $('#shopMusicN').textContent = `${MUSIC_KITS.length} ${plural(MUSIC_KITS.length, 'трек', 'трека', 'треков')}`;
+  $('#shopWallN').textContent = `${WALLPAPERS.length} ${plural(WALLPAPERS.length, 'фон', 'фона', 'фонов')}`;
+  if (WALLPAPERS[0]) $('#shopWallPic').style.backgroundImage = `url('${WALLPAPERS[0].image}')`;
   $('#kits').innerHTML = MUSIC_KITS.map(k => {
     const own = S.music.includes(k.id), on = S.musicOn === k.id;
     const st = on ? '<span class="t">Играет в профиле</span>' : own ? '<span class="t">Ваш · нажмите, чтобы поставить</span>' : `<span>${k.price ? money(k.price, false, true) : 'Бесплатно'}</span>`;
@@ -3527,6 +3549,14 @@ const A = {
   declineInvite: () => declineInvite(),
   bMode: el => { BT.mode = el.dataset.m; $$('#battleSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === BT.mode)); paintBattles(); },
   bNew: () => openNewBattle(),
+  shopGo: el => {
+    const sec = $('#' + el.dataset.to);
+    if (!sec) return;
+    sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const h = sec.matches('h2') ? sec : sec.querySelector('h2');
+    if (h) { h.classList.remove('flashsec'); void h.offsetWidth; h.classList.add('flashsec'); }
+    haptic('tap');
+  },
   bKind: el => setKind(el.dataset.k),
   quests: () => openQuests(),
   qClaim: el => claimQuest(el),

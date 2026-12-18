@@ -5,7 +5,7 @@
     "name": "Баленсиаги",
     "artist": "5opka",
     "genre": "Рэп",
-    "price": 0,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -15,7 +15,7 @@
     "name": "Вампир",
     "artist": "5opka",
     "genre": "Рэп",
-    "price": 50000,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -35,7 +35,7 @@
     "name": "Клубим",
     "artist": "5opka, MellSher",
     "genre": "Рэп",
-    "price": 150000,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -45,7 +45,7 @@
     "name": "Ozempic ASS",
     "artist": "5opka, MellSher",
     "genre": "Рэп",
-    "price": 200000,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -55,7 +55,7 @@
     "name": "shock",
     "artist": "Baby Cute, OG Buda",
     "genre": "Рэп",
-    "price": 300000,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -65,7 +65,7 @@
     "name": "Кайфариат",
     "artist": "Big Russian Boss, SQWOZ BAB",
     "genre": "Рэп",
-    "price": 400000,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -75,7 +75,7 @@
     "name": "Can't Be Touched",
     "artist": "Body Head Bangerz, Roy Jones Jr., Mr. Magic, Trouble",
     "genre": "Рэп",
-    "price": 500000,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -85,7 +85,7 @@
     "name": "Глаз императора",
     "artist": "dabbackwood",
     "genre": "Рэп",
-    "price": 700000,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -95,7 +95,7 @@
     "name": "ЧЗБ",
     "artist": "GENSYXA",
     "genre": "Поп",
-    "price": 1000000,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -105,7 +105,7 @@
     "name": "БАРМАЛЕЙ",
     "artist": "GORILLA GLU, LIL NAKU",
     "genre": "Рэп",
-    "price": 1500000,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -115,7 +115,7 @@
     "name": "И ЧТОЭ",
     "artist": "INSTASAMKA",
     "genre": "Рэп",
-    "price": 2000000,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -125,7 +125,7 @@
     "name": "andy warhol",
     "artist": "Kai Angel",
     "genre": "Рэп",
-    "price": 2500000,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -135,7 +135,7 @@
     "name": "Гуманитарие",
     "artist": "MellSher, 5opka",
     "genre": "Рэп",
-    "price": 3000000,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -145,7 +145,7 @@
     "name": "Open It Up",
     "artist": "Migos",
     "genre": "Рэп",
-    "price": 4000000,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -155,7 +155,7 @@
     "name": "СВЕТЛАНА!",
     "artist": "NEXTIME",
     "genre": "Рэп",
-    "price": 5000000,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -165,7 +165,7 @@
     "name": "1.Kla$",
     "artist": "Oxxxymiron",
     "genre": "Рэп",
-    "price": 6000000,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -175,7 +175,7 @@
     "name": "The Attack Of The Dead Men",
     "artist": "Sabaton",
     "genre": "Метал",
-    "price": 8000000,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -185,7 +185,7 @@
     "name": "TOKYO",
     "artist": "SQWOZ BAB",
     "genre": "Рэп",
-    "price": 10000000,
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   },
@@ -195,7 +195,447 @@
     "name": "Франсе",
     "artist": "Voskresenskii",
     "genre": "Рэп",
-    "price": 15000000,
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "6ix9ine, MARGO - Buratino.flac",
+    "id": "6ix9ine-margo-buratino",
+    "name": "Buratino",
+    "artist": "6ix9ine, MARGO",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Аким Апачев - Лето и арбалеты.flac",
+    "id": "akim-apachev-leto-i-arbalety",
+    "name": "Лето и арбалеты",
+    "artist": "Аким Апачев",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "ГЛЕНТ - ГИМН РОБЛОКС.mp3",
+    "id": "glent-gimn-robloks",
+    "name": "ГИМН РОБЛОКС",
+    "artist": "ГЛЕНТ",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Джиган - #Надоподкачаться.flac",
+    "id": "dzhigan-nadopodkachatsya",
+    "name": "#Надоподкачаться",
+    "artist": "Джиган",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Кобяков - Пушка.flac",
+    "id": "kobyakov-pushka",
+    "name": "Пушка",
+    "artist": "Кобяков",
+    "genre": "Поп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "МАРКОВИЧ - ГИМН АНОНИМУСОВ.flac",
+    "id": "markovich-gimn-anonimusov",
+    "name": "ГИМН АНОНИМУСОВ",
+    "artist": "МАРКОВИЧ",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Серега Пират - прости я не знаю.flac",
+    "id": "serega-pirat-prosti-ya-ne-znayu",
+    "name": "прости я не знаю",
+    "artist": "Серега Пират",
+    "genre": "alternative",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Bav - Пчелобав урод.flac",
+    "id": "bav-pchelobav-urod",
+    "name": "Пчелобав урод",
+    "artist": "Bav",
+    "genre": "electronics",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Coolio, L.V. - Gangsta's Paradise feat. L.V.flac",
+    "id": "coolio-l-v-gangsta-s-paradise",
+    "name": "Gangsta's Paradise",
+    "artist": "Coolio, L.V.",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Dvachevskiy - BRAWL STARS PHONK.flac",
+    "id": "dvachevskiy-brawl-stars-phonk",
+    "name": "BRAWL STARS PHONK",
+    "artist": "Dvachevskiy",
+    "genre": "electronics",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Eminem - Rap God.flac",
+    "id": "eminem-rap-god",
+    "name": "Rap God",
+    "artist": "Eminem",
+    "genre": "foreignrap",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "en2cm.mp3",
+    "id": "neizvestnyy-ispolnitel-en2cm",
+    "name": "en2cm",
+    "artist": "Неизвестный исполнитель",
+    "genre": "Трек",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "EXSTAZZ - TRI BOGATYRA Hardtekk Version - slowed.flac",
+    "id": "exstazz-tri-bogatyra",
+    "name": "TRI BOGATYRA",
+    "artist": "EXSTAZZ",
+    "genre": "electronics",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "fadedloonamiles - dance best part.flac",
+    "id": "fadedloonamiles-dance-best-part",
+    "name": "dance best part",
+    "artist": "fadedloonamiles",
+    "genre": "electronics",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "fragment - MONTAGEM ALQUIMIA Slowed.flac",
+    "id": "fragment-montagem-alquimia",
+    "name": "MONTAGEM ALQUIMIA",
+    "artist": "fragment",
+    "genre": "electronics",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Gazan - Хочу быть как Газан.flac",
+    "id": "gazan-hochu-byt-kak-gazan",
+    "name": "Хочу быть как Газан",
+    "artist": "Gazan",
+    "genre": "Дэнс",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Hanumankind, Kalmi - Big Dawgs.flac",
+    "id": "hanumankind-kalmi-big-dawgs",
+    "name": "Big Dawgs",
+    "artist": "Hanumankind, Kalmi",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Karaca, Sarvanss - Industry Baby Slowed.flac",
+    "id": "karaca-sarvanss-industry-baby",
+    "name": "Industry Baby",
+    "artist": "Karaca, Sarvanss",
+    "genre": "Поп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Kevin MacLeod - Sneaky Snitch.flac",
+    "id": "kevin-macleod-sneaky-snitch",
+    "name": "Sneaky Snitch",
+    "artist": "Kevin MacLeod",
+    "genre": "modern",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Kevu, Ken Jp - FE!N.flac",
+    "id": "kevu-ken-jp-fe-n",
+    "name": "FE!N",
+    "artist": "Kevu, Ken Jp",
+    "genre": "Техно",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "KRS-One - Sound Of Da Police.flac",
+    "id": "krs-one-sound-of-da-police",
+    "name": "Sound Of Da Police",
+    "artist": "KRS-One",
+    "genre": "Дэнс",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Leonz - Discord Trap Remix.flac",
+    "id": "leonz-discord",
+    "name": "Discord",
+    "artist": "Leonz",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Lyamev - LOS PINGÜINOS ME LA VAN A MASCAR Slowed + Reverb.flac",
+    "id": "lyamev-los-pinguinos-me-la-van-a-mascar",
+    "name": "LOS PINGÜINOS ME LA VAN A MASCAR",
+    "artist": "Lyamev",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "MACAN - ASPHALT 8.mp3",
+    "id": "macan-asphalt-8",
+    "name": "ASPHALT 8",
+    "artist": "MACAN",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Masked Wolf - Astronaut In The Ocean.flac",
+    "id": "masked-wolf-astronaut-in-the-ocean",
+    "name": "Astronaut In The Ocean",
+    "artist": "Masked Wolf",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "MC Хованский - Скуф.flac",
+    "id": "mc-hovanskiy-skuf",
+    "name": "Скуф",
+    "artist": "MC Хованский",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "MDK - Press Start.mp3",
+    "id": "mdk-press-start",
+    "name": "Press Start",
+    "artist": "MDK",
+    "genre": "edmgenre",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Mike Klubnika - General Release.flac",
+    "id": "mike-klubnika-general-release",
+    "name": "General Release",
+    "artist": "Mike Klubnika",
+    "genre": "electronics",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Moreart, IHI - Я буду ебать.flac",
+    "id": "moreart-ihi-ya-budu-ebat",
+    "name": "Я буду ебать",
+    "artist": "Moreart, IHI",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "MORGENSHTERN, Lil Pump - WATAFUK!.flac",
+    "id": "morgenshtern-lil-pump-watafuk",
+    "name": "WATAFUK?!",
+    "artist": "MORGENSHTERN, Lil Pump",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "NEXTIME, Wipo - ДАВАЛКА.flac",
+    "id": "nextime-wipo-davalka",
+    "name": "ДАВАЛКА",
+    "artist": "NEXTIME, Wipo",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Oliver Tree - Life Goes On.flac",
+    "id": "oliver-tree-life-goes-on",
+    "name": "Life Goes On",
+    "artist": "Oliver Tree",
+    "genre": "indie",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "OMFG - Hello.mp3",
+    "id": "omfg-hello",
+    "name": "Hello",
+    "artist": "OMFG",
+    "genre": "electronics",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Ridersxtv - Clash Royale Theme Drill Remix.flac",
+    "id": "ridersxtv-clash-royale-theme",
+    "name": "Clash Royale Theme",
+    "artist": "Ridersxtv",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Riversmelt - BRAWL STARS LOSE SCREEN PHONK.flac",
+    "id": "riversmelt-brawl-stars-lose-screen-phonk",
+    "name": "BRAWL STARS LOSE SCREEN PHONK",
+    "artist": "Riversmelt",
+    "genre": "electronics",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Sexy Back - SexyBack (Justin Timberlake & Timbaland Tribute).mp3",
+    "id": "sexy-back-sexyback-justin-timberlake-tim",
+    "name": "SexyBack (Justin Timberlake & Timbaland Tribute)",
+    "artist": "Sexy Back",
+    "genre": "Поп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "SHAMAN - Я РУССКИЙ.flac",
+    "id": "shaman-ya-russkiy",
+    "name": "Я РУССКИЙ",
+    "artist": "SHAMAN",
+    "genre": "Поп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "StinkySergeant - Fortnite Balls.flac",
+    "id": "stinkysergeant-fortnite-balls",
+    "name": "Fortnite Balls",
+    "artist": "StinkySergeant",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "The Verkkars - EZ4ENCE (kannatuslaulu).flac",
+    "id": "the-verkkars-ez4ence-kannatuslaulu",
+    "name": "EZ4ENCE (kannatuslaulu)",
+    "artist": "The Verkkars",
+    "genre": "Поп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Tobu - Candyland.mp3",
+    "id": "tobu-candyland",
+    "name": "Candyland",
+    "artist": "Tobu",
+    "genre": "Трек",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Travis Scott, Kendrick Lamar - Goosebumps.flac",
+    "id": "travis-scott-kendrick-lamar-goosebumps",
+    "name": "Goosebumps",
+    "artist": "Travis Scott, Kendrick Lamar",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "TV Themes - Better Call Saul.flac",
+    "id": "tv-themes-better-call-saul",
+    "name": "Better Call Saul",
+    "artist": "TV Themes",
+    "genre": "alternative",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Waterflame - Geometrical Dominator.mp3",
+    "id": "waterflame-geometrical-dominator",
+    "name": "Geometrical Dominator",
+    "artist": "Waterflame",
+    "genre": "electronics",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "ZAPRAVKA - Баблгам.flac",
+    "id": "zapravka-bablgam",
+    "name": "Баблгам",
+    "artist": "ZAPRAVKA",
+    "genre": "Дэнс",
+    "price": 100000,
     "color": null,
     "vinyl": "black"
   }

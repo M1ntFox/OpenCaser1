@@ -37,6 +37,8 @@ for (const [caseKey, c] of Object.entries(casesData)) {
 const WALLPAPER_BY_ID = new Map(WALLPAPERS.map(w => [w.id, w]));
 const MUSIC_BY_ID = new Map(MUSIC_KITS.map(k => [k.id, k]));
 const FREE_MUSIC = MUSIC_KITS.filter(k => k.price === 0).map(k => k.id);
+// раньше этот трек был бесплатным: у тех, кто успел поставить его в профиль, он остаётся навсегда
+const LEGACY_FREE_MUSIC = ['5opka-balensiagi'].filter(id => MUSIC_BY_ID.has(id));
 // Отрезок трека [начало, конец] в секундах: внутри трека, от MUSIC_CLIP_MIN до MUSIC_CLIP_MAX
 function validClip(kitId, v) {
   const kit = MUSIC_BY_ID.get(kitId);
@@ -190,7 +192,8 @@ function readState(row) {
 
   // Музыка: бесплатные наборы есть у всех; колонок может не быть, пока не запущен SQL
   const musicReady = hasOwn(row, 'music_kits');
-  const musicKits = [...new Set([...FREE_MUSIC, ...stringArray(row.music_kits).filter(id => MUSIC_BY_ID.has(id))])];
+  const legacy = LEGACY_FREE_MUSIC.includes(row.equipped_music) ? [row.equipped_music] : [];
+  const musicKits = [...new Set([...FREE_MUSIC, ...legacy, ...stringArray(row.music_kits).filter(id => MUSIC_BY_ID.has(id))])];
   const equippedMusic = typeof row.equipped_music === 'string' && musicKits.includes(row.equipped_music)
     ? row.equipped_music
     : null;

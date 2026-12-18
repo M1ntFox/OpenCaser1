@@ -30,8 +30,7 @@ const AUDIO = /\.(mp3|wav|flac|m4a|aac|ogg|oga|opus|webm|wma|aiff?)$/i;
 const IMAGE = /\.(jpe?g|png|webp)$/i;
 const CLIP_MAX = 30;
 const PEAKS = 160;
-const PRICES = [0, 50000, 100000, 150000, 200000, 300000, 400000, 500000, 700000, 1000000,
-  1500000, 2000000, 2500000, 3000000, 4000000, 5000000, 6000000, 8000000, 10000000, 15000000];
+const PRICE = 100000;  // цена нового трека по умолчанию (поправить можно в kits.json)
 // жанры из тегов файла → подпись в игре
 const GENRES = { rusrap: 'Рэп', rap: 'Рэп', hiphop: 'Хип-хоп', 'hip-hop': 'Хип-хоп', trap: 'Трэп', phonk: 'Фонк', ruspop: 'Поп', pop: 'Поп',
   rock: 'Рок', rusrock: 'Рок', metal: 'Метал', epicmetal: 'Метал', powermetal: 'Метал', electronic: 'Электроника', dance: 'Дэнс', house: 'Хаус', techno: 'Техно' };
@@ -72,8 +71,7 @@ for (const f of files) {
   const meta = guessMeta(f, lower);
   let id = slug(`${meta.artist} ${meta.name}`), n = 2;
   while (list.some(k => k.id === id)) id = slug(`${meta.artist} ${meta.name}`) + '-' + n++;
-  const i = list.length;
-  list.push({ file: f, id, name: meta.name, artist: meta.artist, genre: genreOf(lower.genre), price: PRICES[Math.min(i, PRICES.length - 1)], color: null, vinyl: 'black' });
+  list.push({ file: f, id, name: meta.name, artist: meta.artist, genre: genreOf(lower.genre), price: PRICE, color: null, vinyl: 'black' });
 }
 
 const peaks = {};
