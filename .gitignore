@@ -1,0 +1,3 @@
+# исходные треки (могут быть большими); в git только список kits.json, сайт берёт music/
+/music_kits/*
+!/music_kits/kits.json

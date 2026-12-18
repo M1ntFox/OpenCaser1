@@ -3,3 +3,7 @@ supabase/
 index_backup.html
 index_original.html
 DEPLOY_SECURITY.md
+
+# исходники музыки не нужны на сайте — туда идёт собранная папка music/
+music_kits/
+tools/

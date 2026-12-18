@@ -356,6 +356,32 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 .sl::after{content:'';position:absolute;left:0;right:0;bottom:0;height:6px;background:var(--rc,transparent)}
 .sl img{width:72%;height:72%;object-fit:contain}
 .sl.empty{background:rgba(255,255,255,.22);border-style:dashed;border-color:rgba(255,255,255,.8);color:#fff;font:26px/1 var(--disp)}
+.show.light{color:var(--ink)}
+.show.light .sl.empty{background:rgba(13,14,26,.07);border-color:rgba(13,14,26,.45);color:var(--ink)}
+#sProfile.tint{background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 42%,#fff) 0,color-mix(in srgb,var(--pc) 12%,#fff) 380px,#fff 620px)}
+.swatches{display:flex;flex-wrap:wrap;gap:9px}
+.trim{background:#0D0E1A;color:#fff;border:2.5px solid var(--ink);border-radius:20px;box-shadow:var(--sh);padding:12px}
+.wave{position:relative;height:78px;border-radius:12px;background:#1b1d33;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.wave canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wave .win{position:absolute;top:0;bottom:0;border:3px solid var(--sun);border-radius:10px;background:rgba(255,210,63,.12);cursor:grab;box-sizing:border-box}
+.wave.drag .win{cursor:grabbing;background:rgba(255,210,63,.2)}
+.wave .h{position:absolute;top:50%;width:12px;height:38px;margin-top:-19px;border-radius:6px;background:var(--sun);border:2px solid var(--ink);cursor:ew-resize}
+.wave .h::before{content:'';position:absolute;inset:-14px -14px}
+.wave .h.l{left:-8px}.wave .h.r{right:-8px}
+.wave .ph{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;border-radius:2px;background:#fff;box-shadow:0 0 0 1.5px var(--ink);opacity:0;pointer-events:none;transition:opacity .2s}
+.tinfo{display:flex;align-items:center;gap:10px;margin-top:12px}
+.tinfo>div{flex:1;min-width:0}
+.tinfo b{display:block;font:18px/1.1 var(--disp);white-space:nowrap}
+.tbtns{display:flex;gap:9px;margin-top:12px}
+.tbtns .btn{flex:1;min-height:42px}
+.tinfo small{display:block;margin-top:3px;font:700 12px var(--body);color:#ffffffa0}
+.tinfo .play{width:44px;height:44px;flex:none}
+.trim .note{color:#ffffffa0}
+.sw{width:40px;height:40px;border-radius:13px;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);padding:0}
+.sw.on{outline:3px solid var(--ink);outline-offset:2px}
+.sw.any{position:relative;overflow:hidden;background:conic-gradient(#ff4f4f,#ffd23f,#3fdc6a,#19c3e6,#3d6bff,#c04dff,#ff4f4f)}
+.sw.any::after{content:'+';position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:22px/1 var(--disp);text-shadow:0 1px 0 #000,0 0 6px #0008;pointer-events:none}
+.sw.any input{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);opacity:0;cursor:pointer;border:0;padding:0}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 .stats div{background:var(--mist);border-radius:14px;padding:10px;text-align:center}
 .stats b{display:block;font:16px/1.1 var(--disp);word-break:break-word}
@@ -372,8 +398,11 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 .mkbadge svg{width:18px;height:18px;flex:none}
 .mk{position:relative;margin-top:14px;background:radial-gradient(120% 90% at 0% 0%,#2b2f6b 0,#0D0E1A 60%);color:#fff;border:2.5px solid var(--ink);
   border-radius:22px;box-shadow:var(--sh);padding:12px 14px 14px;overflow:hidden}
-.mk .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-.mk .top small{font:700 12px var(--body);color:#ffffffa0}
+.mk .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-12px -14px 14px;padding:11px 14px;min-height:56px;
+  background:var(--pc,var(--blue));border-bottom:2.5px solid var(--ink)}
+.mk .top .mkbadge{font-size:13px;padding:5px 11px 5px 6px;border-radius:10px;box-shadow:0 2px 0 #000}
+.mk .top .mkbadge svg{width:24px;height:24px}
+.mk .top small{font:800 12px var(--body);color:#fff;background:#0D0E1Aa0;padding:5px 11px;border-radius:999px}
 .mk .row{display:flex;align-items:center;gap:12px}
 .deck{position:relative;flex:none;width:156px;height:112px}
 .deck .sleeve{position:absolute;left:0;top:0;width:112px;height:112px;border-radius:8px;border:2.5px solid #000;background:#222 center/cover;z-index:2;
@@ -599,9 +628,11 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
     <h2 class="title" style="margin-top:34px">Фоны для витрины</h2>
     <p class="lead">Фон виден всем, кто открывает ваш профиль.</p>
     <div class="grid2" id="walls"></div>
+    <div id="musicShop">
     <h2 class="title" style="margin-top:34px" id="musicTitle">Музыкальные наборы</h2>
     <p class="lead">Трек играет у всех, кто открывает ваш профиль, и когда вам выпадает легендарка.</p>
     <div class="grid2" id="kits"></div>
+    </div>
   </section>
 </main>
 
@@ -849,6 +880,7 @@ function applyState(s) {
   S.wall = s.equippedWallpaper || null;
   S.music = Array.isArray(s.musicKits) ? s.musicKits : MUSIC_KITS.filter(k => k.price === 0).map(k => k.id);
   S.musicOn = s.equippedMusic || null;
+  S.musicClip = Array.isArray(s.musicClip) ? s.musicClip : null;
   S.refCount = Number(s.referralsCount) || 0;
   S.refEarn = Number(s.referralsEarnings) || 0;
   if (s.serverTime) offset = Number(s.serverTime) - Date.now();
@@ -1481,10 +1513,17 @@ function renderPeople() {
   $$('#peopleSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === peopleMode));
   if (peopleMode === 'top') loadTop(); else loadOnline();
 }
+async function usersQuery(build) {
+  let r = await build('user_id, username, balance, equipped_music, music_clip');
+  if (r.error) r = await build('user_id, username, balance, equipped_music');
+  if (r.error) r = await build('user_id, username, balance');
+  for (const u of r.data || []) if ('equipped_music' in u) peerMusic.set(String(u.user_id), { kit: u.equipped_music, clip: u.music_clip || null });
+  return r;
+}
 async function loadTop() {
   const box = $('#peopleBody');
   box.innerHTML = '<div class="empty">Загружаем рейтинг…</div>';
-  const { data, error } = await sb.from('users').select('user_id, username, balance').neq('user_id', OWNER_ID).order('balance', { ascending: false }).limit(40);
+  const { data, error } = await usersQuery(c => sb.from('users').select(c).neq('user_id', OWNER_ID).order('balance', { ascending: false }).limit(40));
   if (peopleMode !== 'top') return;
   if (error || !data) { box.innerHTML = '<div class="empty">Не удалось загрузить рейтинг</div>'; return; }
   const rows = data.filter(u => String(u.user_id) !== OWNER_ID).slice(0, 30);
@@ -1500,46 +1539,99 @@ async function loadOnline() {
   const box = $('#peopleBody');
   box.innerHTML = '<div class="empty">Ищем, кто сейчас в игре…</div>';
   const since = new Date(now() - 30000).toISOString();
-  const { data, error } = await sb.from('users').select('user_id, username, balance').gt('last_seen', since).neq('user_id', userId).limit(50);
+  const { data, error } = await usersQuery(c => sb.from('users').select(c).gt('last_seen', since).neq('user_id', userId).limit(50));
   if (peopleMode !== 'online') return;
   if (error || !data || !data.length) { box.innerHTML = '<div class="empty">Сейчас никого нет. Позовите друзей через «Друзья» на первой вкладке.</div>'; return; }
   box.innerHTML = `<div class="list">${data.map(u => `<div class="lrow"><span class="dot"></span><button class="nm" data-act="user" data-id="${esc(u.user_id)}" style="text-align:left">${esc(u.username || 'Игрок')}<small>${esc(short(u.balance))} звёзд</small></button><button class="btn sm pink" data-act="invite" data-id="${esc(u.user_id)}" data-name="${esc(u.username || 'Игрок')}">Обмен</button></div>`).join('')}</div>`;
 }
 
 // ===================== Профиль =====================
-let prof = null;
+let prof = null, profSeq = 0;
+// какой трек стоит у игроков из списков «Люди» — чтобы музыка включалась сразу по нажатию
+const peerMusic = new Map();
 async function openProfile(id) {
   id = String(id || userId);
+  const seq = ++profSeq;
   if (id === userId) {
     prof = { mine: true, id };
-  } else {
-    const { data, error } = await sb.from('users').select('user_id, username, balance, showcase, equipped_wallpaper, last_seen').eq('user_id', id).maybeSingle();
-    if (error || !data) { toast('Не удалось загрузить профиль', 'error'); return; }
-    prof = { mine: false, id, name: data.username || 'Игрок', balance: data.balance, showcase: Array.isArray(data.showcase) ? data.showcase : [],
-      wall: data.equipped_wallpaper, online: data.last_seen && now() - Date.parse(data.last_seen) < 30000, music: null };
-    // музыку читаем отдельно: если колонку ещё не добавили в базу, профиль всё равно откроется
-    try {
-      const m = await sb.from('users').select('equipped_music').eq('user_id', id).maybeSingle();
-      if (m && m.data && kitById(m.data.equipped_music)) prof.music = m.data.equipped_music;
-    } catch (_) { }
+    renderProfile();
+    openLayer('sProfile');
+    return;
   }
+  // шторка открывается сразу; если трек известен из списка — он уже играет
+  const known = peerMusic.get(id);
+  prof = { mine: false, id, loading: true };
   renderProfile();
   openLayer('sProfile');
+  if (known && kitById(known.kit)) playPeer(known.kit, known.clip);
+  // музыку читаем отдельно: если колонок ещё нет в базе, профиль всё равно откроется
+  const musicRow = async () => {
+    let x = await sb.from('users').select('equipped_music, music_clip').eq('user_id', id).maybeSingle();
+    if (x.error) x = await sb.from('users').select('equipped_music').eq('user_id', id).maybeSingle();
+    return x;
+  };
+  const [main, m] = await Promise.all([
+    sb.from('users').select('user_id, username, balance, showcase, equipped_wallpaper, last_seen').eq('user_id', id).maybeSingle(),
+    musicRow().catch(() => null)
+  ]);
+  if (seq !== profSeq || !stack.includes('sProfile')) return;
+  const data = main && main.data;
+  if (!data) { toast('Не удалось загрузить профиль', 'error'); closeLayer('sProfile'); return; }
+  const kit = m && m.data && kitById(m.data.equipped_music) ? m.data.equipped_music : null;
+  const clip = kit && Array.isArray(m.data.music_clip) ? m.data.music_clip : null;
+  peerMusic.set(id, { kit, clip });
+  prof = { mine: false, id, name: data.username || 'Игрок', balance: data.balance, showcase: Array.isArray(data.showcase) ? data.showcase : [],
+    wall: data.equipped_wallpaper, online: data.last_seen && now() - Date.parse(data.last_seen) < 30000, music: kit, clip };
+  renderProfile();
+  const same = known && known.kit === kit && JSON.stringify(known.clip) === JSON.stringify(clip);
+  if (kit) { if (!music || music.current() !== kit || !same) playPeer(kit, clip); }
+  else if (music && known && known.kit) music.stop();
+}
+function playPeer(kit, clip) {
+  const start = m => { if (m && stack.includes('sProfile')) m.play(kit, { clip, volume: 0.8 }); };
+  if (music) start(music); else loadMusic().then(start);
 }
 const wallById = id => WALLPAPERS.find(w => w.id === id) || null;
+// свой цвет витрины: строго «#rrggbb» (так же проверяет сервер)
+const isHex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+function lightHex(h) {
+  const n = parseInt(h.slice(1), 16);
+  return 0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255) > 160;
+}
+const COLORS = ['#2440f0', '#ff4f9a', '#ffd23f', '#22b35e', '#8a4dff', '#ff6b2c', '#19c3e6', '#e4232b', '#0d0e1a', '#f4f1ea'];
 function showcaseCard(name, balance, sc, wallId, editable) {
   const wp = wallById(wallId);
-  const bg = wp ? `background-image:linear-gradient(rgba(10,14,60,.25),rgba(10,14,60,.6)),url('${esc(wp.image)}')` : '';
-  return `<div class="show" style="${bg}"><div class="who"><span class="ava">${esc(initial(name))}</span><div style="min-width:0"><b>${esc(name)}</b><small>${money(balance, false, true)}</small></div></div>
+  const hex = isHex(wallId) ? wallId : null;
+  const bg = wp ? `background-image:linear-gradient(rgba(10,14,60,.25),rgba(10,14,60,.6)),url('${esc(wp.image)}')` : hex ? `background:${hex}` : '';
+  return `<div class="show${hex && lightHex(hex) ? ' light' : ''}" style="${bg}"><div class="who"><span class="ava">${esc(initial(name))}</span><div style="min-width:0"><b>${esc(name)}</b><small>${money(balance, false, true)}</small></div></div>
     <div class="slots3">${[0, 1, 2].map(i => {
       const it = sc[i] && typeof sc[i] === 'object' ? sc[i] : null;
       if (it) return `<${editable ? 'button' : 'div'} class="sl r-${rar(it.rarity)}"${editable ? ` data-act="slotTap" data-i="${i}"` : ''} title="${esc(it.name)}"><img src="${esc(icon(it.icon))}" alt=""></${editable ? 'button' : 'div'}>`;
       return `<${editable ? 'button' : 'div'} class="sl empty"${editable ? ` data-act="slotTap" data-i="${i}"` : ''}>${editable ? '+' : ''}</${editable ? 'button' : 'div'}>`;
     }).join('')}</div></div>`;
 }
+// подкраска всей шторки профиля под цвет витрины
+function tintProfile(wallId) {
+  const el = $('#sProfile');
+  const hex = isHex(wallId) ? wallId : null;
+  el.classList.toggle('tint', !!hex);
+  if (hex) el.style.setProperty('--pc', hex); else el.style.removeProperty('--pc');
+}
+function previewColor(hex) {
+  if (!isHex(hex)) return;
+  const card = $('#profBody .show');
+  if (card) { card.style.background = hex; card.classList.toggle('light', lightHex(hex)); }
+  tintProfile(hex);
+}
 function renderProfile() {
   if (!prof) return;
   if (!prof.mine) {
+    if (prof.loading) {
+      tintProfile(null);
+      $('#profBody').innerHTML = '<div class="empty" style="padding:60px 0">Загружаем профиль…</div>';
+      return;
+    }
+    tintProfile(prof.wall);
     $('#profBody').innerHTML = showcaseCard(prof.name, prof.balance, prof.showcase, prof.wall, false) +
       (prof.music ? musicCard(prof.music) : '') +
       `<p class="note" style="margin:14px 0 0">${prof.online ? 'Сейчас в игре' : 'Сейчас не в игре'}</p>
@@ -1547,20 +1639,29 @@ function renderProfile() {
     paintMusic($('#profBody'));
     return;
   }
+  tintProfile(S.wall);
   const owned = WALLPAPERS.filter(w => S.walls.includes(w.id));
   const kits = MUSIC_KITS.filter(k => S.music.includes(k.id));
+  const myHex = isHex(S.wall) ? S.wall : null;
   $('#profBody').innerHTML = showcaseCard(S.username, S.balance, S.showcase, S.wall, true) +
+    (!MUSIC_KITS.length ? '' : S.musicOn ? musicCard(S.musicOn) : `<div class="mk empty"><div class="top">${MK_BADGE}<small>не выбрана</small></div><div class="side"><b>Поставьте трек — его услышат все, кто откроет ваш профиль</b></div></div>`) +
     `<div class="stats"><div><b>${esc(short(S.inventory.length))}</b><span>предметов</span></div><div><b>${esc(short(S.ton))}</b><span>PON</span></div><div><b>${esc(String(S.refCount))}</b><span>друзей</span></div></div>
     <span class="lab">Имя в игре</span>
     <div class="linkbox"><input class="field" id="nameIn" maxlength="${LIMITS.NAME_MAX_LENGTH}" value="${esc(S.username)}"><button class="btn sm" data-act="saveName" style="min-height:52px">Сохранить</button></div>
+    <span class="lab">Цвет витрины</span>
+    <div class="swatches">${COLORS.map(c => `<button class="sw${myHex === c ? ' on' : ''}" data-act="wallColor" data-c="${c}" style="background:${c}" aria-label="Цвет ${c}"></button>`).join('')}<label class="sw any${myHex && !COLORS.includes(myHex) ? ' on' : ''}" title="Любой цвет"><input type="color" id="colorIn" value="${myHex || '#2440f0'}" aria-label="Любой цвет"></label></div>
     <span class="lab">Фон витрины</span>
     <div class="wpchips"><button class="wpchip${S.wall ? '' : ' on'}" data-act="equip" data-id=""><i style="background:var(--blue2)"></i><span>Без фона</span></button>${owned.map(w => `<button class="wpchip${S.wall === w.id ? ' on' : ''}" data-act="equip" data-id="${esc(w.id)}"><i style="background-image:url('${esc(w.image)}')"></i><span>${esc(w.name)}</span></button>`).join('')}</div>
-    ${owned.length ? '' : '<p class="note" style="margin-top:8px">Фоны продаются в магазине.</p>'}
-    <span class="lab">Музыка в профиле</span>
-    ${S.musicOn ? musicCard(S.musicOn) : `<div class="mk empty"><div class="top">${MK_BADGE}<small>не выбрана</small></div><div class="side"><b>Поставьте трек — его услышат все, кто откроет ваш профиль</b></div></div>`}
-    <div class="wpchips mkchips" style="margin-top:12px"><button class="wpchip${S.musicOn ? '' : ' on'}" data-act="mkEquip" data-id=""><i style="background:var(--blue2)"></i><span>Без музыки</span></button>${kits.map(k => `<button class="wpchip${S.musicOn === k.id ? ' on' : ''}" data-act="mkEquip" data-id="${esc(k.id)}"><i data-cover="${esc(k.id)}"></i><span>${esc(k.name)}</span></button>`).join('')}<button class="wpchip" data-act="mkShop"><i style="background:var(--sun);display:grid;place-items:center;font:28px var(--disp)">+</i><span>Ещё треки</span></button></div>`;
+    ${owned.length ? '' : '<p class="note" style="margin-top:8px">Картинки для фона продаются в магазине.</p>'}
+    ${MUSIC_KITS.length ? `<span class="lab">Музыка в профиле</span>
+    <div class="wpchips mkchips"><button class="wpchip${S.musicOn ? '' : ' on'}" data-act="mkEquip" data-id=""><i style="background:var(--blue2)"></i><span>Без музыки</span></button>${kits.map(k => `<button class="wpchip${S.musicOn === k.id ? ' on' : ''}" data-act="mkEquip" data-id="${esc(k.id)}"><i data-cover="${esc(k.id)}"></i><span>${esc(k.name)}</span></button>`).join('')}<button class="wpchip" data-act="mkShop"><i style="background:var(--sun);display:grid;place-items:center;font:28px var(--disp)">+</i><span>Ещё треки</span></button></div>
+    ${S.musicOn ? trimHTML(S.musicOn) : ''}` : ''}`;
   paintMusic($('#profBody'));
+  bindTrim();
 }
+// «Любой цвет»: пока крутят палитру — только предпросмотр, сохраняем по отпусканию
+document.addEventListener('input', e => { if (e.target && e.target.id === 'colorIn') previewColor(e.target.value); });
+document.addEventListener('change', e => { if (e.target && e.target.id === 'colorIn' && isHex(e.target.value)) equip(e.target.value.toLowerCase()); });
 async function slotTap(i) {
   const it = S.showcase[i];
   if (it) {
@@ -1683,6 +1784,7 @@ function renderShop(reload = true) {
   renderKits();
 }
 function renderKits() {
+  $('#musicShop').hidden = !MUSIC_KITS.length;
   $('#kits').innerHTML = MUSIC_KITS.map(k => {
     const own = S.music.includes(k.id), on = S.musicOn === k.id;
     const st = on ? '<span class="t">Играет в профиле</span>' : own ? '<span class="t">Ваш · нажмите, чтобы поставить</span>' : `<span>${k.price ? money(k.price, false, true) : 'Бесплатно'}</span>`;
@@ -1730,7 +1832,7 @@ async function buyWall(id) {
 async function equip(id) {
   try {
     await api('equip_wallpaper', { id: id || null });
-    toast(id ? 'Фон надет' : 'Фон снят', 'info');
+    toast(isHex(id) ? 'Цвет витрины сохранён' : id ? 'Фон надет' : 'Фон снят', 'info');
   } catch (e) { toast(e.message, 'error'); }
   if (stack.includes('sProfile')) renderProfile();
 }
@@ -1771,10 +1873,10 @@ function paintMusic(root) {
       m.coverURL(id).then(url => { el.style.backgroundImage = `url(${url})`; });
     });
     root.querySelectorAll('[data-deck] .vinyl').forEach(v => {
-      const r = m.RECIPES[v.closest('[data-deck]').dataset.deck];
-      if (!r) return;
-      v.className = 'vinyl ' + r.vinyl.style;
-      v.style.setProperty('--vc', r.vinyl.color);
+      const k = kitById(v.closest('[data-deck]').dataset.deck);
+      if (!k) return;
+      v.className = 'vinyl ' + (k.vinyl || 'black');
+      v.style.setProperty('--vc', k.color);
     });
     syncMusic(m.current());
   });
@@ -1784,12 +1886,14 @@ function syncMusic(cur) {
   $$('[data-deck]').forEach(el => { if (!el.closest('[data-mk]')) el.classList.toggle('on', el.dataset.deck === cur); });
   $$('.play[data-id]').forEach(el => { if (!el.closest('[data-mk]')) el.classList.toggle('on', el.dataset.id === cur); });
   cancelAnimationFrame(eqRaf);
-  if (!cur) { $$('.eq i').forEach(i => { i.style.height = '12%'; }); return; }
+  if (!cur) { $$('.eq i').forEach(i => { i.style.height = '12%'; }); const ph = $('#ph'); if (ph) ph.style.opacity = 0; return; }
   const frame = () => {
     if (!music || !music.current()) return;
     const list = $$('[data-mk].on .eq i');
     const lv = music.levels(list.length || 9);
     list.forEach((i, n) => { i.style.height = Math.max(10, Math.min(100, lv[n] * 130)) + '%'; });
+    const ph = $('#ph');
+    if (ph) { const on = music.current() === TR.id; ph.style.opacity = on ? 1 : 0; if (on) ph.style.left = (music.position() / TR.dur * 100) + '%'; }
     eqRaf = requestAnimationFrame(frame);
   };
   eqRaf = requestAnimationFrame(frame);
@@ -1798,8 +1902,11 @@ async function mkPlay(id) {
   const m = music || await loadMusic();
   if (!m) { toast('Звук не поддерживается на этом устройстве', 'error'); return; }
   m.unlock();
-  // в магазине — превью на 25 секунд, в профиле — пока не закроют
-  m.toggle(id, { seconds: stack.includes('sMusic') ? 25 : 0 });
+  // в магазине — отрезок по умолчанию один раз; в профиле — выбранный кусок по кругу
+  if (stack.includes('sMusic')) { m.toggle(id, { loop: false }); return; }
+  const peer = prof && !prof.mine;
+  const clip = peer ? prof.clip : id === S.musicOn ? (TR.id === id ? [TR.s, TR.e] : S.musicClip) : null;
+  m.toggle(id, { clip });
 }
 function openKit(id) {
   const k = kitById(id);
@@ -1838,10 +1945,117 @@ async function equipKit(id) {
   if (stack.includes('sProfile')) renderProfile();
   if (tab === 'shop') renderKits();
 }
+// Выбор куска трека: окно до 30 секунд на волне, тянется за края или целиком
+const TR = { id: null, dur: 0, s: 0, e: 0, saved: null, peaks: null, grab: null };
+function clipFor(id, clip) {
+  const k = kitById(id);
+  if (!k) return null;
+  if (Array.isArray(clip) && clip.length === 2 && clip[0] >= 0 && clip[1] <= k.dur && clip[1] - clip[0] >= LIMITS.MUSIC_CLIP_MIN) return clip.slice();
+  return k.clip.slice();
+}
+const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+function trimHTML(id) {
+  const k = kitById(id);
+  if (!k) return '';
+  const saved = clipFor(id, S.musicClip);
+  if (TR.id !== id || !TR.saved || TR.saved.join() !== saved.join()) Object.assign(TR, { id, dur: k.dur, s: saved[0], e: saved[1], saved, peaks: TR.id === id ? TR.peaks : null });
+  return `<span class="lab">Какой кусок играет</span>
+    <div class="trim" id="trim">
+      <div class="wave" id="wave"><canvas></canvas><div class="win" id="win"><i class="h l" data-h="l"></i><i class="h r" data-h="r"></i></div><b class="ph" id="ph"></b></div>
+      <div class="tinfo"><button class="play" data-act="mkPlay" data-id="${esc(id)}" aria-label="Слушать кусок">${PLAY_ICO}</button>
+        <div><b id="trimTxt"></b><small id="trimLen"></small></div></div>
+      <div class="tbtns"><button class="btn sm" data-act="mkTrimReset">Самое громкое</button>
+        <button class="btn sm pink" data-act="mkTrimSave" id="trimSave">Сохранить</button></div>
+      <p class="note" style="margin:10px 0 0">Тяните рамку или её края. Кусок — до ${LIMITS.MUSIC_CLIP_MAX} секунд, его услышат все, кто откроет ваш профиль.</p>
+    </div>`;
+}
+function drawTrim() {
+  const wave = $('#wave');
+  if (!wave || !TR.id) return;
+  const c = wave.querySelector('canvas'), dpr = Math.min(2, window.devicePixelRatio || 1);
+  const W = wave.clientWidth, H = wave.clientHeight;
+  if (c.width !== Math.round(W * dpr)) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  const g = c.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.clearRect(0, 0, W, H);
+  const n = Math.max(20, Math.floor(W / 4)), bw = W / n;
+  for (let i = 0; i < n; i++) {
+    const p = TR.peaks ? TR.peaks[Math.floor(i / n * TR.peaks.length)] / 100 : 0.25 + 0.2 * Math.abs(Math.sin(i * 0.7));
+    const h = Math.max(3, p * (H - 14));
+    const t = (i + 0.5) / n * TR.dur;
+    g.fillStyle = t >= TR.s && t <= TR.e ? '#FFD23F' : 'rgba(255,255,255,.28)';
+    g.fillRect(i * bw + 0.8, (H - h) / 2, Math.max(1.5, bw - 1.6), h);
+  }
+}
+function updateTrim(redraw = true) {
+  const win = $('#win');
+  if (!win) return;
+  win.style.left = (TR.s / TR.dur * 100) + '%';
+  win.style.width = ((TR.e - TR.s) / TR.dur * 100) + '%';
+  $('#trimTxt').textContent = `${mmss(TR.s)} – ${mmss(TR.e)}`;
+  $('#trimLen').textContent = `${(TR.e - TR.s).toFixed(1).replace('.', ',')} с из ${LIMITS.MUSIC_CLIP_MAX}`;
+  const dirty = !TR.saved || Math.abs(TR.saved[0] - TR.s) > 0.05 || Math.abs(TR.saved[1] - TR.e) > 0.05;
+  $('#trimSave').disabled = !dirty;
+  $('#trimSave').textContent = dirty ? 'Сохранить' : 'Сохранено';
+  if (redraw) drawTrim();
+  if (music && music.current() === TR.id) music.setRange(TR.s, TR.e);
+}
+function bindTrim() {
+  const wave = $('#wave');
+  if (!wave) return;
+  updateTrim();
+  loadMusic().then(m => m && m.peaks(TR.id).then(p => { if (p && $('#wave')) { TR.peaks = p; drawTrim(); } }));
+  const at = e => { const r = wave.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * TR.dur; };
+  const r1 = x => Math.round(x * 10) / 10;
+  wave.addEventListener('pointerdown', e => {
+    const x = at(e), h = e.target.dataset && e.target.dataset.h;
+    let mode = h || (x >= TR.s && x <= TR.e ? 'move' : 'jump');
+    if (mode === 'jump') {
+      // нажали мимо рамки — переносим её туда
+      const len = TR.e - TR.s;
+      TR.s = r1(Math.max(0, Math.min(TR.dur - len, x - len / 2))); TR.e = r1(Math.min(TR.dur, TR.s + len));
+      mode = 'move';
+      updateTrim();
+    }
+    TR.grab = { mode, x0: x, s0: TR.s, e0: TR.e };
+    wave.classList.add('drag');
+    try { wave.setPointerCapture(e.pointerId); } catch (_) { }
+    e.preventDefault();
+  });
+  wave.addEventListener('pointermove', e => {
+    const G = TR.grab;
+    if (!G) return;
+    const dx = at(e) - G.x0, MAX = LIMITS.MUSIC_CLIP_MAX, MIN = LIMITS.MUSIC_CLIP_MIN;
+    if (G.mode === 'l') { TR.s = r1(Math.max(Math.max(0, G.e0 - MAX), Math.min(G.e0 - MIN, G.s0 + dx))); TR.e = G.e0; }
+    else if (G.mode === 'r') { TR.e = r1(Math.min(Math.min(TR.dur, G.s0 + MAX), Math.max(G.s0 + MIN, G.e0 + dx))); TR.s = G.s0; }
+    else { const len = G.e0 - G.s0; TR.s = r1(Math.max(0, Math.min(TR.dur - len, G.s0 + dx))); TR.e = Math.min(TR.dur, r1(TR.s + len)); }
+    updateTrim();
+  });
+  const end = () => { TR.grab = null; wave.classList.remove('drag'); };
+  wave.addEventListener('pointerup', end);
+  wave.addEventListener('pointercancel', end);
+}
+async function saveTrim() {
+  const at = [TR.s, TR.e];
+  try {
+    await api('set_music_clip', { start: at[0], end: at[1] });
+    TR.saved = clipFor(TR.id, S.musicClip);
+    toast('Кусок сохранён — его услышат гости профиля', 'info');
+  } catch (e) { toast(e.message, 'error'); }
+  updateTrim(false);
+}
+function resetTrim() {
+  const k = kitById(TR.id);
+  if (!k) return;
+  [TR.s, TR.e] = k.clip;
+  updateTrim();
+}
+window.addEventListener('resize', () => { if ($('#wave')) drawTrim(); });
+
 // MVP-музыка: на легендарке или эпике играет ваш трек (как в CS2)
 function playMvp() {
   if (!S.musicOn || !music) return false;
-  return music.play(S.musicOn, { fromBar: 4, seconds: 9, volume: 0.75 });
+  return music.play(S.musicOn, { clip: S.musicClip, loop: false, seconds: 9, volume: 0.75 });
 }
 onClose.sProfile = () => { if (music && !stack.includes('sMusic')) music.stop(); };
 onClose.sMusic = () => { if (music) music.stop(); };
@@ -2073,6 +2287,9 @@ const A = {
     try { await api('set_name', { name }); toast('Имя сохранено'); renderProfile(); } catch (e) { toast(e.message, 'error'); }
   },
   equip: el => equip(el.dataset.id),
+  wallColor: el => equip(el.dataset.c),
+  mkTrimSave: () => saveTrim(),
+  mkTrimReset: () => resetTrim(),
   daily: () => { renderDaily(); openLayer('sDaily'); },
   claim: () => claimDaily(),
   promo: () => { $('#promoRes').textContent = ''; openLayer('sPromo'); },
@@ -2104,7 +2321,7 @@ document.addEventListener('click', e => {
   if (!fn) return;
   audio();
   // разблокировать звук музыки можно только внутри нажатия
-  if (music && (S.musicOn || el.dataset.act.startsWith('mk'))) music.unlock();
+  if (music && (S.musicOn || el.dataset.act.startsWith('mk') || el.dataset.act === 'user')) music.unlock();
   fn(el, e);
 });
 $('#promoIn').addEventListener('keydown', e => { if (e.key === 'Enter') redeem(); });

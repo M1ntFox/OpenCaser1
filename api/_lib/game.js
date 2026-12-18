@@ -35,6 +35,18 @@ for (const [caseKey, c] of Object.entries(casesData)) {
 const WALLPAPER_BY_ID = new Map(WALLPAPERS.map(w => [w.id, w]));
 const MUSIC_BY_ID = new Map(MUSIC_KITS.map(k => [k.id, k]));
 const FREE_MUSIC = MUSIC_KITS.filter(k => k.price === 0).map(k => k.id);
+// Отрезок трека [начало, конец] в секундах: внутри трека, от MUSIC_CLIP_MIN до MUSIC_CLIP_MAX
+function validClip(kitId, v) {
+  const kit = MUSIC_BY_ID.get(kitId);
+  if (!kit || !Array.isArray(v) || v.length !== 2) return null;
+  const s = Math.round(Number(v[0]) * 10) / 10, e = Math.round(Number(v[1]) * 10) / 10;
+  if (!Number.isFinite(s) || !Number.isFinite(e) || s < 0 || e > kit.dur) return null;
+  const len = Math.round((e - s) * 10) / 10;
+  if (len < LIMITS.MUSIC_CLIP_MIN || len > LIMITS.MUSIC_CLIP_MAX) return null;
+  return [s, e];
+}
+// Свой цвет витрины хранится там же, где фон: строго «#rrggbb»
+const HEX_RE = /^#[0-9a-f]{6}$/;
 const RARITIES = new Set(['common', 'uncommon', 'rare', 'epic', 'legendary']);
 const UID_RE = /^[A-Za-z0-9_-]{6,64}$/;
 const ICON_RE = /^\.?\/images\/[A-Za-z0-9_\-/]+\.(png|gif|svg|jpe?g|webp)$/;
@@ -171,9 +183,8 @@ function readState(row) {
   const showcase = [0, 1, 2].map(i => (rawShowcase[i] ? normalizeItem(rawShowcase[i], seen, nftIds) : null));
 
   const purchasedWallpapers = [...new Set(stringArray(row.purchased_wallpapers).filter(id => WALLPAPER_BY_ID.has(id)))];
-  const equippedWallpaper = typeof row.equipped_wallpaper === 'string' && purchasedWallpapers.includes(row.equipped_wallpaper)
-    ? row.equipped_wallpaper
-    : null;
+  const ew = typeof row.equipped_wallpaper === 'string' ? row.equipped_wallpaper : null;
+  const equippedWallpaper = ew && (purchasedWallpapers.includes(ew) || HEX_RE.test(ew)) ? ew : null;
 
   // Музыка: бесплатные наборы есть у всех; колонок может не быть, пока не запущен SQL
   const musicReady = hasOwn(row, 'music_kits');
@@ -181,12 +192,16 @@ function readState(row) {
   const equippedMusic = typeof row.equipped_music === 'string' && musicKits.includes(row.equipped_music)
     ? row.equipped_music
     : null;
+  const clipReady = hasOwn(row, 'music_clip');
+  const musicClip = validClip(equippedMusic, row.music_clip);
 
   return {
     username: cleanName(row.username) || 'Игрок',
     musicReady,
     musicKits,
     equippedMusic,
+    clipReady,
+    musicClip,
     // Листики (осенний ивент) отменены: остаток и реферальные начисления,
     // которые база ещё кладёт в autumn_leaves, переводятся в звёзды 1:1
     balance: toInt(row.balance) + toInt(row.autumn_leaves),
@@ -226,7 +241,8 @@ function statePatch(st) {
     ...(st.musicReady ? {
       music_kits: st.musicKits.filter(id => !FREE_MUSIC.includes(id)),
       equipped_music: st.equippedMusic
-    } : {})
+    } : {}),
+    ...(st.clipReady ? { music_clip: st.musicClip } : {})
   };
 }
 
@@ -251,6 +267,7 @@ function publicState(st, userId, now) {
     equippedWallpaper: st.equippedWallpaper,
     musicKits: st.musicKits,
     equippedMusic: st.equippedMusic,
+    musicClip: st.musicClip,
     referralsCount: st.referralsCount,
     referralsEarnings: st.referralsEarnings,
     serverTime: now
@@ -655,9 +672,12 @@ const actions = {
   },
 
   async equip_wallpaper(ctx, params) {
-    const id = params.id === null || params.id === undefined || params.id === 'default' ? null : params.id;
+    let id = params.id === null || params.id === undefined || params.id === 'default' ? null : params.id;
+    if (typeof id === 'string' && /^#[0-9a-f]{6}$/i.test(id)) id = id.toLowerCase();
     return mutate(ctx, (st) => {
-      if (id !== null && !st.purchasedWallpapers.includes(id)) throw new GameError('not_owned', 'Сначала купите этот фон');
+      if (id !== null && !(typeof id === 'string' && (HEX_RE.test(id) || st.purchasedWallpapers.includes(id)))) {
+        throw new GameError('not_owned', 'Сначала купите этот фон');
+      }
       st.equippedWallpaper = id;
       return {};
     });
@@ -673,6 +693,7 @@ const actions = {
       st.balance -= kit.price;
       st.musicKits.push(kit.id);
       st.equippedMusic = kit.id;
+      st.musicClip = null;
       return {};
     });
   },
@@ -682,7 +703,21 @@ const actions = {
     return mutate(ctx, (st) => {
       if (!st.musicReady) throw new GameError('not_ready', 'Музыка скоро появится', 503);
       if (id !== null && !st.musicKits.includes(id)) throw new GameError('not_owned', 'Сначала купите этот набор');
+      if (st.equippedMusic !== id) st.musicClip = null;
       st.equippedMusic = id;
+      return {};
+    });
+  },
+
+  // какой кусок трека слышат гости профиля (null — отрезок по умолчанию)
+  async set_music_clip(ctx, params) {
+    return mutate(ctx, (st) => {
+      if (!st.clipReady) throw new GameError('not_ready', 'Выбор отрезка скоро появится', 503);
+      if (!st.equippedMusic) throw new GameError('bad_request', 'Сначала поставьте трек в профиль');
+      if (params.clip === null) { st.musicClip = null; return {}; }
+      const clip = validClip(st.equippedMusic, [params.start, params.end]);
+      if (!clip) throw new GameError('bad_request', `Отрезок — от ${LIMITS.MUSIC_CLIP_MIN} до ${LIMITS.MUSIC_CLIP_MAX} секунд внутри трека`);
+      st.musicClip = clip;
       return {};
     });
   },

@@ -1,0 +1,202 @@
+[
+  {
+    "file": "5opka - Баленсиаги.mp3",
+    "id": "5opka-balensiagi",
+    "name": "Баленсиаги",
+    "artist": "5opka",
+    "genre": "Рэп",
+    "price": 0,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "5opka - Вампир.mp3",
+    "id": "5opka-vampir",
+    "name": "Вампир",
+    "artist": "5opka",
+    "genre": "Рэп",
+    "price": 50000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "5opka, MellSher - Городские.mp3",
+    "id": "5opka-mellsher-gorodskie",
+    "name": "Городские",
+    "artist": "5opka, MellSher",
+    "genre": "Рэп",
+    "price": 100000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "5opka, MellSher - Клубим.mp3",
+    "id": "5opka-mellsher-klubim",
+    "name": "Клубим",
+    "artist": "5opka, MellSher",
+    "genre": "Рэп",
+    "price": 150000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "5opka, MellSher - Ozempic ASS.mp3",
+    "id": "5opka-mellsher-ozempic-ass",
+    "name": "Ozempic ASS",
+    "artist": "5opka, MellSher",
+    "genre": "Рэп",
+    "price": 200000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Baby Cute, OG Buda - shock.mp3",
+    "id": "baby-cute-og-buda-shock",
+    "name": "shock",
+    "artist": "Baby Cute, OG Buda",
+    "genre": "Рэп",
+    "price": 300000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Big Russian Boss, SQWOZ BAB - Кайфариат.mp3",
+    "id": "big-russian-boss-sqwoz-bab-kayfariat",
+    "name": "Кайфариат",
+    "artist": "Big Russian Boss, SQWOZ BAB",
+    "genre": "Рэп",
+    "price": 400000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Body Head Bangerz, Roy Jones Jr., Mr. Magic, Trouble - Can't Be Touched.mp3",
+    "id": "body-head-bangerz-roy-jones-jr-mr-magic",
+    "name": "Can't Be Touched",
+    "artist": "Body Head Bangerz, Roy Jones Jr., Mr. Magic, Trouble",
+    "genre": "Рэп",
+    "price": 500000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "dabbackwood - Глаз императора.mp3",
+    "id": "dabbackwood-glaz-imperatora",
+    "name": "Глаз императора",
+    "artist": "dabbackwood",
+    "genre": "Рэп",
+    "price": 700000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "GENSYXA - ЧЗБ.mp3",
+    "id": "gensyxa-chzb",
+    "name": "ЧЗБ",
+    "artist": "GENSYXA",
+    "genre": "Поп",
+    "price": 1000000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "GORILLA GLU, LIL NAKU - БАРМАЛЕЙ prod. by Spidagi.mp3",
+    "id": "gorilla-glu-lil-naku-barmaley",
+    "name": "БАРМАЛЕЙ",
+    "artist": "GORILLA GLU, LIL NAKU",
+    "genre": "Рэп",
+    "price": 1500000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "INSTASAMKA - И ЧТОЭ.mp3",
+    "id": "instasamka-i-chtoe",
+    "name": "И ЧТОЭ",
+    "artist": "INSTASAMKA",
+    "genre": "Рэп",
+    "price": 2000000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Kai Angel - andy warhol.mp3",
+    "id": "kai-angel-andy-warhol",
+    "name": "andy warhol",
+    "artist": "Kai Angel",
+    "genre": "Рэп",
+    "price": 2500000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "MellSher, 5opka - Гуманитарие.mp3",
+    "id": "mellsher-5opka-gumanitarie",
+    "name": "Гуманитарие",
+    "artist": "MellSher, 5opka",
+    "genre": "Рэп",
+    "price": 3000000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Migos - Open It Up.mp3",
+    "id": "migos-open-it-up",
+    "name": "Open It Up",
+    "artist": "Migos",
+    "genre": "Рэп",
+    "price": 4000000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "NEXTIME - СВЕТЛАНА!.mp3",
+    "id": "nextime-svetlana",
+    "name": "СВЕТЛАНА!",
+    "artist": "NEXTIME",
+    "genre": "Рэп",
+    "price": 5000000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Oxxxymiron - 1.Kla$.mp3",
+    "id": "oxxxymiron-1-kla",
+    "name": "1.Kla$",
+    "artist": "Oxxxymiron",
+    "genre": "Рэп",
+    "price": 6000000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Sabaton - The Attack Of The Dead Men.mp3",
+    "id": "sabaton-the-attack-of-the-dead-men",
+    "name": "The Attack Of The Dead Men",
+    "artist": "Sabaton",
+    "genre": "Метал",
+    "price": 8000000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "SQWOZ BAB - TOKYO.mp3",
+    "id": "sqwoz-bab-tokyo",
+    "name": "TOKYO",
+    "artist": "SQWOZ BAB",
+    "genre": "Рэп",
+    "price": 10000000,
+    "color": null,
+    "vinyl": "black"
+  },
+  {
+    "file": "Voskresenskii - Франсе.mp3",
+    "id": "voskresenskii-franse",
+    "name": "Франсе",
+    "artist": "Voskresenskii",
+    "genre": "Рэп",
+    "price": 15000000,
+    "color": null,
+    "vinyl": "black"
+  }
+]

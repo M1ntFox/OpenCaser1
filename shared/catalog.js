@@ -359,16 +359,30 @@
 
   // Музыкальные наборы для профиля (как music kit в CS2). Треки свои:
   // синтезируются в браузере (shared/music.js), файлов и чужих песен нет.
+  // <music-kits> собирается tools/music-build.mjs из папки music_kits/ — руками не править
   const MUSIC_KITS = [
-    { id: 'theme', name: 'Case Battle', artist: 'OpenCaser', genre: 'Синти-поп', price: 0 },
-    { id: 'podyezd', name: 'Подъезд, 3 этаж', artist: 'Тихий Сосед', genre: 'Лоу-фай', price: 150000 },
-    { id: 'chip', name: '8 бит в кармане', artist: 'Тетрис Петрович', genre: 'Чиптюн', price: 300000 },
-    { id: 'mkad', name: 'Ночной МКАД', artist: 'Neon Бабушка', genre: 'Синтвейв', price: 600000 },
-    { id: 'phonk', name: 'Дрифт на девятке', artist: 'KOBRA 808', genre: 'Фонк', price: 1200000 },
-    { id: 'trap', name: 'Кейс за кейсом', artist: 'Lil Звёздочка', genre: 'Трэп', price: 2500000 },
-    { id: 'metro', name: 'Метро до утра', artist: 'Сабвуфер', genre: 'Драм-н-бейс', price: 5000000 },
-    { id: 'jackpot', name: 'Джекпот', artist: 'Однорукий Бандит', genre: 'Хаус', price: 12000000 }
+    {"id":"5opka-balensiagi","name":"Баленсиаги","artist":"5opka","genre":"Рэп","price":0,"dur":130.1,"clip":[89,119],"cover":true,"color":"#e5b5e6","vinyl":"black"},
+    {"id":"5opka-vampir","name":"Вампир","artist":"5opka","genre":"Рэп","price":50000,"dur":129.4,"clip":[98,128],"cover":true,"color":"#e5b5e6","vinyl":"black"},
+    {"id":"5opka-mellsher-gorodskie","name":"Городские","artist":"5opka, MellSher","genre":"Рэп","price":100000,"dur":153.1,"clip":[122,152],"cover":true,"color":"#e6c38f","vinyl":"black"},
+    {"id":"5opka-mellsher-klubim","name":"Клубим","artist":"5opka, MellSher","genre":"Рэп","price":150000,"dur":130.4,"clip":[17,47],"cover":true,"color":"#e6c38f","vinyl":"black"},
+    {"id":"5opka-mellsher-ozempic-ass","name":"Ozempic ASS","artist":"5opka, MellSher","genre":"Рэп","price":200000,"dur":134.5,"clip":[39,69],"cover":true,"color":"#440004","vinyl":"black"},
+    {"id":"baby-cute-og-buda-shock","name":"shock","artist":"Baby Cute, OG Buda","genre":"Рэп","price":300000,"dur":144.6,"clip":[26,56],"cover":true,"color":"#9a6756","vinyl":"black"},
+    {"id":"big-russian-boss-sqwoz-bab-kayfariat","name":"Кайфариат","artist":"Big Russian Boss, SQWOZ BAB","genre":"Рэп","price":400000,"dur":186.2,"clip":[84,114],"cover":true,"color":"#e0e6d9","vinyl":"black"},
+    {"id":"body-head-bangerz-roy-jones-jr-mr-magic","name":"Can't Be Touched","artist":"Body Head Bangerz, Roy Jones Jr., Mr. Magic, Trouble","genre":"Рэп","price":500000,"dur":214.5,"clip":[122,152],"cover":true,"color":"#8f8b96","vinyl":"black"},
+    {"id":"dabbackwood-glaz-imperatora","name":"Глаз императора","artist":"dabbackwood","genre":"Рэп","price":700000,"dur":82.3,"clip":[7,37],"cover":true,"color":"#d76ce6","vinyl":"black"},
+    {"id":"gensyxa-chzb","name":"ЧЗБ","artist":"GENSYXA","genre":"Поп","price":1000000,"dur":99.6,"clip":[19,49],"cover":true,"color":"#e6d1b5","vinyl":"black"},
+    {"id":"gorilla-glu-lil-naku-barmaley","name":"БАРМАЛЕЙ","artist":"GORILLA GLU, LIL NAKU","genre":"Рэп","price":1500000,"dur":168.3,"clip":[91,121],"cover":true,"color":"#e6b7a8","vinyl":"black"},
+    {"id":"instasamka-i-chtoe","name":"И ЧТОЭ","artist":"INSTASAMKA","genre":"Рэп","price":2000000,"dur":114.5,"clip":[46,76],"cover":true,"color":"#e62b29","vinyl":"black"},
+    {"id":"kai-angel-andy-warhol","name":"andy warhol","artist":"Kai Angel","genre":"Рэп","price":2500000,"dur":176.7,"clip":[142,172],"cover":true,"color":"#3292e6","vinyl":"black"},
+    {"id":"mellsher-5opka-gumanitarie","name":"Гуманитарие","artist":"MellSher, 5opka","genre":"Рэп","price":3000000,"dur":116.3,"clip":[18,48],"cover":true,"color":"#e6d9dc","vinyl":"black"},
+    {"id":"migos-open-it-up","name":"Open It Up","artist":"Migos","genre":"Рэп","price":4000000,"dur":245.9,"clip":[138,168],"cover":true,"color":"#e66d74","vinyl":"black"},
+    {"id":"nextime-svetlana","name":"СВЕТЛАНА!","artist":"NEXTIME","genre":"Рэп","price":5000000,"dur":96.1,"clip":[64,94],"cover":true,"color":"#ae9379","vinyl":"black"},
+    {"id":"oxxxymiron-1-kla","name":"1.Kla$","artist":"Oxxxymiron","genre":"Рэп","price":6000000,"dur":121.6,"clip":[26,56],"cover":true,"color":"#b2655f","vinyl":"black"},
+    {"id":"sabaton-the-attack-of-the-dead-men","name":"The Attack Of The Dead Men","artist":"Sabaton","genre":"Метал","price":8000000,"dur":235.8,"clip":[200,230],"cover":true,"color":"#e6c399","vinyl":"black"},
+    {"id":"sqwoz-bab-tokyo","name":"TOKYO","artist":"SQWOZ BAB","genre":"Рэп","price":10000000,"dur":160.9,"clip":[119,149],"cover":true,"color":"#e67f8e","vinyl":"black"},
+    {"id":"voskresenskii-franse","name":"Франсе","artist":"Voskresenskii","genre":"Рэп","price":15000000,"dur":113.8,"clip":[56,86],"cover":true,"color":"#5de668","vinyl":"black"}
   ];
+  // </music-kits>
 
   const dailyRewards = [
     { day: 1, type: 'stars', amount: 50000, label: '50,000 ⭐' },
@@ -404,6 +418,8 @@
   const LIMITS = {
     CASE_OPEN_COOLDOWN_MS: 1500,      // платные кейсы: не чаще раза в 1.5 c (они и так в минус, ферма не выйдет)
     FREE_CASE_COOLDOWN_MS: 4500,      // бесплатный «Бомж» — не чаще раза в 4.5 c
+    MUSIC_CLIP_MAX: 30,               // отрезок трека в профиле — не длиннее 30 c
+    MUSIC_CLIP_MIN: 3,                // и не короче 3 c
     MAX_CASES_PER_OPEN: 5,
     FREE_CASE_MAX_QTY: 1,                   // бесплатный кейс — только по одному, иначе это ферма
     REFERRAL_WELCOME_STARS: 10000,          // новичку, пришедшему по ссылке друга
