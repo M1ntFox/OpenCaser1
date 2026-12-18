@@ -604,6 +604,104 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
+
+/* ---------- Уровень ---------- */
+.avw{position:relative;flex:none}
+.lvb{position:absolute;right:-7px;bottom:-6px;min-width:22px;padding:2px 5px;border-radius:999px;background:var(--pink);color:#fff;border:2px solid var(--ink);font:11px/1.1 var(--disp);text-align:center}
+.lvp{display:inline-flex;align-items:center;margin-left:8px;padding:3px 7px;border-radius:999px;background:var(--sun);color:var(--ink);border:2px solid var(--ink);font:11px/1 var(--disp);white-space:nowrap}
+.meter.dark{background:var(--mist);border:2px solid var(--ink);height:12px;margin:6px 0 4px}
+.meter.dark i{background:var(--pink)}
+/* ---------- Задания дня ---------- */
+.qcard{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 12px;width:100%;margin-top:18px;text-align:left;
+  background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:18px;box-shadow:var(--sh);padding:12px 14px}
+.qcard:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shc)}
+.qcard .qic{font-size:30px;line-height:1}
+.qcard .qtx b{display:block;font:17px/1.1 var(--disp)}
+.qcard .qtx small{display:block;margin-top:3px;font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qcard.ready .qtx small{color:var(--pink)}
+.qcard .qdots{display:flex;gap:5px}
+.qcard .qdots i{width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:var(--mist)}
+.qcard .qdots i.on{background:var(--ok)}
+.qcard .qlv{grid-column:1/-1;display:flex;align-items:center;gap:10px}
+.qcard .qlv .lvp{margin:0}
+.qcard .qlv .meter{flex:1;margin:0;height:10px}
+.qcard .flag{display:none;position:absolute;top:-9px;right:-8px;background:var(--pink);border:2.5px solid var(--ink);border-radius:999px;width:22px;height:22px}
+.qcard.ready .flag{display:block}
+.lvbox{display:flex;align-items:center;gap:14px;background:var(--sun);border:2.5px solid var(--ink);border-radius:18px;padding:12px 14px;margin:8px 0 10px;box-shadow:0 3px 0 var(--ink)}
+.lvbig{flex:none;display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--pink);color:#fff;border:2.5px solid var(--ink);font:24px/1 var(--disp)}
+.lvbox b{font:19px/1.1 var(--disp)}
+.lvbox small{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:13px;font-weight:700}
+.lvbox .meter.dark{background:#fff}
+.qhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-top:6px}
+.qhead span{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+.qlist{display:grid;gap:8px;margin-top:8px}
+.qrow{display:flex;align-items:center;gap:12px;border:2.5px solid var(--ink);border-radius:15px;padding:10px 12px;background:#fff}
+.qrow.got{background:var(--mist)}
+.qrow .qi{flex:none;font-size:24px;width:30px;text-align:center}
+.qrow .qt{flex:1;min-width:0}
+.qrow .qt b{display:block;font-weight:800;font-size:15px;line-height:1.2}
+.qrow .qt small{font-size:12px;font-weight:700;color:var(--muted)}
+.qrow .qt .meter{display:block;height:10px;margin:6px 0 3px}
+.qhead h3{font-size:21px!important;white-space:nowrap}
+.qrow .btn{flex:none;min-width:92px}
+.qrow .qok{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--ok);color:#fff;border:2px solid var(--ink);font:18px/1 var(--disp)}
+.qrow.bonus{background:#FFF6D6}
+/* ---------- Реакции ---------- */
+.reacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.rx{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border-radius:14px;background:#fff;color:var(--ink);border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--shc);font:15px/1 var(--disp)}
+.rx i{font-style:normal;font-size:20px}
+button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
+.rx.on{background:var(--sun)}
+.rx.on i{animation:bpop .4s cubic-bezier(.3,.8,.3,1.3)}
+.lrow .lk{flex:none;font:15px/1 var(--disp);display:flex;align-items:center;gap:4px}
+/* ---------- Кейс-баттл ---------- */
+.bkind{margin:10px 0 0}
+.cbhero{background:var(--blue)}
+.cbhero .cbfan{position:absolute;right:2%;top:12px;width:40%;max-width:190px;height:128px;pointer-events:none}
+.cbhero .cbfan img{position:absolute;width:62%;filter:drop-shadow(0 5px 0 rgba(0,0,0,.35))}
+.cbhero .cbfan img:nth-child(1){left:-4%;top:22px;transform:rotate(-12deg)}
+.cbhero .cbfan img:nth-child(2){left:40%;top:30px;transform:rotate(10deg)}
+.cbhero .cbfan img:nth-child(3){left:16%;top:-4px;width:70%}
+.cbrow{flex-wrap:wrap}
+.cbstrip{display:flex;gap:4px;width:100%;padding-left:52px}
+.cbstrip img{width:34px;height:34px;object-fit:contain}
+.cbstrip.big{padding:0;flex-wrap:wrap;gap:6px}
+.cbstrip.big img{width:46px;height:46px}
+.cbinfo{display:flex;align-items:center;gap:12px;background:var(--bg2);border:2.5px solid var(--ink);border-radius:18px;padding:10px 12px;margin-bottom:12px}
+.cbinfo .cbstrip{flex:1}
+.cbcost{flex:none;text-align:right}
+.cbcost span{display:block;font-size:12px;font-weight:700;opacity:.75}
+.cbcost .money,.cbcost b{font:17px/1.1 var(--disp)}
+.cbcols{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;align-items:start;max-width:calc(var(--n) * 150px);margin:0 auto}
+.cbcol{background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:15px;padding:6px;display:grid;gap:6px;box-shadow:0 3px 0 var(--shc);transition:opacity .3s,transform .3s}
+.cbcol.wait{background:rgba(255,255,255,.12);border-style:dashed;border-color:rgba(255,255,255,.6);color:#fff;box-shadow:none}
+.cbcol.lead{box-shadow:0 0 0 3px var(--sun),0 3px 0 var(--shc)}
+.cbcol.win{background:#FFF6D6;box-shadow:0 0 0 3px var(--sun),0 3px 0 var(--shc);transform:translateY(-3px)}
+.cbcol.dim{opacity:.5}
+.cbhead{display:grid;justify-items:center;gap:3px;text-align:center;padding:2px 0}
+.cbhead .ava{width:34px;height:34px;font-size:15px;border-radius:10px}
+.cbhead b{display:block;max-width:100%;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbsum{font:14px/1 var(--disp)}
+.cbcol.win .cbhead b::before{content:'👑 '}
+.cbcell{position:relative;aspect-ratio:1;border-radius:11px;background:var(--mist);display:grid;place-items:center;overflow:hidden}
+.cbcell::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--rc,transparent)}
+.cbcell img{width:62%;height:62%;object-fit:contain;margin-top:-10px}
+.cbcell img.cs{width:78%;height:78%;margin:0;opacity:.45;filter:grayscale(.6)}
+.cbcell .pr{position:absolute;left:0;right:0;bottom:7px;font:10px/1 var(--disp);text-align:center}
+.cbcell.spin img.cs{opacity:1;filter:none;animation:cbshake .12s linear infinite}
+.cbcell.pop img{animation:bpop .45s cubic-bezier(.3,.8,.3,1.3)}
+@keyframes cbshake{0%{transform:rotate(-7deg) scale(1.05)}50%{transform:rotate(7deg) scale(1.05)}100%{transform:rotate(-7deg) scale(1.05)}}
+.cbsel{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px}
+.cbpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:300px;overflow-y:auto;padding:2px 2px 6px}
+.cbc{position:relative;display:grid;justify-items:center;gap:2px;padding:6px 4px;border-radius:13px;background:var(--mist);color:var(--ink);border:2px solid var(--ink);text-align:center}
+.cbc img{width:52px;height:52px;object-fit:contain}
+.cbc b{font-size:12px;font-weight:800;line-height:1.1;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cbc span{font:12px/1 var(--disp)}
+.cbc:disabled{opacity:.45}
+.cbsel .cbc{width:62px;background:#fff}
+.cbsel .cbc img{width:40px;height:40px}
+.cbsel .cbc i{position:absolute;top:-8px;right:-7px;width:20px;height:20px;border-radius:50%;background:var(--bad);color:#fff;border:2px solid var(--ink);font:12px/16px var(--disp);font-style:normal}
+.cbsel .ph{display:grid;place-items:center;width:62px;min-height:68px;border-style:dashed;background:none;color:var(--muted);font:22px/1 var(--disp)}
 </style>
 </head>
 <body>
@@ -626,7 +724,7 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 <!-- Шапка -->
 <header class="top">
   <button class="me" data-act="profile" aria-label="Мой профиль">
-    <span class="ava" id="ava">?</span>
+    <span class="avw"><span class="ava" id="ava">?</span><span class="lvb" id="lvB" hidden></span></span>
     <span><b id="meName">Игрок</b><small>Мой профиль</small></span>
   </button>
   <div class="wallet">
@@ -643,6 +741,7 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
       <button class="perk" data-act="promo"><img src="./images/logos/promo.png" alt=""><b>Промокод</b><span>Ввести</span></button>
       <button class="perk" data-act="friends"><img src="./images/logos/friends.png" alt=""><b>Друзья</b><span id="perkFriendsT">Бонус</span></button>
     </div>
+    <button class="qcard" data-act="quests" id="qCard" hidden></button>
     <button class="hero" data-act="case" data-k="bomj">
       <div>
         <h3>Кейс «Бомж»</h3>
@@ -683,6 +782,11 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 
   <!-- Битвы на картах -->
   <section class="scr" id="scr-battle">
+    <div class="seg bkind" id="bKind">
+      <button data-act="bKind" data-k="cards" class="on">Битва на картах</button>
+      <button data-act="bKind" data-k="cases">Кейс-баттл</button>
+    </div>
+    <div id="btWrap">
     <div class="bhero">
       <div class="fan" aria-hidden="true"></div>
       <h2>Битва на картах</h2>
@@ -694,6 +798,20 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
       <button data-act="bMode" data-m="mine">Мои результаты</button>
     </div>
     <div id="battleBody"></div>
+    </div>
+    <div id="cbWrap" hidden>
+      <div class="bhero cbhero">
+        <div class="cbfan" aria-hidden="true"></div>
+        <h2>Кейс-баттл</h2>
+        <p>Все открывают одни и те же кейсы. Кто вытащил дороже — забирает все предметы.</p>
+        <button class="cta" data-act="cbNew">Создать баттл</button>
+      </div>
+      <div class="seg" id="cbSeg" style="margin-top:20px">
+        <button data-act="cbMode" data-m="open" class="on">Баттлы</button>
+        <button data-act="cbMode" data-m="mine">Мои результаты</button>
+      </div>
+      <div id="cbBody"></div>
+    </div>
   </section>
 
   <!-- Рюкзак -->
@@ -718,7 +836,8 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
   <section class="scr" id="scr-people">
     <div class="seg" id="peopleSeg">
       <button data-act="peopleMode" data-m="top" class="on">Рейтинг</button>
-      <button data-act="peopleMode" data-m="online">Сейчас в игре</button>
+      <button data-act="peopleMode" data-m="shows">Витрины</button>
+      <button data-act="peopleMode" data-m="online">В игре</button>
     </div>
     <div id="peopleBody"></div>
   </section>
@@ -806,6 +925,17 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
   </div>
 </div>
 
+<!-- Кейс-баттл -->
+<div class="page" id="pCb">
+  <div class="page-in">
+    <div class="bar">
+      <button class="back" data-act="back" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h1 id="cbTitle">Кейс-баттл</h1>
+    </div>
+    <div id="cbRoom"></div>
+  </div>
+</div>
+
 <div class="veil" id="veil"></div>
 
 <!-- Результат -->
@@ -862,6 +992,8 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 <div class="sheet" id="sWall"><div class="grab"></div><div id="wallBody"></div></div>
 <div class="sheet" id="sMusic"><div class="grab"></div><div id="musicBody"></div></div>
 <div class="sheet" id="sBattle"><div class="grab"></div><div id="bNewBody"></div></div>
+<div class="sheet" id="sCb"><div class="grab"></div><div id="cbNewBody"></div></div>
+<div class="sheet" id="sQuests"><div class="grab"></div><div id="qBody"></div></div>
 
 <!-- Обновление -->
 <div class="sheet" id="sUpdate"><div class="grab"></div>
@@ -878,7 +1010,7 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 
 // ===================== Основа =====================
 const tg = (window.Telegram && window.Telegram.WebApp) || null;
-const { casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES, TON_BANK_TOTAL, LIMITS } = window.GAME_CATALOG;
+const { casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES, TON_BANK_TOTAL, LIMITS, XP, levelInfo, REACTIONS } = window.GAME_CATALOG;
 // Публичный ключ: им можно ТОЛЬКО читать публичные данные. Все изменения делает сервер /api/game.
 const sb = window.supabase.createClient('https://jbywybwncekaoawzqury.supabase.co', 'sb_publishable_WAL11ngzElD9llZZKnpJ9g_cWMgT1kz');
 const BOT = 'BattleCaser_bot';
@@ -888,7 +1020,7 @@ const INIT_DATA = (tg && tg.initData) || '';
 let userId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? String(tg.initDataUnsafe.user.id) : '';
 
 const S = { username: 'Игрок', balance: 0, ton: 0, inventory: [], showcase: [null, null, null], lastDailyClaim: null, dailyStreak: 0,
-  walls: [], wall: null, refCount: 0, refEarn: 0 };
+  walls: [], wall: null, refCount: 0, refEarn: 0, featuresReady: false, xp: 0, reacts: null };
 let offset = 0;
 const now = () => Date.now() + offset;
 
@@ -987,6 +1119,9 @@ async function api(action, params = {}) {
     throw new ApiError((data && data.error) || 'server_error', (data && data.message) || 'Ошибка сервера, попробуйте ещё раз', data);
   }
   if (data.state) applyState(data.state);
+  if (data.levelUp) onLevelUp(data.levelUp);
+  if (Array.isArray(data.gifts) && data.gifts.length) setTimeout(() => showGifts(data.gifts), $('#boot') ? 2500 : 0);
+  if (QUEST_ACTS.has(action)) { Q.at = 0; clearTimeout(Q.t); Q.t = setTimeout(() => { if (tab === 'cases' || stack.includes('sQuests')) loadQuests(); }, 600); }
   return data;
 }
 
@@ -1006,10 +1141,13 @@ function applyState(s) {
   S.musicClip = Array.isArray(s.musicClip) ? s.musicClip : null;
   S.refCount = Number(s.referralsCount) || 0;
   S.refEarn = Number(s.referralsEarnings) || 0;
+  S.featuresReady = s.featuresReady === true;
+  S.xp = Number(s.xp) || 0;
   if (s.serverTime) offset = Number(s.serverTime) - Date.now();
   collect(S.inventory);
   paintTop();
   paintPerks();
+  paintLevel();
   if (tab === 'bag') renderBag();
   if (tab === 'shop') renderShop(false);
   if (tab === 'craft' && !busy) renderCraft();
@@ -1634,10 +1772,11 @@ async function sortBag(order) {
 let peopleMode = 'top';
 function renderPeople() {
   $$('#peopleSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === peopleMode));
-  if (peopleMode === 'top') loadTop(); else loadOnline();
+  if (peopleMode === 'top') loadTop(); else if (peopleMode === 'shows') loadShows(); else loadOnline();
 }
 async function usersQuery(build) {
-  let r = await build('user_id, username, balance, equipped_music, music_clip');
+  let r = await build('user_id, username, balance, equipped_music, music_clip, xp');
+  if (r.error) r = await build('user_id, username, balance, equipped_music, music_clip');
   if (r.error) r = await build('user_id, username, balance, equipped_music');
   if (r.error) r = await build('user_id, username, balance');
   for (const u of r.data || []) if ('equipped_music' in u) peerMusic.set(String(u.user_id), { kit: u.equipped_music, clip: u.music_clip || null });
@@ -1656,7 +1795,7 @@ async function loadTop() {
     const place = [2, 1, 3][i];
     return `<button class="pod p${place}" data-act="user" data-id="${esc(u.user_id)}"><span class="pl">${place}</span><b>${esc(u.username || 'Игрок')}</b>${money(u.balance, false, true)}</button>`;
   }).join('')}</div>` : '') +
-    `<div class="list">${(pod.length === 3 ? rest : rows).map((u, i) => `<button class="lrow${String(u.user_id) === userId ? ' mine' : ''}" data-act="user" data-id="${esc(u.user_id)}"><span class="rk">${(pod.length === 3 ? 4 : 1) + i}</span><span class="nm">${esc(u.username || 'Игрок')}</span>${money(u.balance, false, true)}</button>`).join('')}</div>`;
+    `<div class="list">${(pod.length === 3 ? rest : rows).map((u, i) => `<button class="lrow${String(u.user_id) === userId ? ' mine' : ''}" data-act="user" data-id="${esc(u.user_id)}"><span class="rk">${(pod.length === 3 ? 4 : 1) + i}</span><span class="nm">${esc(u.username || 'Игрок')}${u.xp !== undefined && u.xp !== null ? `<small>Уровень ${levelInfo(u.xp).level}</small>` : ''}</span>${money(u.balance, false, true)}</button>`).join('')}</div>`;
 }
 async function loadOnline() {
   const box = $('#peopleBody');
@@ -1679,6 +1818,7 @@ async function openProfile(id) {
     prof = { mine: true, id };
     renderProfile();
     openLayer('sProfile');
+    loadMyReacts();
     return;
   }
   // шторка открывается сразу; если трек известен из списка — он уже играет
@@ -1693,9 +1833,11 @@ async function openProfile(id) {
     if (x.error) x = await sb.from('users').select('equipped_music').eq('user_id', id).maybeSingle();
     return x;
   };
-  const [main, m] = await Promise.all([
+  const [main, m, meta] = await Promise.all([
     sb.from('users').select('user_id, username, balance, showcase, equipped_wallpaper, last_seen').eq('user_id', id).maybeSingle(),
-    musicRow().catch(() => null)
+    musicRow().catch(() => null),
+    // уровень и реакции: колонки есть только после migration_features.sql
+    sb.from('users').select('xp, likes, reacts').eq('user_id', id).maybeSingle().then(r => (r.error ? null : r.data), () => null)
   ]);
   if (seq !== profSeq || !stack.includes('sProfile')) return;
   const data = main && main.data;
@@ -1704,8 +1846,13 @@ async function openProfile(id) {
   const clip = kit && Array.isArray(m.data.music_clip) ? m.data.music_clip : null;
   peerMusic.set(id, { kit, clip });
   prof = { mine: false, id, name: data.username || 'Игрок', balance: data.balance, showcase: Array.isArray(data.showcase) ? data.showcase : [],
-    wall: data.equipped_wallpaper, online: data.last_seen && now() - Date.parse(data.last_seen) < 30000, music: kit, clip };
+    wall: data.equipped_wallpaper, online: data.last_seen && now() - Date.parse(data.last_seen) < 30000, music: kit, clip,
+    xp: meta ? Number(meta.xp) || 0 : null, reacts: meta ? cleanReacts(meta.reacts) : null, myReact: null };
   renderProfile();
+  if (meta && S.featuresReady) {
+    const p = prof;
+    api('react_get', { to: id }).then(d => { if (prof === p) { p.myReact = d.mine || null; paintReacts(); } }).catch(() => { });
+  }
   const same = known && known.kit === kit && JSON.stringify(known.clip) === JSON.stringify(clip);
   if (kit) { if (!music || music.current() !== kit || !same) playPeer(kit, clip); }
   else if (music && known && known.kit) music.stop();
@@ -1722,11 +1869,12 @@ function lightHex(h) {
   return 0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255) > 160;
 }
 const COLORS = ['#2440f0', '#ff4f9a', '#ffd23f', '#22b35e', '#8a4dff', '#ff6b2c', '#19c3e6', '#e4232b', '#0d0e1a', '#f4f1ea'];
-function showcaseCard(name, balance, sc, wallId, editable) {
+function showcaseCard(name, balance, sc, wallId, editable, xp = null) {
   const wp = wallById(wallId);
   const hex = isHex(wallId) ? wallId : null;
   const bg = wp ? `background-image:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.6)),url('${esc(wp.image)}')` : hex ? `background:${hex}` : '';
-  return `<div class="show${hex && lightHex(hex) ? ' light' : ''}" style="${bg}"><div class="who"><span class="ava">${esc(initial(name))}</span><div style="min-width:0"><b>${esc(name)}</b><small>${money(balance, false, true)}</small></div></div>
+  const lvl = xp === null || xp === undefined ? '' : `<span class="lvp">Ур. ${levelInfo(xp).level}</span>`;
+  return `<div class="show${hex && lightHex(hex) ? ' light' : ''}" style="${bg}"><div class="who"><span class="ava">${esc(initial(name))}</span><div style="min-width:0"><b>${esc(name)}</b><small>${money(balance, false, true)}${lvl}</small></div></div>
     <div class="slots3">${[0, 1, 2].map(i => {
       const it = sc[i] && typeof sc[i] === 'object' ? sc[i] : null;
       if (it) return `<${editable ? 'button' : 'div'} class="sl r-${rar(it.rarity)}"${editable ? ` data-act="slotTap" data-i="${i}"` : ''} title="${esc(it.name)}"><img src="${esc(icon(it.icon))}" alt=""></${editable ? 'button' : 'div'}>`;
@@ -1750,7 +1898,8 @@ function previewColor(hex) {
 const EYE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/></svg>';
 function asGuest() {
   if (music) music.stop(0.15);
-  prof = { mine: false, preview: true, id: userId, name: S.username, balance: S.balance, showcase: S.showcase, wall: S.wall, online: true, music: S.musicOn, clip: S.musicClip };
+  prof = { mine: false, preview: true, id: userId, name: S.username, balance: S.balance, showcase: S.showcase, wall: S.wall, online: true, music: S.musicOn, clip: S.musicClip,
+    xp: S.featuresReady ? S.xp : null, reacts: S.featuresReady ? (S.reacts || cleanReacts(null)) : null, myReact: null };
   renderProfile();
   $('#sProfile').scrollTop = 0;
   if (S.musicOn) playPeer(S.musicOn, S.musicClip);
@@ -1764,13 +1913,15 @@ function renderProfile() {
       return;
     }
     tintProfile(prof.wall);
-    $('#profBody').innerHTML = showcaseCard(prof.name, prof.balance, prof.showcase, prof.wall, false) +
+    $('#profBody').innerHTML = showcaseCard(prof.name, prof.balance, prof.showcase, prof.wall, false, prof.xp) +
+      reactBar(prof.reacts, prof.myReact, !prof.preview) +
       (prof.music ? musicCard(prof.music) : '') +
       (prof.preview
         ? `<p class="note" style="margin:14px 0 0">Так ваш профиль видят другие игроки: тот же цвет, витрина и сохранённый кусок трека.</p>
       <button class="cta" data-act="profile" style="margin-top:14px">Вернуться к настройкам</button>`
-        : `<p class="note" style="margin:14px 0 0">${prof.online ? 'Сейчас в игре' : 'Сейчас не в игре'}</p>
-      <button class="cta" data-act="invite" data-id="${esc(prof.id)}" data-name="${esc(prof.name)}" style="margin-top:14px">Предложить обмен</button>`);
+        : `<p class="note" style="margin:14px 0 0">${prof.online ? 'Сейчас в игре' : 'Сейчас не в игре'}</p>` + (S.featuresReady && prof.reacts
+          ? `<div class="row2" style="margin-top:14px"><button class="btn" data-act="giftTo">🎁 Подарить</button><button class="btn pink" data-act="invite" data-id="${esc(prof.id)}" data-name="${esc(prof.name)}">Обмен</button></div>`
+          : `<button class="cta" data-act="invite" data-id="${esc(prof.id)}" data-name="${esc(prof.name)}" style="margin-top:14px">Предложить обмен</button>`));
     paintMusic($('#profBody'));
     return;
   }
@@ -1779,7 +1930,8 @@ function renderProfile() {
   const kits = MUSIC_KITS.filter(k => S.music.includes(k.id));
   const myHex = isHex(S.wall) ? S.wall : null;
   $('#profBody').innerHTML = `<button class="btn sm guestview" data-act="asGuest">${EYE}Как видят другие</button>` +
-    showcaseCard(S.username, S.balance, S.showcase, S.wall, true) +
+    showcaseCard(S.username, S.balance, S.showcase, S.wall, true, S.featuresReady ? S.xp : null) +
+    (S.featuresReady && S.reacts ? reactBar(S.reacts, null, false) : '') +
     (!MUSIC_KITS.length ? '' : S.musicOn ? musicCard(S.musicOn) : `<div class="mk empty"><div class="top">${MK_BADGE}<small>не выбрана</small></div><div class="side"><b>Поставьте трек — его услышат все, кто откроет ваш профиль</b></div></div>`) +
     `<div class="stats"><div><b>${esc(short(S.inventory.length))}</b><span>предметов</span></div><div><b>${esc(short(S.ton))}</b><span>PON</span></div><div><b>${esc(String(S.refCount))}</b><span>друзей</span></div></div>
     <span class="lab">Имя в игре</span>
@@ -2392,6 +2544,10 @@ const sumOf = (b, picks) => picks.reduce((a, p) => a + (b.deck && Number.isInteg
 
 // ----- список комнат и история -----
 function renderBattle() {
+  $$('#bKind button').forEach(b => b.classList.toggle('on', b.dataset.k === bKind));
+  $('#btWrap').hidden = bKind !== 'cards';
+  $('#cbWrap').hidden = bKind !== 'cases';
+  if (bKind === 'cases') { renderCb(); return; }
   $$('#battleSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === BT.mode));
   const fan = $('#scr-battle .fan');
   if (!fan.innerHTML) fan.innerHTML = [7, 10, 3].map((v, i) => cardHTML(i, { value: v })).join('');
@@ -2795,6 +2951,497 @@ setInterval(() => {
   if (BT.myOpen.size || (onTab && btTick % 2 === 0)) loadBattles();
 }, 4000);
 
+
+// ===================== Уровень, задания дня =====================
+const Q = { data: null, at: 0, loading: false, busy: false, t: 0 };
+// после этих действий прогресс заданий мог измениться
+const QUEST_ACTS = new Set(['open_case', 'sell', 'sell_all', 'upgrade', 'claim_daily', 'showcase_set', 'react', 'gift', 'battle_draw', 'cbattle_join', 'cbattle_create']);
+const QICON = { open5: '📦', open15: '📦', openbig: '💰', upgrade: '⬆️', sell: '💸', battle: '🃏', cbattle: '⚔️', react: '🔥', showcase: '🖼️', gift: '🎁' };
+function paintLevel() {
+  const b = $('#lvB'), card = $('#qCard');
+  if (!S.featuresReady) { b.hidden = true; card.hidden = true; return; }
+  b.hidden = false;
+  b.textContent = levelInfo(S.xp).level;
+  card.hidden = false;
+  paintQCard();
+  if (!Q.data && !Q.loading) loadQuests();
+}
+function questReady(q) {
+  return !!q && (q.list.some(x => !x.claimed && x.progress >= x.target) || (!q.bonusClaimed && q.list.every(x => x.claimed)));
+}
+function paintQCard() {
+  const card = $('#qCard');
+  if (card.hidden) return;
+  const L = levelInfo(S.xp), q = Q.data;
+  const done = q ? q.list.filter(x => x.claimed).length : 0;
+  const ready = questReady(q);
+  card.classList.toggle('ready', ready);
+  card.innerHTML = `<span class="flag"></span><span class="qic">🎯</span>
+    <span class="qtx"><b>Задания дня</b><small>${!q ? 'Награды за простые дела' : ready ? 'Есть награда — заберите!' : q.bonusClaimed ? 'Всё выполнено — новые завтра' : `Выполнено ${done} из 3`}</small></span>
+    <span class="qdots">${[0, 1, 2].map(i => `<i${q && q.list[i] && q.list[i].claimed ? ' class="on"' : ''}></i>`).join('')}</span>
+    <span class="qlv"><span class="lvp">Ур. ${L.level}</span><span class="meter dark"><i style="width:${L.need ? Math.round(L.into / L.need * 100) : 100}%"></i></span></span>`;
+}
+async function loadQuests(force) {
+  if (!S.featuresReady || Q.loading) return;
+  if (!force && Q.data && now() - Q.at < 8000) return;
+  Q.loading = true;
+  try {
+    const d = await api('quests');
+    Q.data = d.quests;
+    Q.at = now();
+  } catch (e) {
+    if (e.code === 'not_ready') { S.featuresReady = false; paintLevel(); }
+  }
+  Q.loading = false;
+  paintQCard();
+  if (stack.includes('sQuests')) renderQuests();
+}
+function openQuests() {
+  renderQuests();
+  openLayer('sQuests');
+  loadQuests(true);
+}
+function renderQuests() {
+  const L = levelInfo(S.xp), q = Q.data;
+  const pct = L.need ? Math.round(L.into / L.need * 100) : 100;
+  const allDone = q && q.list.every(x => x.claimed);
+  $('#qBody').innerHTML = `<h3>Уровень и задания</h3>
+    <div class="lvbox"><span class="lvbig">${L.level}</span><div style="flex:1;min-width:0"><b>Уровень ${L.level}</b>
+      <div class="meter dark"><i style="width:${pct}%"></i></div>
+      <small>${L.need ? `${fmt(L.into)} / ${fmt(L.need)} опыта · за ${L.level + 1}-й ${money((L.level + 1) * XP.LEVEL_REWARD, false, true)}` : 'Максимальный уровень!'}</small></div></div>
+    <p class="note">Опыт дают платные кейсы, апгрейды, битвы, задания и ежедневный подарок. За каждый новый уровень — звёзды, а сам уровень видят все в вашем профиле.</p>
+    <div class="qhead"><h3 style="margin:0">Задания дня</h3><span id="qReset"></span></div>` +
+    (!q ? '<div class="empty dark" style="margin-top:10px">Загружаем задания…</div>'
+      : `<div class="qlist">${q.list.map(x => qRow(x, q)).join('')}
+      <div class="qrow bonus${q.bonusClaimed ? ' got' : ''}"><span class="qi">🎁</span><span class="qt"><b>Все три задания</b><small>Бонус за полный день</small></span>${q.bonusClaimed ? '<span class="qok">✓</span>'
+        : `<button class="btn sm${allDone ? ' pink' : ''}" data-act="qClaim" data-bonus="1"${allDone && !Q.busy ? '' : ' disabled'}>${money(q.bonusReward, false, true)}</button>`}</div></div>`);
+  paintQReset();
+}
+function qRow(x, q) {
+  const can = !x.claimed && x.progress >= x.target;
+  return `<div class="qrow${x.claimed ? ' got' : ''}"><span class="qi">${QICON[x.id] || '⭐'}</span>
+    <span class="qt"><b>${esc(x.title)}</b><span class="meter dark"><i style="width:${Math.round(x.progress / x.target * 100)}%"></i></span><small>${x.progress} / ${x.target}</small></span>
+    ${x.claimed ? '<span class="qok">✓</span>' : `<button class="btn sm${can ? ' pink' : ''}" data-act="qClaim" data-id="${esc(x.id)}"${can && !Q.busy ? '' : ' disabled'}>${money(q.reward, false, true)}</button>`}</div>`;
+}
+function paintQReset() {
+  const el = $('#qReset');
+  if (!el || !Q.data) return;
+  const left = Q.data.resetInMs - (now() - Q.at);
+  if (left <= 0) { el.textContent = 'Обновляем…'; loadQuests(true); return; }
+  el.textContent = 'Новые через ' + hms(left);
+}
+setInterval(() => { if (stack.includes('sQuests')) paintQReset(); }, 1000);
+async function claimQuest(el) {
+  if (Q.busy) return;
+  const params = el.dataset.bonus ? { bonus: true } : { id: el.dataset.id };
+  Q.busy = true;
+  renderQuests();
+  try {
+    const d = await api('quest_claim', params);
+    Q.data = d.quests;
+    Q.at = now();
+    sfx.coin();
+    haptic('success');
+    toast(`Награда за задание: +${fmt(d.reward)} звёзд`);
+  } catch (e) {
+    toast(e.message, 'error');
+    if (e.code === 'quest_day') loadQuests(true);
+  }
+  Q.busy = false;
+  if (stack.includes('sQuests')) renderQuests();
+  paintQCard();
+}
+function onLevelUp(l) {
+  setTimeout(() => {
+    toast(`Новый уровень ${l.level}! +${fmt(l.reward)} звёзд`);
+    sfx.win();
+    haptic('success');
+  }, $('#boot') ? 2500 : 300);
+}
+function showGifts(list) {
+  for (const g of list) toast(`🎁 ${g.from} подарил(а) вам: ${g.item.name}`);
+  sfx.win();
+  haptic('success');
+}
+
+// ===================== Реакции и подарки =====================
+const cleanReacts = r => Object.fromEntries(REACTIONS.map(x => [x.id, r && Number(r[x.id]) > 0 ? Number(r[x.id]) : 0]));
+function reactBar(r, mine, click) {
+  if (!r) return '';
+  const tag = click ? 'button' : 'span';
+  return `<div class="reacts">${REACTIONS.map(x => `<${tag} class="rx${mine === x.id ? ' on' : ''}"${click ? ` data-act="react" data-e="${x.id}" aria-label="Реакция ${x.emoji}"` : ''}><i>${x.emoji}</i><b>${esc(short(r[x.id] || 0))}</b></${tag}>`).join('')}</div>`;
+}
+function paintReacts() {
+  const el = $('#profBody .reacts');
+  if (el && prof && prof.reacts) el.outerHTML = reactBar(prof.reacts, prof.myReact, !prof.mine && !prof.preview);
+}
+async function loadMyReacts() {
+  if (!S.featuresReady) return;
+  const r = await sb.from('users').select('likes, reacts').eq('user_id', userId).maybeSingle().then(x => x, () => null);
+  if (!r || r.error || !r.data) return;
+  S.reacts = cleanReacts(r.data.reacts);
+  if (prof && prof.mine && stack.includes('sProfile') && !$('#profBody .reacts')) {
+    const card = $('#profBody .show');
+    if (card) card.insertAdjacentHTML('afterend', reactBar(S.reacts, null, false));
+  }
+}
+async function react(e) {
+  const p = prof;
+  if (!p || p.mine || p.preview || !p.reacts || p.reacting) return;
+  const next = p.myReact === e ? null : e;
+  const old = { r: p.reacts, m: p.myReact };
+  const r = { ...p.reacts };
+  if (p.myReact) r[p.myReact] = Math.max(0, (r[p.myReact] || 0) - 1);
+  if (next) r[next] = (r[next] || 0) + 1;
+  p.reacts = r;
+  p.myReact = next;
+  paintReacts();
+  haptic('tap');
+  if (next) beep(880, 0.08, 'triangle', 0.05);
+  p.reacting = true;
+  try {
+    const d = await api('react', { to: p.id, emoji: next });
+    p.reacts = cleanReacts(d.reacts);
+    p.myReact = d.mine || null;
+  } catch (err) {
+    p.reacts = old.r;
+    p.myReact = old.m;
+    toast(err.message, 'error');
+  }
+  p.reacting = false;
+  if (prof === p) paintReacts();
+}
+let giftTarget = null;
+function giftTo() {
+  if (!prof || prof.mine) return;
+  giftTarget = { id: prof.id, name: prof.name };
+  const items = S.inventory.filter(it => !it.unknown).sort((a, b) => b.price - a.price);
+  openPicker(`Подарок для ${prof.name}`, 'Выберите предмет: он сразу окажется в рюкзаке игрока. Вернуть подарок нельзя.', items.map(it => itemTile(it, 'giftPick')).join(''), 'Рюкзак пуст — сначала откройте кейс.');
+}
+async function giftPick(uid) {
+  const it = byUid(uid), t = giftTarget;
+  closeLayer('sPick');
+  if (!it || !t) return;
+  const okd = await ask('Подарить предмет?', `${it.name} (${fmt(it.price)} ${it.currency === 'ton' ? 'PON' : 'звёзд'}) уйдёт игроку ${t.name}. Вернуть нельзя.`, 'Подарить');
+  if (!okd) return;
+  try {
+    await api('gift', { to: t.id, uid });
+    sfx.win();
+    haptic('success');
+    toast(`Подарок отправлен: ${it.name} → ${t.name}`);
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+async function loadShows() {
+  const box = $('#peopleBody');
+  box.innerHTML = '<div class="empty">Загружаем лучшие витрины…</div>';
+  const { data, error } = await sb.from('users').select('user_id, username, likes, reacts').gt('likes', 0).order('likes', { ascending: false }).limit(30);
+  if (peopleMode !== 'shows') return;
+  if (error) { box.innerHTML = '<div class="empty">Топ витрин скоро появится</div>'; return; }
+  if (!data || !data.length) { box.innerHTML = '<div class="empty">Витрины ещё никто не оценивал. Откройте профиль игрока и поставьте 🔥</div>'; return; }
+  box.innerHTML = `<p class="lead" style="margin:0 0 12px">Самые оценённые витрины. Нажмите на игрока, чтобы посмотреть и поставить реакцию.</p><div class="list">${data.map((u, i) => {
+    const r = cleanReacts(u.reacts);
+    const sum = REACTIONS.filter(x => r[x.id] > 0).map(x => `${x.emoji} ${short(r[x.id])}`).join('  ');
+    return `<button class="lrow${String(u.user_id) === userId ? ' mine' : ''}" data-act="user" data-id="${esc(u.user_id)}"><span class="rk">${i + 1}</span><span class="nm">${esc(u.username || 'Игрок')}<small>${esc(sum)}</small></span><span class="lk">❤️ ${esc(short(u.likes))}</span></button>`;
+  }).join('')}</div>`;
+}
+
+// ===================== Кейс-баттл =====================
+// 2–4 игрока открывают одни и те же кейсы; что кому выпадет, сервер решил при создании
+// и показывает только когда все в сборе. Кто вытащил дороже — забирает все предметы.
+const CB = { open: [], mine: [], mode: 'open', loaded: false, state: 'idle', myOpen: new Set(), cur: null, busy: false,
+  nw: { players: 2, cases: [] }, anim: 0, shown: new Set() };
+let bKind = (() => { try { return localStorage.getItem('opencaser_bkind') === 'cases' ? 'cases' : 'cards'; } catch (_) { return 'cards'; } })();
+const CB_CASES = Object.keys(casesData).filter(k => casesData[k].price > 0 && !isTonCase(k)).sort((a, b) => casesData[a].price - casesData[b].price);
+const cbBank = b => (b.totals || []).reduce((a, n) => a + n, 0);
+const cbMine = b => b.slots.some(p => p.id === userId);
+const inCbRoom = () => $('#pCb').classList.contains('on') && CB.cur;
+const shownKey = () => 'opencaser_cbshown_' + userId;
+function loadShown() { try { CB.shown = new Set(JSON.parse(localStorage.getItem(shownKey()) || '[]')); } catch (_) { CB.shown = new Set(); } }
+function markShown(id) { CB.shown.add(id); try { localStorage.setItem(shownKey(), JSON.stringify([...CB.shown].slice(-60))); } catch (_) { } }
+const casesStrip = (keys, cls = '') => `<span class="cbstrip${cls ? ' ' + cls : ''}">${keys.map(k => `<img src="${esc(caseImage(k))}" alt="${esc(casesData[k] ? casesData[k].name : '')}" loading="lazy">`).join('')}</span>`;
+const playersAll = n => (n === 2 ? 'оба игрока' : `все ${n} игрока`);
+
+function setKind(k) {
+  bKind = k === 'cases' ? 'cases' : 'cards';
+  try { localStorage.setItem('opencaser_bkind', bKind); } catch (_) { }
+  renderBattle();
+}
+function renderCb() {
+  $$('#cbSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === CB.mode));
+  const fan = $('#cbWrap .cbfan');
+  if (!fan.innerHTML) fan.innerHTML = ['night', 'lux', 'snoop'].map(k => `<img src="${esc(caseImage(k))}" alt="">`).join('');
+  paintCb();
+  loadCb();
+}
+function paintCb() {
+  const box = $('#cbBody');
+  if (!CB.loaded) {
+    box.innerHTML = `<div class="empty">${CB.state === 'not_ready' ? 'Кейс-баттлы скоро появятся' : CB.state === 'error' ? 'Не удалось загрузить баттлы' : 'Загружаем баттлы…'}</div>`;
+    return;
+  }
+  if (CB.mode === 'open') {
+    const mine = CB.open.filter(cbMine), other = CB.open.filter(b => !cbMine(b));
+    box.innerHTML = (mine.length ? `<div class="list" style="margin-bottom:8px">${mine.map(cbRow).join('')}</div>` : '') +
+      (other.length ? `<div class="list">${other.map(cbRow).join('')}</div>`
+        : `<div class="empty">${mine.length ? 'Других баттлов пока нет. Ваш виден всем — ждём игроков.' : 'Открытых баттлов нет. Создайте свой — его увидят все игроки.'}</div>`);
+  } else {
+    const done = CB.mine.filter(b => b.status === 'done');
+    box.innerHTML = done.length ? `<div class="list">${done.map(cbHistRow).join('')}</div>` : '<div class="empty">Здесь появятся ваши сыгранные кейс-баттлы.</div>';
+  }
+}
+function cbRow(b) {
+  const me = cbMine(b), own = b.creatorId === userId;
+  const host = b.slots[0] || { name: 'Игрок' };
+  return `<div class="lrow brow cbrow${me ? ' mine' : ''}">
+    <button class="ava" data-act="${own ? 'cbOpen' : 'user'}" data-id="${esc(own ? b.id : b.creatorId)}">${esc(initial(host.name))}</button>
+    <button class="nm" data-act="cbOpen" data-id="${esc(b.id)}" style="flex:1;text-align:left">${own ? 'Ваш баттл' : esc(host.name)}<small>${b.slots.length} из ${b.players} игроков · ${esc(ago(b.createdAt))}</small></button>
+    <div class="bt">${money(b.cost, false, true)}<button class="btn sm${me ? '' : ' pink'}" data-act="cbOpen" data-id="${esc(b.id)}">${me ? 'Открыть' : 'Войти'}</button></div>
+    ${casesStrip(b.cases)}
+  </div>`;
+}
+function cbResult(b) {
+  const i = b.slots.findIndex(p => p.id === userId);
+  const r = b.winnerId === null || b.winnerId === undefined ? 'draw' : b.winnerId === userId ? 'win' : 'lose';
+  const got = r === 'win' ? cbBank(b) : r === 'draw' ? (b.totals[i] || 0) : 0;
+  return { r, got, delta: got - b.cost };
+}
+function cbHistRow(b) {
+  const { r, delta } = cbResult(b);
+  const foes = b.slots.filter(p => p.id !== userId).map(p => p.name).join(', ');
+  return `<button class="lrow brow hist is-${r}" data-act="cbShow" data-id="${esc(b.id)}">
+    <span class="res">${r === 'win' ? 'Победа' : r === 'lose' ? 'Проигрыш' : 'Ничья'}</span>
+    <span class="nm" style="flex:1">${esc(foes)}<small>${b.cases.length} ${plural(b.cases.length, 'кейс', 'кейса', 'кейсов')} · ${esc(ago(b.finishedAt))}</small></span>
+    <span class="dl">${delta > 0 ? '+' : delta < 0 ? '−' : ''}${esc(short(Math.abs(delta)))}</span>
+  </button>`;
+}
+let cbSeq = 0;
+async function loadCb() {
+  const seq = ++cbSeq;
+  let d;
+  try {
+    d = await api('cbattle_list');
+  } catch (e) {
+    if (seq !== cbSeq) return;
+    if (!CB.loaded) CB.state = e.code === 'not_ready' ? 'not_ready' : 'error';
+    if (tab === 'battle' && bKind === 'cases') paintCb();
+    return;
+  }
+  if (seq !== cbSeq) return;
+  const prev = CB.myOpen;
+  CB.open = Array.isArray(d.open) ? d.open : [];
+  CB.mine = Array.isArray(d.mine) ? d.mine : [];
+  CB.loaded = true;
+  CB.state = 'ok';
+  CB.myOpen = new Set(CB.mine.filter(b => b.status === 'open').map(b => b.id));
+  // мой баттл собрался, пока я был в другом месте — показываем раунды
+  for (const id of prev) {
+    if (CB.myOpen.has(id) || (inCbRoom() && CB.cur.id === id)) continue;
+    const b = CB.mine.find(x => x.id === id && x.status === 'done');
+    refreshState();
+    if (!b) { toast('Кейс-баттл закрыли — взнос вернулся', 'info'); continue; }
+    if (CB.shown.has(b.id)) continue;
+    if (!stack.length) { toast('Все в сборе — открываем кейсы!'); enterCb(b); }
+    else toast('Кейс-баттл сыгран — результат во вкладке «Битвы»', 'info');
+  }
+  if (tab === 'battle' && bKind === 'cases') paintCb();
+}
+function findCb(id) { return CB.open.find(b => b.id === id) || CB.mine.find(b => b.id === id) || null; }
+function enterCb(b) {
+  CB.cur = b;
+  CB.anim++;
+  if (!stack.includes('pCb')) openLayer('pCb');
+  $('#pCb').scrollTop = 0;
+  if (b.status === 'done') playCb(b, CB.shown.has(b.id)); else renderCbRoom();
+  cbPoll();
+}
+onClose.pCb = () => { CB.cur = null; CB.anim++; clearTimeout(cbTimer); if (tab === 'battle' && bKind === 'cases') loadCb(); };
+let cbTimer = 0;
+function cbPoll() {
+  clearTimeout(cbTimer);
+  const b = CB.cur;
+  if (!b || b.status !== 'open' || !cbMine(b)) return;
+  cbTimer = setTimeout(async () => {
+    if (!CB.cur || CB.cur.id !== b.id) return;
+    try {
+      const d = await api('cbattle_get', { id: b.id });
+      if (!CB.cur || CB.cur.id !== b.id) return;
+      const v = d.battle;
+      if (v.status === 'done') { CB.myOpen.delete(v.id); playCb(v, false); return; }
+      if (v.status !== 'open') { toast('Баттл закрыли — взнос вернулся', 'info'); refreshState(); closeLayer('pCb'); return; }
+      const grew = JSON.stringify(v.slots) !== JSON.stringify(CB.cur.slots);
+      CB.cur = v;
+      if (grew) { renderCbRoom(); sfx.coin(); haptic('tap'); }
+    } catch (e) {
+      if (e.code === 'forbidden' || e.code === 'battle_not_found') { toast('Баттл закрыли', 'info'); refreshState(); closeLayer('pCb'); return; }
+    }
+    cbPoll();
+  }, document.hidden ? 5000 : 2000);
+}
+function renderCbRoom() {
+  const b = CB.cur;
+  if (!b) return;
+  const me = cbMine(b), own = b.creatorId === userId;
+  const slots = Array.from({ length: b.players }, (_, i) => b.slots[i] || null);
+  $('#cbTitle').textContent = own ? 'Ваш кейс-баттл' : 'Кейс-баттл';
+  $('#cbRoom').innerHTML = `<div class="cbinfo">${casesStrip(b.cases, 'big')}<div class="cbcost"><span>Взнос</span>${money(b.cost, false, true)}</div></div>
+    <div class="cbcols" style="--n:${b.players}">${slots.map(p => p
+      ? `<div class="cbcol"><div class="cbhead"><span class="ava">${esc(initial(p.name))}</span><b>${p.id === userId ? 'Вы' : esc(p.name)}</b></div>${b.cases.map(k => `<div class="cbcell"><img class="cs" src="${esc(caseImage(k))}" alt=""></div>`).join('')}</div>`
+      : '<div class="cbcol wait"><div class="cbhead"><span class="ava">?</span><b>Ждём…</b></div></div>').join('')}</div>
+    <p class="bnote">${me ? `Когда соберутся ${playersAll(b.players)}, кейсы откроются сами. Можно выйти — бот напишет результат.`
+      : `Взнос — ${fmt(b.cost)} звёзд. Кто вытащит дороже всех, забирает все предметы баттла. При ничьей каждый оставляет своё.`}</p>
+    ${own ? '<button class="btn wide" data-act="cbCancel">Закрыть баттл и вернуть взносы</button>'
+      : me ? '<button class="cta" disabled>Ждём игроков…</button>'
+        : `<button class="cta" data-act="cbJoin"${CB.busy ? ' disabled' : ''}>${CB.busy ? 'Заходим…' : `Войти за ${esc(short(b.cost))} ★`}</button>`}`;
+}
+const cellItem = it => `<img src="${esc(icon(it.icon))}" alt=""><span class="pr">${esc(short(it.price))}</span>`;
+function playCb(b, instant) {
+  CB.cur = b;
+  const token = ++CB.anim;
+  markShown(b.id);
+  const n = b.slots.length, rounds = b.cases.length;
+  $('#cbTitle').textContent = 'Кейс-баттл';
+  $('#cbRoom').innerHTML = `<div class="cbinfo">${casesStrip(b.cases, 'big')}<div class="cbcost"><span>Банк</span><b id="cbBank">${money(instant ? cbBank(b) : 0, false, true)}</b></div></div>
+    <div class="cbcols" style="--n:${n}">${b.slots.map((p, i) => `<div class="cbcol"><div class="cbhead"><span class="ava">${esc(initial(p.name))}</span><b>${p.id === userId ? 'Вы' : esc(p.name)}</b><span class="cbsum" data-i="${i}">${esc(short(instant ? b.totals[i] : 0))}</span></div>
+      ${b.cases.map((k, r) => {
+        const it = instant ? b.rolls[i][r] : null;
+        return `<div class="cbcell${it ? ' r-' + rar(it.rarity) : ''}" data-i="${i}" data-r="${r}">${it ? cellItem(it) : `<img class="cs" src="${esc(caseImage(k))}" alt="">`}</div>`;
+      }).join('')}</div>`).join('')}</div>
+    <div id="cbRes"></div>`;
+  if (instant) { finishCb(b, false); return; }
+  const sums = Array(n).fill(0);
+  let r = 0;
+  const step = () => {
+    if (token !== CB.anim) return;
+    if (r >= rounds) { finishCb(b, true); return; }
+    $$(`#cbRoom .cbcell[data-r="${r}"]`).forEach(c => c.classList.add('spin'));
+    sfx.ticks(950);
+    setTimeout(() => {
+      if (token !== CB.anim) return;
+      for (let i = 0; i < n; i++) {
+        const it = b.rolls[i][r], c = $(`#cbRoom .cbcell[data-i="${i}"][data-r="${r}"]`);
+        if (!it || !c) continue;
+        c.classList.remove('spin');
+        c.classList.add('pop', 'r-' + rar(it.rarity));
+        c.innerHTML = cellItem(it);
+        sums[i] += it.price;
+        $(`#cbRoom .cbsum[data-i="${i}"]`).textContent = short(sums[i]);
+      }
+      const max = Math.max(...sums);
+      $$('#cbRoom .cbcol').forEach((c, i) => c.classList.toggle('lead', max > 0 && sums[i] === max));
+      $('#cbBank').innerHTML = money(sums.reduce((a, x) => a + x, 0), false, true);
+      sfx.thud(0.7);
+      haptic('tap');
+      r++;
+      setTimeout(step, 650);
+    }, 1000);
+  };
+  setTimeout(step, 350);
+}
+function finishCb(b, loud) {
+  const { r, got } = cbResult(b);
+  const wi = b.slots.findIndex(p => p.id === b.winnerId);
+  $$('#cbRoom .cbcol').forEach((c, i) => {
+    c.classList.remove('lead');
+    c.classList.toggle('win', i === wi);
+    c.classList.toggle('dim', wi >= 0 && i !== wi);
+  });
+  const w = b.slots[wi];
+  $('#cbRes').innerHTML = `<div class="bres is-${r}"><b>${r === 'win' ? 'Вы забрали всё!' : r === 'lose' ? `Победил ${esc(w.name)}` : 'Ничья'}</b>
+    <span>${r === 'win' ? `Все предметы на ${esc(fmt(got))} звёзд уже в рюкзаке` : r === 'lose' ? `Его предметы — ${esc(fmt(b.totals[wi]))} звёзд, ваши ушли к нему` : 'Каждый забрал свои предметы'}</span></div>
+    <button class="cta" data-act="cbAgain" style="margin-top:14px">Ещё баттл</button>`;
+  if (loud) {
+    if (r === 'win') { sfx.win(); haptic('success'); } else if (r === 'lose') { sfx.fail(); haptic('error'); }
+    refreshState();
+  }
+}
+async function cbJoin() {
+  const b = CB.cur;
+  if (!b || CB.busy) return;
+  if (S.balance < b.cost) { toast('Недостаточно звёзд', 'error'); return; }
+  CB.busy = true;
+  renderCbRoom();
+  try {
+    const d = await api('cbattle_join', { id: b.id });
+    CB.busy = false;
+    sfx.coin();
+    if (!CB.cur || CB.cur.id !== b.id) return;
+    if (d.battle.status === 'done') playCb(d.battle, false);
+    else { CB.cur = d.battle; CB.myOpen.add(d.battle.id); renderCbRoom(); cbPoll(); }
+  } catch (e) {
+    CB.busy = false;
+    toast(e.message, 'error');
+    if (e.code === 'battle_taken' || e.code === 'battle_not_found') closeLayer('pCb');
+    else if (CB.cur && CB.cur.id === b.id && CB.cur.status === 'open') renderCbRoom();
+  }
+}
+async function cbCancel() {
+  const b = CB.cur;
+  if (!b) return;
+  const okd = await ask('Закрыть баттл?', 'Все взносы вернутся игрокам.', 'Закрыть');
+  if (!okd) return;
+  try {
+    await api('cbattle_cancel', { id: b.id });
+    CB.myOpen.delete(b.id);
+    CB.open = CB.open.filter(x => x.id !== b.id);
+    toast('Баттл закрыт, взносы вернулись', 'info');
+    closeLayer('pCb');
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+function openNewCb() {
+  if (!CB.nw.cases.length) CB.nw.cases = [CB_CASES[0]];
+  renderNewCb();
+  openLayer('sCb');
+}
+function renderNewCb() {
+  const n = CB.nw, cost = n.cases.reduce((a, k) => a + casesData[k].price, 0);
+  const full = n.cases.length >= LIMITS.CB_MAX_CASES;
+  const total = n.cases.length * n.players;
+  const err = !n.cases.length ? 'Добавьте хотя бы один кейс' : cost > S.balance ? `Не хватает звёзд: взнос ${fmt(cost)}, у вас ${fmt(S.balance)}` : '';
+  $('#cbNewBody').innerHTML = `<h3>Новый кейс-баттл</h3><p class="note">Все игроки платят за одни и те же кейсы. Кто вытащит дороже всех, забирает все предметы. При ничьей каждый оставляет своё.</p>
+    <div class="blab">Игроков</div>
+    <div class="seg">${[2, 3, 4].map(p => `<button data-act="cbPl" data-p="${p}"${p === n.players ? ' class="on"' : ''}>${p}</button>`).join('')}</div>
+    <div class="blab">Кейсы в баттле · ${n.cases.length} из ${LIMITS.CB_MAX_CASES}</div>
+    <div class="cbsel">${n.cases.map((k, i) => `<button class="cbc" data-act="cbDel" data-i="${i}" aria-label="Убрать ${esc(casesData[k].name)}"><img src="${esc(caseImage(k))}" alt=""><span>${esc(short(casesData[k].price))}</span><i>×</i></button>`).join('')}${full ? '' : '<span class="cbc ph">+</span>'}</div>
+    <div class="blab">Нажмите на кейс, чтобы добавить</div>
+    <div class="cbpick">${CB_CASES.map(k => `<button class="cbc" data-act="cbAdd" data-k="${esc(k)}"${full ? ' disabled' : ''}><img src="${esc(caseImage(k))}" alt="" loading="lazy"><b>${esc(casesData[k].name)}</b><span>${esc(short(casesData[k].price))}</span></button>`).join('')}</div>
+    <p class="bnote${err ? ' bad' : ''}">${err ? esc(err) : `Взнос с каждого — ${money(cost)}. Всего в баттле откроется ${total} ${plural(total, 'кейс', 'кейса', 'кейсов')}.`}</p>
+    <button class="cta" data-act="cbCreate"${err || CB.busy ? ' disabled' : ''}>${CB.busy ? 'Создаём…' : `Создать за ${esc(short(cost))} ★`}</button>`;
+}
+async function createCb() {
+  const n = CB.nw;
+  if (CB.busy || !n.cases.length) return;
+  CB.busy = true;
+  renderNewCb();
+  try {
+    const d = await api('cbattle_create', { players: n.players, cases: n.cases });
+    CB.busy = false;
+    closeLayer('sCb');
+    sfx.coin();
+    CB.open = [d.battle, ...CB.open];
+    CB.myOpen.add(d.battle.id);
+    CB.loaded = true;
+    CB.mode = 'open';
+    bKind = 'cases';
+    if (tab !== 'battle') go('battle'); else renderBattle();
+    enterCb(d.battle);
+  } catch (e) {
+    CB.busy = false;
+    toast(e.message, 'error');
+    renderNewCb();
+  }
+}
+// Пока я жду игроков в своём баттле — следим, где бы ни был
+let cbTick = 0;
+setInterval(() => {
+  if (document.hidden || !userId || CB.busy || inCbRoom() || !S.featuresReady) return;
+  cbTick++;
+  if (CB.myOpen.size || (tab === 'battle' && bKind === 'cases' && !stack.length && cbTick % 2 === 0)) loadCb();
+}, 4000);
+
 // ===================== Действия по нажатию =====================
 const render = { cases: renderCases, craft: renderCraft, battle: renderBattle, bag: renderBag, people: renderPeople, shop: renderShop };
 const A = {
@@ -2880,6 +3527,23 @@ const A = {
   declineInvite: () => declineInvite(),
   bMode: el => { BT.mode = el.dataset.m; $$('#battleSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === BT.mode)); paintBattles(); },
   bNew: () => openNewBattle(),
+  bKind: el => setKind(el.dataset.k),
+  quests: () => openQuests(),
+  qClaim: el => claimQuest(el),
+  react: el => react(el.dataset.e),
+  giftTo: () => giftTo(),
+  giftPick: el => giftPick(el.dataset.uid),
+  cbNew: () => openNewCb(),
+  cbMode: el => { CB.mode = el.dataset.m; $$('#cbSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === CB.mode)); paintCb(); },
+  cbOpen: el => { const b = findCb(el.dataset.id); if (b) enterCb(b); },
+  cbShow: el => { const b = findCb(el.dataset.id); if (b) enterCb(b); },
+  cbJoin: () => cbJoin(),
+  cbCancel: () => cbCancel(),
+  cbAgain: () => { closeLayer('pCb'); openNewCb(); },
+  cbPl: el => { CB.nw.players = Number(el.dataset.p) || 2; renderNewCb(); },
+  cbAdd: el => { if (CB.nw.cases.length < LIMITS.CB_MAX_CASES && casesData[el.dataset.k]) { CB.nw.cases.push(el.dataset.k); haptic('tap'); renderNewCb(); } },
+  cbDel: el => { CB.nw.cases.splice(Number(el.dataset.i), 1); renderNewCb(); },
+  cbCreate: () => createCb(),
   bOpen: el => openBattle(el.dataset.id),
   bResume: el => resumeBattle(el.dataset.id),
   bShow: el => showResult(el.dataset.id),
@@ -2972,6 +3636,8 @@ async function boot() {
   setTimeout(loadMusic, 2500);
   // своя комната или незаконченная игра — вернуть за стол
   setTimeout(() => { if (!BT.loaded) loadBattles(); }, 2500);
+  loadShown();
+  setTimeout(() => { if (S.featuresReady && !CB.loaded) loadCb(); }, 3000);
   checkVersion();
   setInterval(checkVersion, 60000);
 }

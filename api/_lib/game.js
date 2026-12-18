@@ -6,8 +6,10 @@ const catalog = require('../../shared/catalog.js');
 
 const {
   casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES,
-  RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS
+  RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS,
+  XP, xpFor, levelInfo, QUESTS, QUEST_REWARD, QUEST_BONUS_REWARD, questDay, questsFor, REACTIONS
 } = catalog;
+const STARS_PER_TON = 10000000;  // для опыта: 1 PON считается как 10 млн звёзд
 
 class GameError extends Error {
   constructor(code, message, status = 400, extra = undefined) {
@@ -219,8 +221,49 @@ function readState(row) {
     lastCaseOpen: row.last_case_open || null,
     // колонка осталась от удалённого осеннего ивента — теперь здесь пауза бесплатного кейса
     lastFreeOpen: row.autumn_last_play || null,
-    createdAt: row.created_at || null
+    createdAt: row.created_at || null,
+    // уровни и задания: колонки появляются после supabase/migration_features.sql
+    featuresReady: hasOwn(row, 'xp'),
+    xp: toInt(row.xp),
+    levelPaid: Math.max(1, toInt(row.level_paid, 1)),
+    quests: readQuests(row.quests)
   };
+}
+
+function readQuests(q) {
+  const ok = q && typeof q === 'object' && !Array.isArray(q) && typeof q.day === 'string';
+  const c = {};
+  if (ok && q.c && typeof q.c === 'object') {
+    for (const [k, v] of Object.entries(q.c)) if (/^[a-z_]{1,20}$/.test(k)) c[k] = toInt(v);
+  }
+  return {
+    day: ok ? q.day : '',
+    c,
+    done: ok ? stringArray(q.done).filter(id => QUESTS.some(x => x.id === id)) : [],
+    bonus: ok && q.bonus === true
+  };
+}
+
+// Опыт и счётчики заданий меняются внутри mutate — вместе с остальным состоянием
+function gainXp(st, n) {
+  if (st.featuresReady && n > 0) st.xp += Math.floor(n);
+}
+function questBump(st, now, counter, n = 1) {
+  if (!st.featuresReady || !(n > 0)) return;
+  const day = questDay(now);
+  if (st.quests.day !== day) st.quests = { day, c: {}, done: [], bonus: false };
+  st.quests.c[counter] = (st.quests.c[counter] || 0) + n;
+}
+// Новый уровень — сразу награда звёздами (за все пройденные уровни, если опыт пришёл из битв)
+function settleLevel(st) {
+  if (!st.featuresReady) return null;
+  const { level } = levelInfo(st.xp);
+  if (level <= st.levelPaid) return null;
+  let reward = 0;
+  for (let l = st.levelPaid + 1; l <= level; l++) reward += l * XP.LEVEL_REWARD;
+  st.levelPaid = level;
+  st.balance += reward;
+  return { level, reward };
 }
 
 // Поля, которые сервер записывает при любом изменении игрока
@@ -242,7 +285,8 @@ function statePatch(st) {
       music_kits: st.musicKits.filter(id => !FREE_MUSIC.includes(id)),
       equipped_music: st.equippedMusic
     } : {}),
-    ...(st.clipReady ? { music_clip: st.musicClip } : {})
+    ...(st.clipReady ? { music_clip: st.musicClip } : {}),
+    ...(st.featuresReady ? { xp: st.xp, level_paid: st.levelPaid, quests: st.quests } : {})
   };
 }
 
@@ -270,6 +314,9 @@ function publicState(st, userId, now) {
     musicClip: st.musicClip,
     referralsCount: st.referralsCount,
     referralsEarnings: st.referralsEarnings,
+    featuresReady: st.featuresReady,
+    xp: st.xp,
+    level: levelInfo(st.xp),
     serverTime: now
   };
 }
@@ -282,6 +329,8 @@ async function mutate(ctx, fn) {
     const st = readState(row);
     const now = ctx.now();
     const result = (await fn(st, now)) || {};
+    const levelUp = settleLevel(st);
+    if (levelUp) result.levelUp = levelUp;
     const patch = statePatch(st);
     const rev = toInt(row.rev);
     patch.rev = rev + 1;
@@ -396,17 +445,19 @@ const actions = {
     }
 
     const st = readState(row);
-    if (needsPersist(row, st)) {
+    if (needsPersist(row, st) || (st.featuresReady && levelInfo(st.xp).level > st.levelPaid)) {
       // Однократная «чистка»: uid у предметов, цены из каталога, валидные обои
       const res = await mutate(ctx, () => ({}));
-      return { state: res.state, welcomeBonus };
+      return { state: res.state, welcomeBonus, levelUp: res.levelUp, gifts: await takeGifts(ctx) };
     }
-    return { state: publicState(st, userId, ctx.now()), welcomeBonus };
+    return { state: publicState(st, userId, ctx.now()), welcomeBonus, gifts: await takeGifts(ctx) };
   },
 
   async heartbeat(ctx) {
     await ctx.store.touchUser(ctx.userId, { last_seen: new Date(ctx.now()).toISOString() });
-    return {};
+    // пока игрок в игре, сюда же приходят подарки от других игроков
+    const gifts = await takeGifts(ctx);
+    return gifts.length ? { gifts, state: await freshState(ctx) } : {};
   },
 
   async open_case(ctx, params) {
@@ -442,7 +493,14 @@ const actions = {
       for (let i = 0; i < qty; i++) items.push(makeItem(rollFromCase(caseKey)));
       for (const it of items) st.inventory.unshift(it);
       if (free) st.lastFreeOpen = new Date(now).toISOString();
-      else st.lastCaseOpen = new Date(now).toISOString();
+      else {
+        st.lastCaseOpen = new Date(now).toISOString();
+        // опыт и задания — только за платные кейсы
+        const spent = currency === 'ton' ? total * STARS_PER_TON : total;
+        gainXp(st, xpFor(spent));
+        questBump(st, now, 'open', qty);
+        if (c.price * (currency === 'ton' ? STARS_PER_TON : 1) > 10000) questBump(st, now, 'open_big', qty);
+      }
       return { items };
     });
 
@@ -462,7 +520,7 @@ const actions = {
       throw new GameError('bad_request', 'Не указаны предметы');
     }
     const wanted = new Set(uids);
-    return mutate(ctx, (st) => {
+    return mutate(ctx, (st, now) => {
       let stars = 0;
       let ton = 0;
       let sold = 0;
@@ -475,12 +533,13 @@ const actions = {
       if (sold === 0) throw new GameError('item_not_found', 'Предметы не найдены. Обновите инвентарь.', 404);
       st.balance += stars;
       st.ton += ton;
+      questBump(st, now, 'sell', sold);
       return { sold, stars, ton };
     });
   },
 
   async sell_all(ctx) {
-    return mutate(ctx, (st) => {
+    return mutate(ctx, (st, now) => {
       if (st.inventory.length === 0) throw new GameError('empty', 'Инвентарь пуст!');
       let stars = 0;
       let ton = 0;
@@ -491,6 +550,7 @@ const actions = {
       st.inventory = [];
       st.balance += stars;
       st.ton += ton;
+      questBump(st, now, 'sell', sold);
       return { sold, stars, ton };
     });
   },
@@ -498,7 +558,7 @@ const actions = {
   async upgrade(ctx, params) {
     const target = typeof params.targetName === 'string' ? ITEM_BY_NAME.get(params.targetName) : null;
     if (!target) throw new GameError('bad_request', 'Желаемый предмет не найден');
-    return mutate(ctx, (st) => {
+    return mutate(ctx, (st, now) => {
       const idx = requireItem(st, params.uid);
       const mine = st.inventory[idx];
       if (!(mine.price > 0)) throw new GameError('bad_request', 'Этот предмет нельзя апгрейдить');
@@ -518,6 +578,8 @@ const actions = {
         item = makeItem(target);
         st.inventory.unshift(item);
       }
+      gainXp(st, xpFor(mine.price));
+      questBump(st, now, 'upgrade');
       return { success, chance: shown, item };
     });
   },
@@ -576,6 +638,7 @@ const actions = {
       }
       st.lastDailyClaim = new Date(now).toISOString();
       st.dailyStreak = status.streakReset ? 1 : idx + 1;
+      gainXp(st, XP.DAILY);
       return { day: idx + 1, reward, item };
     });
   },
@@ -733,11 +796,12 @@ const actions = {
 
   async showcase_set(ctx, params) {
     const slot = intIn(params.slot, 0, 2, 'slot');
-    return mutate(ctx, (st) => {
+    return mutate(ctx, (st, now) => {
       const idx = requireItem(st, params.uid);
       const [item] = st.inventory.splice(idx, 1);
       if (st.showcase[slot]) st.inventory.push(st.showcase[slot]);
       st.showcase[slot] = item;
+      questBump(st, now, 'showcase');
       return {};
     });
   },
@@ -947,10 +1011,350 @@ const actions = {
     return { state: await freshState(ctx) };
   },
 
-  async state(ctx) {
+  // ----- Задания дня -----
+  async quests(ctx) {
+    const row = await ctx.store.getUser(ctx.userId);
+    if (!row) throw new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
+    const st = readState(row);
+    requireFeatures(st);
+    return { quests: await questsView(ctx, st, ctx.now()) };
+  },
+
+  async quest_claim(ctx, params) {
+    const bonus = params.bonus === true;
+    const id = typeof params.id === 'string' ? params.id : null;
+    if (!bonus && !QUESTS.some(q => q.id === id)) throw new GameError('bad_request', 'Задание не найдено');
+    const row = await ctx.store.getUser(ctx.userId);
+    if (!row) throw new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
+    requireFeatures(readState(row));
+    const now = ctx.now();
+    const day = questDay(now);
+    const counts = await battleCounts(ctx, day);   // счётчики битв — из таблиц битв, вне mutate
+    let reward = 0;
+    const res = await mutate(ctx, (st, at) => {
+      if (questDay(at) !== day) throw new GameError('quest_day', 'Начался новый день — задания обновились', 409);
+      if (st.quests.day !== day) st.quests = { day, c: {}, done: [], bonus: false };
+      const list = questsFor(ctx.userId, day);
+      if (bonus) {
+        if (st.quests.bonus) throw new GameError('quest_claimed', 'Награда уже получена', 409);
+        if (!list.every(q => st.quests.done.includes(q.id))) throw new GameError('quest_not_done', 'Сначала выполните все три задания');
+        st.quests.bonus = true;
+        reward = QUEST_BONUS_REWARD;
+        gainXp(st, XP.QUEST_BONUS);
+      } else {
+        const q = list.find(x => x.id === id);
+        if (!q) throw new GameError('bad_request', 'Этого задания сегодня нет');
+        if (st.quests.done.includes(q.id)) throw new GameError('quest_claimed', 'Награда уже получена', 409);
+        if (questProgress(q, st.quests.c, counts) < q.target) throw new GameError('quest_not_done', 'Задание ещё не выполнено');
+        st.quests.done.push(q.id);
+        reward = QUEST_REWARD;
+        gainXp(st, XP.QUEST);
+      }
+      st.balance += reward;
+      return { reward };
+    });
+    const st = readState(await ctx.store.getUser(ctx.userId));
+    return { ...res, quests: await questsView(ctx, st, now, counts) };
+  },
+
+  // ----- Реакции на витрину -----
+  async react(ctx, params) {
+    const to = checkPlayerId(params.to);
+    if (to === ctx.userId) throw new GameError('bad_request', 'Свою витрину оценить нельзя');
+    const emoji = params.emoji === null || params.emoji === undefined || params.emoji === '' ? null : params.emoji;
+    if (emoji !== null && !REACTIONS.some(r => r.id === emoji)) throw new GameError('bad_request', 'Неизвестная реакция');
+    let r;
+    try {
+      r = await ctx.store.rpc('react_set', { p_from: ctx.userId, p_to: to, p_emoji: emoji });
+    } catch (e) {
+      throw mapFeatureError(e);
+    }
+    let levelUp;
+    if (r && r.changed && emoji && !r.was) {
+      const res = await mutate(ctx, (st, now) => { questBump(st, now, 'react'); return {}; });
+      levelUp = res.levelUp;
+    }
+    return { reacts: cleanReacts(r && r.reacts), mine: emoji, levelUp };
+  },
+
+  // своя реакция на чужую витрину (сколько всего — видно и без сервера)
+  async react_get(ctx, params) {
+    const to = checkPlayerId(params.to);
+    try {
+      const row = await ctx.store.getReaction(to, ctx.userId);
+      return { mine: row ? row.emoji : null };
+    } catch (e) {
+      throw mapFeatureError(e);
+    }
+  },
+
+  // ----- Подарки -----
+  async gift(ctx, params) {
+    const to = checkPlayerId(params.to);
+    if (to === ctx.userId) throw new GameError('bad_request', 'Себе подарить нельзя');
+    if (typeof params.uid !== 'string' || !UID_RE.test(params.uid)) throw new GameError('bad_request', 'Не указан предмет');
+    let row = await ctx.store.getUser(ctx.userId);
+    if (!row) throw new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
+    let st = readState(row);
+    requireFeatures(st);
+    if (needsPersist(row, st)) {
+      await mutate(ctx, () => ({}));
+      row = await ctx.store.getUser(ctx.userId);
+      st = readState(row);
+    }
+    const it = st.inventory.find(x => x.uid === params.uid);
+    if (!it) throw new GameError('item_not_found', 'Предмет не найден. Обновите инвентарь.', 404);
+    if (it.unknown) throw new GameError('bad_request', 'Этот предмет нельзя подарить');
+    const peer = await ctx.store.getUser(to);
+    if (!peer) throw new GameError('not_found', 'Игрок не найден', 404);
+    let item;
+    try {
+      item = await ctx.store.rpc('gift_item', { p_from: ctx.userId, p_to: to, p_uid: it.uid, p_max_inv: MAX_INVENTORY });
+    } catch (e) {
+      throw mapFeatureError(e);
+    }
+    const res = await mutate(ctx, (s, now) => { questBump(s, now, 'gift'); return {}; });
+    if (ctx.notify && /^\d{1,20}$/.test(to)) {
+      try {
+        await ctx.notify(to, `🎁 <b>${htmlEsc(st.username)} подарил(а) вам предмет!</b>\n\n${htmlEsc(item && item.name || it.name)} уже в вашем рюкзаке.`);
+      } catch (e) {
+        console.error('gift notify failed:', e.message);
+      }
+    }
+    return { item, to: cleanName(peer.username) || 'Игрок', state: res.state, levelUp: res.levelUp };
+  },
+
+  // ----- Кейс-баттл -----
+  async cbattle_list(ctx) {
+    let open, mine;
+    try {
+      [open, mine] = await Promise.all([
+        ctx.store.listOpenCaseBattles(50),
+        ctx.store.listUserCaseBattles(ctx.userId, 20)
+      ]);
+    } catch (e) {
+      throw mapFeatureError(e);
+    }
+    return { open: (open || []).map(cbView), mine: (mine || []).map(cbView) };
+  },
+
+  async cbattle_get(ctx, params) {
+    const id = checkBattleId(params.id);
+    let row;
+    try {
+      row = await ctx.store.getCaseBattle(id);
+    } catch (e) {
+      throw mapFeatureError(e);
+    }
+    if (!row) throw new GameError('battle_not_found', 'Баттл не найден', 404);
+    const battle = cbView(row);
+    const mine = battle.slots.some(p => p.id === ctx.userId);
+    if (!mine && battle.status !== 'open') throw new GameError('forbidden', 'Это не ваш баттл', 403);
+    return battle.status === 'done' && mine ? { battle, state: await freshState(ctx) } : { battle };
+  },
+
+  async cbattle_create(ctx, params) {
+    const players = intIn(params.players, LIMITS.CB_MIN_PLAYERS, LIMITS.CB_MAX_PLAYERS, 'players');
+    const cases = params.cases;
+    if (!Array.isArray(cases) || cases.length < 1 || cases.length > LIMITS.CB_MAX_CASES) {
+      throw new GameError('bad_request', `Выберите от 1 до ${LIMITS.CB_MAX_CASES} кейсов`);
+    }
+    let cost = 0;
+    for (const k of cases) {
+      const c = typeof k === 'string' && hasOwn(casesData, k) ? casesData[k] : null;
+      if (!c || !(c.price > 0) || (c.currency && c.currency !== 'stars')) {
+        throw new GameError('bad_request', 'Для баттла подходят только кейсы за звёзды');
+      }
+      cost += c.price;
+    }
+    const row = await ctx.store.getUser(ctx.userId);
+    if (!row) throw new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
+    const st = readState(row);
+    requireFeatures(st);
+    if (st.balance < cost) throw new GameError('no_funds', 'Недостаточно звёзд');
+    // что выпадет каждому месту, решается сейчас и до конца хранится только на сервере
+    const rolls = Array.from({ length: players }, () => cases.map(k => makeItem(rollFromCase(k))));
+    let b;
+    try {
+      b = await ctx.store.rpc('cbattle_create', {
+        p_user_id: ctx.userId, p_name: st.username, p_players: players, p_cases: cases, p_cost: cost, p_rolls: rolls
+      });
+    } catch (e) {
+      throw mapFeatureError(e);
+    }
+    return { battle: cbView(b), state: await freshState(ctx) };
+  },
+
+  async cbattle_join(ctx, params) {
+    const id = checkBattleId(params.id);
+    const row = await ctx.store.getUser(ctx.userId);
+    if (!row) throw new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
+    const st = readState(row);
+    requireFeatures(st);
+    let b;
+    try {
+      b = await ctx.store.rpc('cbattle_join', { p_id: id, p_user_id: ctx.userId, p_name: st.username, p_max_inv: MAX_INVENTORY });
+    } catch (e) {
+      throw mapFeatureError(e);
+    }
+    const battle = cbView(b);
+    if (battle.status === 'done') await notifyCaseBattle(ctx, battle);
+    const res = await mutate(ctx, () => ({}));  // начислить награду за уровень, если опыт перевалил
+    return { battle, state: res.state, levelUp: res.levelUp };
+  },
+
+  async cbattle_cancel(ctx, params) {
+    const id = checkBattleId(params.id);
+    try {
+      await ctx.store.rpc('cbattle_cancel', { p_id: id, p_user_id: ctx.userId });
+    } catch (e) {
+      throw mapFeatureError(e);
+    }
     return { state: await freshState(ctx) };
+  },
+
+  async state(ctx) {
+    const row = await ctx.store.getUser(ctx.userId);
+    if (!row) throw new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
+    const st = readState(row);
+    // опыт за битвы мог поднять уровень — выдать награду
+    if (st.featuresReady && levelInfo(st.xp).level > st.levelPaid) {
+      const res = await mutate(ctx, () => ({}));
+      return { state: res.state, levelUp: res.levelUp };
+    }
+    return { state: publicState(st, ctx.userId, ctx.now()) };
   }
 };
+
+// ---------------------------------------------------------------------
+// Уровни, задания, реакции, подарки, кейс-баттл: помощники
+// ---------------------------------------------------------------------
+function requireFeatures(st) {
+  if (!st.featuresReady) throw new GameError('not_ready', 'Скоро появится', 503);
+}
+
+function checkPlayerId(id) {
+  const s = id === undefined || id === null ? '' : String(id);
+  if (!PLAYER_ID_RE.test(s)) throw new GameError('bad_request', 'Неверный игрок');
+  return s;
+}
+
+function mapFeatureError(e) {
+  if (e instanceof GameError) return e;
+  const msg = String(e && e.message || '');
+  if (/PGRST20[25]|42P01|42883|does not exist|Could not find/.test(msg)) return new GameError('not_ready', 'Скоро появится', 503);
+  if (msg.includes('no_user')) return new GameError('not_found', 'Игрок не найден', 404);
+  if (msg.includes('self')) return new GameError('bad_request', 'Это вы сами');
+  if (msg.includes('item_not_found')) return new GameError('item_not_found', 'Предмет не найден. Обновите инвентарь.', 404);
+  if (msg.includes('peer_full')) return new GameError('peer_full', 'У игрока переполнен рюкзак', 409);
+  if (msg.includes('battle_not_found')) return new GameError('battle_not_found', 'Баттл не найден', 404);
+  if (msg.includes('battle_taken')) return new GameError('battle_taken', 'Баттл уже начался или его закрыли', 409);
+  if (msg.includes('already_in')) return new GameError('already_in', 'Вы уже в этом баттле', 409);
+  if (msg.includes('busy_player')) return new GameError('busy_player', 'У вас уже есть открытый баттл — дождитесь игроков или закройте его', 409);
+  if (msg.includes('no_funds')) return new GameError('no_funds', 'Недостаточно звёзд');
+  if (msg.includes('not_participant')) return new GameError('forbidden', 'Это не ваш баттл', 403);
+  return e;
+}
+
+function cleanReacts(r) {
+  const out = {};
+  for (const { id } of REACTIONS) out[id] = r && typeof r === 'object' ? toInt(r[id]) : 0;
+  return out;
+}
+
+async function takeGifts(ctx) {
+  try {
+    const list = await ctx.store.rpc('gifts_take', { p_user: ctx.userId });
+    return (Array.isArray(list) ? list : []).slice(0, 20).map(g => ({
+      from: cleanName(g && g.from) || 'Игрок',
+      item: g && g.item ? { name: String(g.item.name || ''), icon: String(g.item.icon || ''), rarity: String(g.item.rarity || ''), price: toInt(g.item.price), currency: g.item.currency === 'ton' ? 'ton' : 'stars' } : null
+    })).filter(g => g.item);
+  } catch (e) {
+    return [];  // подарков ещё нет (не запущен SQL) — не мешаем игре
+  }
+}
+
+const dayStartIso = day => new Date(Date.parse(day + 'T00:00:00+03:00')).toISOString();
+
+// Сколько битв игрок сыграл сегодня (по Москве)
+async function battleCounts(ctx, day) {
+  const since = dayStartIso(day);
+  const [battle, cbattle] = await Promise.all([
+    ctx.store.countBattlesSince(ctx.userId, since).catch(() => 0),
+    ctx.store.countCaseBattlesSince(ctx.userId, since).catch(() => 0)
+  ]);
+  return { battle: toInt(battle), cbattle: toInt(cbattle) };
+}
+
+function questProgress(q, c, counts) {
+  const n = q.count === 'battle' || q.count === 'cbattle' ? counts[q.count] : c[q.count];
+  return Math.min(q.target, toInt(n));
+}
+
+async function questsView(ctx, st, now, counts) {
+  const day = questDay(now);
+  const q = st.quests.day === day ? st.quests : { c: {}, done: [], bonus: false };
+  const cnt = counts || await battleCounts(ctx, day);
+  const list = questsFor(ctx.userId, day).map(x => ({
+    id: x.id,
+    title: x.title,
+    target: x.target,
+    progress: questProgress(x, q.c, cnt),
+    claimed: q.done.includes(x.id)
+  }));
+  const next = Date.parse(day + 'T00:00:00+03:00') + 86400000;
+  return {
+    day,
+    list,
+    reward: QUEST_REWARD,
+    bonusReward: QUEST_BONUS_REWARD,
+    bonusClaimed: q.bonus,
+    resetInMs: Math.max(0, next - now)
+  };
+}
+
+// Что видит клиент: предметы участников — только когда баттл сыгран
+function cbView(b) {
+  const status = String(b.status);
+  const slots = (Array.isArray(b.slots) ? b.slots : []).map(p => ({ id: String(p && p.id), name: cleanName(p && p.name) || 'Игрок' }));
+  const done = status === 'done';
+  return {
+    id: String(b.id),
+    creatorId: String(b.creator_id),
+    players: toInt(b.players),
+    cases: Array.isArray(b.cases) ? b.cases.filter(k => typeof k === 'string' && hasOwn(casesData, k)) : [],
+    cost: toInt(b.cost),
+    slots,
+    status,
+    createdAt: iso(b.created_at),
+    ...(done ? {
+      rolls: (Array.isArray(b.rolls) ? b.rolls : []).map(r => (Array.isArray(r) ? r : []).map(it => ({
+        name: String(it && it.name || ''), icon: String(it && it.icon || ''), rarity: String(it && it.rarity || ''), price: toInt(it && it.price)
+      }))),
+      totals: Array.isArray(b.totals) ? b.totals.map(n => toInt(n)) : [],
+      winnerId: b.winner_id ? String(b.winner_id) : null,
+      finishedAt: iso(b.finished_at)
+    } : {})
+  };
+}
+
+async function notifyCaseBattle(ctx, b) {
+  if (!ctx.notify) return;
+  const bank = b.totals.reduce((a, n) => a + n, 0);
+  const winner = b.slots.find(p => p.id === b.winnerId);
+  for (let i = 0; i < b.slots.length; i++) {
+    const p = b.slots[i];
+    if (p.id === ctx.userId || !/^\d{1,20}$/.test(p.id)) continue;
+    const head = !winner ? '🤝 <b>Кейс-баттл: ничья</b> — каждый забрал своё'
+      : p.id === winner.id ? `🏆 <b>Вы выиграли кейс-баттл!</b> Все предметы на ${fmtStars(bank)} ⭐ — ваши`
+        : `📦 <b>Кейс-баттл сыгран.</b> Победил ${htmlEsc(winner.name)} — ${fmtStars(b.totals[b.slots.indexOf(winner)])} ⭐`;
+    try {
+      await ctx.notify(p.id, `${head}\n\nВаши предметы: ${fmtStars(b.totals[i] || 0)} ⭐. Откройте игру, чтобы посмотреть раунды.`);
+    } catch (e) {
+      console.error('cbattle notify failed:', e.message);
+    }
+  }
+}
 
 // ---------------------------------------------------------------------
 // Битвы: помощники
@@ -1071,5 +1475,5 @@ module.exports = {
   handleAction,
   GameError,
   // для тестов
-  _internal: { shuffledDeck, battleView, readState, rollFromCase, statePatch, normalizeItem, getDailyStatus, parseReferrer, cleanName, ITEM_BY_NAME, LEGENDARY_POOL, MAX_INVENTORY }
+  _internal: { shuffledDeck, battleView, cbView, questsView, readQuests, readState, rollFromCase, statePatch, normalizeItem, getDailyStatus, parseReferrer, cleanName, ITEM_BY_NAME, LEGENDARY_POOL, MAX_INVENTORY }
 };

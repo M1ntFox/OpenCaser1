@@ -241,6 +241,14 @@ begin
      where user_id::text = v_winner;
   end if;
 
+  -- опыт обоим (колонка xp появляется после migration_features.sql — до этого просто пропускаем)
+  begin
+    update users set xp = coalesce(xp, 0) + 10 + greatest(1, round(log(10, b.bet::numeric) * 4))::int, rev = rev + 1
+     where user_id::text in (b.creator_id, b.opponent_id);
+  exception when undefined_column then
+    null;
+  end;
+
   update battles
      set creator_picks = b.creator_picks,
          opponent_picks = b.opponent_picks,

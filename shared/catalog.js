@@ -439,8 +439,80 @@
     BATTLE_MAX_BET: 1000000000000,
     BATTLE_TURN_SEC: 20,                    // на ход; не успел — сервер тянет карту за игрока
     BATTLE_FIRST_TURN_SEC: 30,              // первый ход создателю — дольше: он мог отойти
-    BATTLE_FEE_PCT: 5                       // комиссия с банка победителя (ничья — без комиссии)
+    BATTLE_FEE_PCT: 5,                      // комиссия с банка победителя (ничья — без комиссии)
+    // Кейс-баттл: 2–4 игрока открывают одни и те же кейсы, всё забирает тот, у кого дороже
+    CB_MIN_PLAYERS: 2,
+    CB_MAX_PLAYERS: 4,
+    CB_MAX_CASES: 6                         // кейсов в одном баттле (можно одинаковые)
   };
 
-  return { casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES, RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS };
+  // ---------- Уровень игрока ----------
+  // Опыт дают только действия, на которые тратятся звёзды (кейсы, апгрейды, битвы),
+  // ежедневная награда и задания — бесплатный кейс опыта не даёт, иначе это ферма.
+  const XP = {
+    DAILY: 25,
+    QUEST: 40,
+    QUEST_BONUS: 60,
+    BATTLE_PLAY: 10,         // + xpFor(ставка) за каждую сыгранную битву на картах
+    MAX_LEVEL: 100,
+    LEVEL_REWARD: 5000       // звёзд за уровень: на N-й уровень — N × 5000
+  };
+  // за потраченные звёзды: 200 → 9, 10 тыс → 16, 1 млн → 24, 1 млрд → 36 (1 PON = 10 млн звёзд)
+  function xpFor(stars) {
+    stars = Number(stars) || 0;
+    return stars > 0 ? Math.max(1, Math.round(Math.log10(stars) * 4)) : 0;
+  }
+  // сколько опыта нужно, чтобы с уровня L перейти на L+1
+  function xpToNext(level) { return 100 + 50 * (level - 1); }
+  function levelInfo(xp) {
+    xp = Math.max(0, Math.floor(Number(xp) || 0));
+    let level = 1, left = xp;
+    while (level < XP.MAX_LEVEL && left >= xpToNext(level)) { left -= xpToNext(level); level++; }
+    return { level, into: left, need: level < XP.MAX_LEVEL ? xpToNext(level) : 0 };
+  }
+
+  // ---------- Задания дня ----------
+  // Каждый день игроку достаются 3 задания из списка (у всех свои).
+  // count — счётчик, который сервер увеличивает; battle/cbattle сервер считает по таблицам битв.
+  const QUESTS = [
+    { id: 'open5', count: 'open', target: 5, title: 'Открой 5 платных кейсов' },
+    { id: 'open15', count: 'open', target: 15, title: 'Открой 15 платных кейсов' },
+    { id: 'openbig', count: 'open_big', target: 1, title: 'Открой кейс дороже 10 000 звёзд' },
+    { id: 'upgrade', count: 'upgrade', target: 1, title: 'Сделай апгрейд' },
+    { id: 'sell', count: 'sell', target: 3, title: 'Продай 3 предмета' },
+    { id: 'battle', count: 'battle', target: 1, title: 'Сыграй битву на картах' },
+    { id: 'cbattle', count: 'cbattle', target: 1, title: 'Сыграй кейс-баттл' },
+    { id: 'react', count: 'react', target: 1, title: 'Оцени чужую витрину' },
+    { id: 'showcase', count: 'showcase', target: 1, title: 'Поставь предмет на витрину' },
+    { id: 'gift', count: 'gift', target: 1, title: 'Подари предмет другому игроку' }
+  ];
+  const QUEST_REWARD = 25000;        // звёзд за задание
+  const QUEST_BONUS_REWARD = 75000;  // за все три задания дня
+  // день — по Москве
+  function questDay(ms) { return new Date(ms + 3 * 3600000).toISOString().slice(0, 10); }
+  // 3 разных задания на день — у каждого игрока свои, но одни и те же весь день
+  function questsFor(userId, day) {
+    let h = 2166136261;
+    for (const ch of String(userId) + '|' + day) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    const pool = QUESTS.slice();
+    const out = [];
+    while (out.length < 3) {
+      h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+      out.push(pool.splice(h % pool.length, 1)[0]);
+    }
+    return out;
+  }
+
+  // ---------- Реакции на витрину ----------
+  const REACTIONS = [
+    { id: 'fire', emoji: '🔥' },
+    { id: 'love', emoji: '😍' },
+    { id: 'lol', emoji: '😂' },
+    { id: 'gem', emoji: '💎' }
+  ];
+
+  return {
+    casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES, RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS,
+    XP, xpFor, xpToNext, levelInfo, QUESTS, QUEST_REWARD, QUEST_BONUS_REWARD, questDay, questsFor, REACTIONS
+  };
 });

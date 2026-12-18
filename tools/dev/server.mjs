@@ -34,7 +34,7 @@ const J = v => JSON.stringify(v, (k, x) => (typeof x === 'bigint' ? Number(x) : 
 // ---------- база ----------
 const db = new PGlite();
 await db.exec(`create role anon; create role authenticated; create role service_role;`);
-for (const f of ['migration_security.sql', 'migration_music.sql', 'migration_battles.sql']) {
+for (const f of ['migration_security.sql', 'migration_music.sql', 'migration_battles.sql', 'migration_features.sql']) {
   const file = path.join(ROOT, 'supabase', f);
   if (fs.existsSync(file)) await db.exec(fs.readFileSync(file, 'utf8'));
 }
@@ -72,6 +72,12 @@ const store = {
   async listOpenBattles(n) { return (await db.query(`select * from battles where status='open' order by created_at desc limit ${Number(n)}`)).rows; },
   async listUserBattles(u, n) { return (await db.query(`select * from battles where status in ('playing','done') and (creator_id=$1 or opponent_id=$1) order by finished_at desc nulls first limit ${Number(n)}`, [u])).rows; },
   getBattle: id => one(`select * from battles where id = $1`, [id]),
+  async countBattlesSince(u, since) { return (await db.query(`select id from battles where status='done' and finished_at >= $2 and (creator_id=$1 or opponent_id=$1)`, [u, since])).rows.length; },
+  async countCaseBattlesSince(u, since) { return (await db.query(`select id from case_battles where status='done' and finished_at >= $2 and slots @> $1::jsonb`, [J([{ id: u }]), since])).rows.length; },
+  async listOpenCaseBattles(n) { return (await db.query(`select id, creator_id, players, cases, cost, slots, status, created_at from case_battles where status='open' order by created_at desc limit ${Number(n)}`)).rows; },
+  async listUserCaseBattles(u, n) { return (await db.query(`select * from case_battles where status in ('open','done') and slots @> $1::jsonb order by created_at desc limit ${Number(n)}`, [J([{ id: u }])])).rows; },
+  getCaseBattle: id => one(`select * from case_battles where id = $1`, [id]),
+  getReaction: (t, f) => one(`select emoji from reactions where target_id = $1 and from_id = $2`, [t, f]),
   getPromo: c => one(`select * from promo_codes where code = $1`, [c]),
   async insertRedemption(c, u) { return (await db.query(`insert into promo_redemptions (code, user_id) values ($1,$2) on conflict do nothing returning *`, [c, u])).rows.length > 0; },
   async deleteRedemption(c, u) { await db.query(`delete from promo_redemptions where code=$1 and user_id=$2`, [c, u]); }

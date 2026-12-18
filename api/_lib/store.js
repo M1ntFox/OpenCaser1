@@ -110,6 +110,37 @@ function createSupabaseStore({ url, serviceKey, fetchImpl = fetch }) {
       return rows && rows[0] ? rows[0] : null;
     },
 
+    // сыгранные сегодня битвы — для заданий дня
+    async countBattlesSince(userId, sinceIso) {
+      const u = enc(userId);
+      const rows = await request(`/battles?status=eq.done&finished_at=gte.${enc(sinceIso)}&or=(creator_id.eq.${u},opponent_id.eq.${u})&select=id&limit=50`);
+      return rows ? rows.length : 0;
+    },
+
+    async countCaseBattlesSince(userId, sinceIso) {
+      const rows = await request(`/case_battles?status=eq.done&finished_at=gte.${enc(sinceIso)}&slots=cs.${enc(JSON.stringify([{ id: userId }]))}&select=id&limit=50`);
+      return rows ? rows.length : 0;
+    },
+
+    // Кейс-баттл: rolls (что кому выпадет) из открытых баттлов не берём вовсе
+    async listOpenCaseBattles(limit) {
+      return request(`/case_battles?status=eq.open&order=created_at.desc&limit=${Number(limit)}&select=id,creator_id,players,cases,cost,slots,status,created_at`);
+    },
+
+    async listUserCaseBattles(userId, limit) {
+      return request(`/case_battles?status=in.(open,done)&slots=cs.${enc(JSON.stringify([{ id: userId }]))}&order=created_at.desc&limit=${Number(limit)}&select=*`);
+    },
+
+    async getCaseBattle(id) {
+      const rows = await request(`/case_battles?id=eq.${enc(id)}&select=*`);
+      return rows && rows[0] ? rows[0] : null;
+    },
+
+    async getReaction(targetId, fromId) {
+      const rows = await request(`/reactions?target_id=eq.${enc(targetId)}&from_id=eq.${enc(fromId)}&select=emoji`);
+      return rows && rows[0] ? rows[0] : null;
+    },
+
     async getPromo(code) {
       const rows = await request(`/promo_codes?code=eq.${enc(code)}&select=*`);
       return rows && rows[0] ? rows[0] : null;
