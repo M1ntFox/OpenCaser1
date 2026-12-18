@@ -94,6 +94,16 @@ function createSupabaseStore({ url, serviceKey, fetchImpl = fetch }) {
       });
     },
 
+    // Битвы: колоду открытых битв сервер наружу не отдаёт (см. game.js)
+    async listOpenBattles(limit) {
+      return request(`/battles?status=eq.open&order=created_at.desc&limit=${Number(limit)}&select=*`);
+    },
+
+    async listUserBattles(userId, limit) {
+      const u = enc(userId);
+      return request(`/battles?status=eq.done&or=(creator_id.eq.${u},opponent_id.eq.${u})&order=finished_at.desc&limit=${Number(limit)}&select=*`);
+    },
+
     async getPromo(code) {
       const rows = await request(`/promo_codes?code=eq.${enc(code)}&select=*`);
       return rows && rows[0] ? rows[0] : null;

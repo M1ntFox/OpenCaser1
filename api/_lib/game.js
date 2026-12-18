@@ -847,10 +847,178 @@ const actions = {
     return out;
   },
 
+  // ----- Битвы на картах -----
+  async battle_list(ctx) {
+    let open, mine, state;
+    try {
+      [open, mine, state] = await Promise.all([
+        ctx.store.listOpenBattles(50),
+        ctx.store.listUserBattles(ctx.userId, 20),
+        freshState(ctx)
+      ]);
+    } catch (e) {
+      throw mapBattleError(e);
+    }
+    return { open: (open || []).map(battleView), mine: (mine || []).map(battleView), state };
+  },
+
+  async battle_create(ctx, params) {
+    const cards = intIn(params.cards, 1, LIMITS.BATTLE_MAX_CARDS, 'cards');
+    const bet = intIn(params.bet, LIMITS.BATTLE_MIN_BET, LIMITS.BATTLE_MAX_BET, 'bet');
+    const picks = validPicks(params.picks, cards);
+    if (!picks) throw new GameError('bad_request', `Выберите ${cards} ${cards === 1 ? 'карту' : cards < 5 ? 'карты' : 'карт'}`);
+    const row = await ctx.store.getUser(ctx.userId);
+    if (!row) throw new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
+    const st = readState(row);
+    if (st.balance < bet) throw new GameError('no_funds', 'Недостаточно звёзд для такой ставки');
+    let b;
+    try {
+      b = await ctx.store.rpc('battle_create', {
+        p_user_id: ctx.userId, p_name: st.username, p_bet: bet, p_cards: cards,
+        p_picks: picks, p_deck: shuffledDeck(), p_max_open: LIMITS.BATTLE_MAX_OPEN
+      });
+    } catch (e) {
+      throw mapBattleError(e);
+    }
+    return { battle: battleView(b), state: await freshState(ctx) };
+  },
+
+  async battle_join(ctx, params) {
+    const id = checkBattleId(params.id);
+    const n = Array.isArray(params.picks) ? params.picks.length : 0;
+    const picks = n >= 1 && n <= LIMITS.BATTLE_MAX_CARDS ? validPicks(params.picks, n) : null;
+    if (!picks) throw new GameError('bad_picks', 'Выберите свободные карты');
+    const row = await ctx.store.getUser(ctx.userId);
+    if (!row) throw new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
+    const name = readState(row).username;
+    let b;
+    try {
+      b = await ctx.store.rpc('battle_join', {
+        p_battle_id: id, p_user_id: ctx.userId, p_name: name, p_picks: picks, p_fee_pct: LIMITS.BATTLE_FEE_PCT
+      });
+    } catch (e) {
+      throw mapBattleError(e);
+    }
+    const battle = battleView(b);
+    await notifyCreator(ctx, battle);
+    return { battle, state: await freshState(ctx) };
+  },
+
+  async battle_cancel(ctx, params) {
+    const id = checkBattleId(params.id);
+    try {
+      await ctx.store.rpc('battle_cancel', { p_battle_id: id, p_user_id: ctx.userId });
+    } catch (e) {
+      throw mapBattleError(e);
+    }
+    return { state: await freshState(ctx) };
+  },
+
   async state(ctx) {
     return { state: await freshState(ctx) };
   }
 };
+
+// ---------------------------------------------------------------------
+// Битвы: помощники
+// ---------------------------------------------------------------------
+// Колода 1..10 в случайном порядке (криптостойкий Фишер — Йейтс)
+function shuffledDeck() {
+  const d = Array.from({ length: LIMITS.BATTLE_DECK }, (_, i) => i + 1);
+  for (let i = d.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(0, i + 1);
+    [d[i], d[j]] = [d[j], d[i]];
+  }
+  return d;
+}
+
+// n разных позиций колоды
+function validPicks(v, n) {
+  if (!Array.isArray(v) || v.length !== n) return null;
+  const out = [];
+  for (const x of v) {
+    if (!Number.isInteger(x) || x < 0 || x >= LIMITS.BATTLE_DECK || out.includes(x)) return null;
+    out.push(x);
+  }
+  return out;
+}
+
+function checkBattleId(id) {
+  const s = id === undefined || id === null ? '' : String(id);
+  if (!/^\d{1,15}$/.test(s)) throw new GameError('bad_request', 'Неверная битва');
+  return Number(s);
+}
+
+const numArray = v => (Array.isArray(v) ? v.map(Number).filter(Number.isInteger) : []);
+
+// Что видит клиент. Колода открытой битвы не уходит наружу никогда:
+// иначе создатель узнал бы свои карты и отменял проигрышные битвы.
+function battleView(b) {
+  const done = b.status === 'done';
+  return {
+    id: String(b.id),
+    creatorId: String(b.creator_id),
+    creatorName: cleanName(b.creator_name) || 'Игрок',
+    bet: toInt(b.bet),
+    cards: toInt(b.cards),
+    status: String(b.status),
+    creatorPicks: numArray(b.creator_picks),
+    createdAt: b.created_at || null,
+    ...(done ? {
+      opponentId: b.opponent_id ? String(b.opponent_id) : null,
+      opponentName: cleanName(b.opponent_name) || 'Игрок',
+      opponentPicks: numArray(b.opponent_picks),
+      deck: numArray(b.deck),
+      creatorSum: toInt(b.creator_sum),
+      opponentSum: toInt(b.opponent_sum),
+      winnerId: b.winner_id ? String(b.winner_id) : null,
+      prize: toInt(b.prize),
+      fee: toInt(b.fee),
+      finishedAt: b.finished_at || null
+    } : {})
+  };
+}
+
+function mapBattleError(e) {
+  if (e instanceof GameError) return e;
+  const msg = String(e && e.message || '');
+  // таблицы/функций ещё нет — не запущен supabase/migration_battles.sql
+  if (/PGRST20[25]|42P01|42883|does not exist|Could not find/.test(msg)) {
+    return new GameError('not_ready', 'Битвы скоро появятся', 503);
+  }
+  if (msg.includes('battle_not_found')) return new GameError('battle_not_found', 'Битва не найдена', 404);
+  if (msg.includes('battle_taken')) return new GameError('battle_taken', 'Эту битву уже сыграли или отменили', 409);
+  if (msg.includes('own_battle')) return new GameError('own_battle', 'Нельзя играть против себя');
+  if (msg.includes('bad_picks')) return new GameError('bad_picks', 'Эти карты уже заняты — выберите другие');
+  if (msg.includes('too_many')) return new GameError('too_many', `Можно держать не больше ${LIMITS.BATTLE_MAX_OPEN} открытых битв`);
+  if (msg.includes('no_funds')) return new GameError('no_funds', 'Недостаточно звёзд для такой ставки');
+  if (msg.includes('not_participant')) return new GameError('forbidden', 'Это не ваша битва', 403);
+  if (msg.includes('no_user')) return new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
+  return e;
+}
+
+const htmlEsc = s => String(s).replace(/[&<>]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[ch]));
+const fmtStars = n => Number(n).toLocaleString('ru-RU').replace(/ /g, ' ');
+
+// Сообщение от бота создателю: его битву сыграли
+async function notifyCreator(ctx, b) {
+  if (!ctx.notify || !/^\d{1,20}$/.test(b.creatorId)) return;
+  const cards = picks => picks.map(i => b.deck[i]).join(' + ');
+  const outcome = b.winnerId === null
+    ? '🤝 Ничья — ставка вернулась'
+    : b.winnerId === b.creatorId
+      ? `🏆 Вы выиграли ${fmtStars(b.prize)} ⭐`
+      : `😔 Вы проиграли ${fmtStars(b.bet)} ⭐`;
+  const text = `⚔️ <b>Битва на картах сыграна</b>\n\n` +
+    `Соперник: ${htmlEsc(b.opponentName)}\nСтавка: ${fmtStars(b.bet)} ⭐\n\n` +
+    `Ваши карты: ${cards(b.creatorPicks)} = <b>${b.creatorSum}</b>\n` +
+    `Карты соперника: ${cards(b.opponentPicks)} = <b>${b.opponentSum}</b>\n\n${outcome}`;
+  try {
+    await ctx.notify(b.creatorId, text);
+  } catch (e) {
+    console.error('battle notify failed:', e.message);
+  }
+}
 
 function checkTradeId(id) {
   const s = id === undefined || id === null ? '' : String(id);
@@ -870,5 +1038,5 @@ module.exports = {
   handleAction,
   GameError,
   // для тестов
-  _internal: { readState, rollFromCase, statePatch, normalizeItem, getDailyStatus, parseReferrer, cleanName, ITEM_BY_NAME, LEGENDARY_POOL, MAX_INVENTORY }
+  _internal: { shuffledDeck, validPicks, battleView, readState, rollFromCase, statePatch, normalizeItem, getDailyStatus, parseReferrer, cleanName, ITEM_BY_NAME, LEGENDARY_POOL, MAX_INVENTORY }
 };

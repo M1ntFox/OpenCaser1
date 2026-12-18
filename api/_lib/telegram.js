@@ -53,4 +53,28 @@ function validateInitData(initData, botToken, { maxAgeSec = DEFAULT_MAX_AGE_SEC,
   };
 }
 
-module.exports = { validateInitData };
+const APP_URL = 'https://open-caser1.vercel.app';
+
+// Сообщение игроку от бота (с кнопкой «Открыть игру»). Не ждёт дольше timeoutMs.
+async function sendMessage(botToken, chatId, text, { timeoutMs = 2000, button = '🎮 Открыть игру' } = {}) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        chat_id: chatId,
+        text,
+        parse_mode: 'HTML',
+        reply_markup: { inline_keyboard: [[{ text: button, web_app: { url: APP_URL } }]] }
+      })
+    });
+    return res.ok;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+module.exports = { validateInitData, sendMessage };

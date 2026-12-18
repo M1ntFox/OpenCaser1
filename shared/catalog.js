@@ -431,7 +431,14 @@
     UPGRADE_MIN_CHANCE: 1,
     UPGRADE_MAX_CHANCE: 70,
     NFT_STAR_DIVISOR: 10000000,
-    FUSE_MIN_PRICE: 5000000                 // NFT стоит round(цена / 10 млн) PON: дешевле 5 млн в NFT не сплавить
+    FUSE_MIN_PRICE: 5000000,                // NFT стоит round(цена / 10 млн) PON: дешевле 5 млн в NFT не сплавить
+    // Битвы на картах: колода 1..10, каждый тянет от 1 до 5 карт, больше сумма — забирает банк
+    BATTLE_DECK: 10,
+    BATTLE_MAX_CARDS: 5,
+    BATTLE_MIN_BET: 100,
+    BATTLE_MAX_BET: 1000000000000,
+    BATTLE_MAX_OPEN: 3,                     // открытых битв у одного игрока одновременно
+    BATTLE_FEE_PCT: 5                       // комиссия с банка победителя (ничья — без комиссии)
   };
 
   return { casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES, RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS };
