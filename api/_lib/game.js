@@ -667,7 +667,7 @@ const actions = {
       else if (reward.type === 'wallpaper') {
         if (!st.purchasedWallpapers.includes(reward.wallpaperId)) st.purchasedWallpapers.push(reward.wallpaperId);
       } else if (reward.type === 'gift') {
-        const gifts = [...ITEM_BY_KEY.values()].filter(r => r.item.rarity === 'rare' || r.item.rarity === 'epic');
+        const gifts = [...ITEM_BY_KEY.values()].filter(r => (r.item.rarity === 'rare' || r.item.rarity === 'epic') && !casesData[r.caseKey].noDaily);
         item = makeItem(pick(gifts));
         st.inventory.unshift(item);
       }

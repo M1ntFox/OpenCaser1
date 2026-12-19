@@ -1407,7 +1407,7 @@ function shelves() {
     { t: 'Дёшево и сердито', s: 'До 2 000 звёзд за штуку', glow: '#E3E8FF', ks: stars.filter(k => price(k) < 2000) },
     { t: 'Средняя полка', s: 'От 2 000 до 50 000 звёзд', glow: '#FFE1EF', ks: stars.filter(k => price(k) >= 2000 && price(k) < 50000) },
     { t: 'Коллекционные', s: 'До 5 миллионов звёзд', glow: '#FFEFC2', ks: stars.filter(k => price(k) >= 50000 && price(k) <= 5e6) },
-    { t: 'Для безумцев', s: 'Сотни миллионов и миллиарды', glow: '#D8F7E3', ks: stars.filter(k => price(k) > 5e6) },
+    { t: 'Для безумцев', s: 'Десятки миллионов и миллиарды', glow: '#D8F7E3', ks: stars.filter(k => price(k) > 5e6) },
     { t: 'За PON', s: 'Оплата валютой PON', glow: '#D6F0FF', ks: ton }
   ].filter(x => x.ks.length);
 }
@@ -1536,6 +1536,7 @@ function chanceText(c) {
   if (c >= 0.01) return String(Number(c.toPrecision(2))).replace('.', ',') + '%';
   return '&lt;0,01%';
 }
+const MAX_ANIM_TILES = 30;
 function openCase(k) {
   if (!casesData[k]) return;
   unmount3D();
@@ -1548,7 +1549,8 @@ function openCase(k) {
   $('#qty').style.display = maxQty > 1 ? '' : 'none';
   $('#qty').innerHTML = Array.from({ length: maxQty }, (_, i) => i + 1).map(n => `<button data-act="qty" data-n="${n}" class="${n === 1 ? 'on' : ''}">${n}</button>`).join('');
   const pool = [...c.pool].sort((a, b) => b.price - a.price);
-  $('#cLoot').innerHTML = pool.map(it => itemTile(it, '', `<span class="ch">${chanceText(it.chance)}</span>`)).join('');
+  // в огромных кейсах двигаются только самые дорогие: больше сотни анимаций разом — это десятки мегабайт
+  $('#cLoot').innerHTML = pool.map((it, i) => itemTile(it, '', `<span class="ch">${chanceText(it.chance)}</span>`, '', i < MAX_ANIM_TILES ? icon : iconStill)).join('');
   showReels(1);
   openLayer('pCase');
   $('#pCase').scrollTop = 0;
@@ -1671,11 +1673,13 @@ function sellText(d) {
 }
 
 // ===================== Предметы =====================
-function itemTile(it, act, extra = '', attrs = '') {
+// у псов на плитке только модель: «Пёс (Сияющие Доспехи)» целиком не влезает
+const tileName = n => (n.startsWith('Пёс (') ? n.slice(5, -1) : n);
+function itemTile(it, act, extra = '', attrs = '', pic = icon) {
   const nft = it.isNft ? ` nft" style="--nft:${color(it.nftColor)}` : '';
   const tagName = act ? 'button' : 'div';
   const data = act ? ` data-act="${act}" data-uid="${esc(it.uid || '')}" data-name="${esc(it.name)}"` : '';
-  return `<${tagName} class="it r-${rar(it.rarity)}${nft}"${data}${attrs}>${it.isNft ? `<span class="nftid">${esc(it.nftId || 'NFT')}</span>` : ''}<img src="${esc(icon(it.icon))}" alt="" loading="lazy"><span class="n">${esc(it.name)}</span><span class="p">${it.unknown ? '<span class="np">не продаётся</span>' : itemMoney(it, true)}</span>${extra}</${tagName}>`;
+  return `<${tagName} class="it r-${rar(it.rarity)}${nft}"${data}${attrs}>${it.isNft ? `<span class="nftid">${esc(it.nftId || 'NFT')}</span>` : ''}<img src="${esc(pic(it.icon))}" alt="" loading="lazy"><span class="n">${esc(tileName(it.name))}</span><span class="p">${it.unknown ? '<span class="np">не продаётся</span>' : itemMoney(it, true)}</span>${extra}</${tagName}>`;
 }
 const byUid = uid => S.inventory.find(i => i.uid === uid);
 
@@ -1726,7 +1730,7 @@ function pickTarget() {
   const list = ALL_ITEMS.map(it => ({ it, ch: upChance(up.mine, it) }))
     .filter(x => x.ch >= LIMITS.UPGRADE_MIN_CHANCE && x.ch <= LIMITS.UPGRADE_MAX_CHANCE && x.it.name !== up.mine.name)
     .sort((a, b) => a.it.price - b.it.price);
-  openPicker('Что хотим?', `Шанс от ${LIMITS.UPGRADE_MIN_CHANCE}% до ${LIMITS.UPGRADE_MAX_CHANCE}%.`, list.map(x => itemTile(x.it, 'pickedTarget', `<span class="ch">${x.ch}%</span>`)).join(''), 'Нет предметов с подходящим шансом. Возьмите предмет подороже.');
+  openPicker('Что хотим?', `Шанс от ${LIMITS.UPGRADE_MIN_CHANCE}% до ${LIMITS.UPGRADE_MAX_CHANCE}%.`, list.map((x, i) => itemTile(x.it, 'pickedTarget', `<span class="ch">${x.ch}%</span>`, '', i < MAX_ANIM_TILES ? icon : iconStill)).join(''), 'Нет предметов с подходящим шансом. Возьмите предмет подороже.');
 }
 function openPicker(title, note, html, emptyText) {
   $('#pickT').textContent = title;
@@ -1903,7 +1907,7 @@ function renderBook() {
   $('#bagBook').innerHTML = `<div style="font-weight:800">Найдено ${got} из ${total}</div><div class="meter"><i style="width:${Math.round(got / total * 100)}%"></i></div>` +
     groups.map(g => `<div class="cgroup"><b>${esc(g.c.name)}</b><span>${g.found} / ${g.c.pool.length}</span></div><div class="loot">${g.c.pool.map(it => {
       const has = seen.has(it.name);
-      return `<div class="it r-${rar(it.rarity)}${has ? '' : ' locked'}"><img src="${esc(icon(it.icon))}" alt="" loading="lazy"><span class="n">${has ? esc(it.name) : 'Не найден'}</span><span class="p">${has ? itemMoney(it, true) : '???'}</span></div>`;
+      return `<div class="it r-${rar(it.rarity)}${has ? '' : ' locked'}"><img src="${esc((has ? icon : iconStill)(it.icon))}" alt="" loading="lazy"><span class="n">${has ? esc(tileName(it.name)) : 'Не найден'}</span><span class="p">${has ? itemMoney(it, true) : '???'}</span></div>`;
     }).join('')}</div>`).join('');
 }
 let openedUid = null;

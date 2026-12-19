@@ -59,8 +59,9 @@ def frames(src, size, fps):
     a = LottieAnimation.from_tgs(src)
     n, fr = a.lottie_animation_get_totalframe(), a.lottie_animation_get_framerate()
     step = max(1, round(fr / fps))
-    return [a.render_pillow_frame(frame_num=i, width=512, height=512).convert('RGBA').resize((size, size), Image.LANCZOS)
-            for i in range(0, n, step)], round(1000 * step / fr)
+    # rlottie отдаёт цвет, уже умноженный на прозрачность («RGBa»): без перевода свечение выходит грязным
+    return [Image.frombytes('RGBa', (512, 512), a.render_pillow_frame(frame_num=i, width=512, height=512).convert('RGBA').tobytes())
+            .resize((size, size), Image.LANCZOS).convert('RGBA') for i in range(0, n, step)], round(1000 * step / fr)
 
 
 def job(v):

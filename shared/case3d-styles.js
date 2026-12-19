@@ -95,6 +95,14 @@ export const STYLES = {
     glow: '#3ccf7a', beam: '#ffe9a6', light: '#ffd27a',
     front: { text: 'Snoop', style: 'gold', color: '#e0b84f' }
   },
+  dogs: {
+    ...TRUNK, pick: [2, 0, 3], shell: '#17141c', trim: '#0d0b10', inner: '#2a0a10', metal: '#b3202c',
+    skin: 'metal', metalness: 0.35, rough: 0.42, clearcoat: 0.6, lid: 'plain', lidColor: '#3a0c14', latches: false,
+    glow: '#ff2a35', beam: '#ffb9a8', light: '#ff8a70', lightPower: 7,
+    front: { text: 'DOGS', style: 'graffiti', color: '#ff3b45' },
+    lidTop: { text: 'DOGS', style: 'graffiti', color: '#ff3b45' },
+    spots: [{ x: -0.6, y: 0.3, z: 0.14, s: 1.35, rot: 0.06 }, { x: 0.02, y: 0.66, z: -0.3, s: 1.7, rot: 0 }, { x: 0.62, y: 0.28, z: 0.16, s: 1.3, rot: -0.04 }]
+  },
   minicraft: {
     ...TRUNK, pick: [5, 4, 1], shell: '#2f7a22', trim: '#2a5a1e', inner: '#5b2a7a', metal: '#d4a63c',
     skin: 'blocks', lid: 'blocks', lidColor: '#3f8a2c', rough: 0.85, clearcoat: 0,
