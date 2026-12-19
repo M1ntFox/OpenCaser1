@@ -23,6 +23,23 @@
         { name: 'Сердце', rarity: 'common', price: 15, chance: 83.5176, icon: './images/case_bomj/item1.png' }
       ]
     },
+    sweet: {
+      name: 'Сладкоежка',
+      price: 100,
+      isNew: true,
+      noDaily: true,
+      pool: [
+        { name: 'Клубника в Шоколаде', rarity: 'legendary', price: 4500, chance: 0.1084, icon: './images/case_sweet/item1.png' },
+        { name: 'Торт-Мусс', rarity: 'epic', price: 1450, chance: 0.4383, icon: './images/case_sweet/item2.png' },
+        { name: 'Праздничный Капкейк', rarity: 'epic', price: 675, chance: 1.1259, icon: './images/case_sweet/item3.png' },
+        { name: 'Маффин-Зайчик', rarity: 'rare', price: 340, chance: 2.6241, icon: './images/case_sweet/item4.png' },
+        { name: 'Гипно-Леденец', rarity: 'rare', price: 210, chance: 4.7554, icon: './images/case_sweet/item5.png' },
+        { name: 'Пряничное Сердце', rarity: 'uncommon', price: 135, chance: 8.2028, icon: './images/case_sweet/item6.png' },
+        { name: 'Свеча на Торт', rarity: 'uncommon', price: 85, chance: 14.517, icon: './images/case_sweet/item7.png' },
+        { name: 'Мороженое', rarity: 'common', price: 55, chance: 24.8403, icon: './images/case_sweet/item8.png' },
+        { name: 'Лапша Быстрого Приготовления', rarity: 'common', price: 35, chance: 43.3878, icon: './images/case_sweet/item9.png' }
+      ]
+    },
     standart: {
       name: 'Бедняк',
       price: 200,
@@ -36,6 +53,21 @@
         { name: 'Шляпа', rarity: 'common', price: 325, chance: 8.7527, icon: './images/case_standart/item6.png' },
         { name: 'Лепесток Сакуры', rarity: 'common', price: 100, chance: 34.4085, icon: './images/case_standart/item8.png' },
         { name: 'Злой Глаз', rarity: 'common', price: 100, chance: 39.0584, icon: './images/case_standart/item2.png' }
+      ]
+    },
+    winter: {
+      name: 'Зимний',
+      price: 300,
+      isNew: true,
+      noDaily: true,
+      pool: [
+        { name: 'Снежный Шар', rarity: 'legendary', price: 13500, chance: 0.1316, icon: './images/case_winter/item1.png' },
+        { name: 'Рождественский Венок', rarity: 'epic', price: 3900, chance: 0.6292, icon: './images/case_winter/item2.png' },
+        { name: 'Бубенчик', rarity: 'epic', price: 1600, chance: 1.9331, icon: './images/case_winter/item3.png' },
+        { name: 'Рождественский Носок', rarity: 'rare', price: 725, chance: 5.2406, icon: './images/case_winter/item4.png' },
+        { name: 'Снежные Варежки', rarity: 'rare', price: 390, chance: 11.4455, icon: './images/case_winter/item5.png' },
+        { name: 'Какао с Зефиром', rarity: 'uncommon', price: 215, chance: 24.2365, icon: './images/case_winter/item6.png' },
+        { name: 'Бенгальский Огонь', rarity: 'common', price: 110, chance: 56.3835, icon: './images/case_winter/item7.png' }
       ]
     },
     romance: {
@@ -53,6 +85,24 @@
         { name: 'Шляпа Ведьмы', rarity: 'rare', price: 350, chance: 11.0291, icon: './images/case_romance/item3.png' },
         { name: 'Новогодняя Змея 2025', rarity: 'common', price: 325, chance: 14.0797, icon: './images/case_romance/item5.png' },
         { name: 'Шапка Санта Клауса', rarity: 'common', price: 100, chance: 47.6237, icon: './images/case_romance/item4.png' }
+      ]
+    },
+    magic: {
+      name: 'Колдовство',
+      price: 650,
+      isNew: true,
+      noDaily: true,
+      pool: [
+        { name: 'Лампа-Мираж', rarity: 'legendary', price: 32500, chance: 0.1183, icon: './images/case_magic/item1.png' },
+        { name: 'Волшебное Зелье', rarity: 'legendary', price: 11500, chance: 0.3833, icon: './images/case_magic/item2.png' },
+        { name: 'Кукла Вуду', rarity: 'epic', price: 4800, chance: 1.0304, icon: './images/case_magic/item3.png' },
+        { name: 'Цветок-Череп', rarity: 'epic', price: 2400, chance: 2.2576, icon: './images/case_magic/item4.png' },
+        { name: 'Летающая Метла', rarity: 'rare', price: 1400, chance: 4.1548, icon: './images/case_magic/item5.png' },
+        { name: 'Сердце в Ловушке', rarity: 'rare', price: 900, chance: 6.8501, icon: './images/case_magic/item6.png' },
+        { name: 'Мухомор', rarity: 'uncommon', price: 590, chance: 11.0467, icon: './images/case_magic/item7.png' },
+        { name: 'Острый Язычок', rarity: 'uncommon', price: 410, chance: 16.6767, icon: './images/case_magic/item8.png' },
+        { name: 'Беспокойная Банка', rarity: 'common', price: 300, chance: 23.7483, icon: './images/case_magic/item9.png' },
+        { name: 'Свеча Любви', rarity: 'common', price: 220, chance: 33.7338, icon: './images/case_magic/item10.png' }
       ]
     },
     manager: {
@@ -147,6 +197,23 @@
         { name: 'Мини Оскар (Огненно-Жаркий)', rarity: 'common', price: 87550, chance: 18.1114, icon: './images/case_lux/item7.png' },
         { name: 'Электрический Череп (Терминатор)', rarity: 'common', price: 70225, chance: 24.6499, icon: './images/case_lux/item8.png' },
         { name: 'Перстень-Кольцо (Звезда Смерти)', rarity: 'common', price: 49575, chance: 30.5575, icon: './images/case_lux/item9.png' }
+      ]
+    },
+    shiny: {
+      name: 'Побрякушки',
+      price: 2500,
+      isNew: true,
+      noDaily: true,
+      pool: [
+        { name: 'Горшок Золота', rarity: 'legendary', price: 125000, chance: 0.1176, icon: './images/case_shiny/item1.png' },
+        { name: 'Лунный Кулон', rarity: 'legendary', price: 41000, chance: 0.4324, icon: './images/case_shiny/item2.png' },
+        { name: 'Медаль Победы', rarity: 'epic', price: 17500, chance: 1.169, icon: './images/case_shiny/item3.png' },
+        { name: 'Туфли Феи', rarity: 'epic', price: 8200, chance: 2.8339, icon: './images/case_shiny/item4.png' },
+        { name: 'Медальон Удачи', rarity: 'rare', price: 4600, chance: 5.5676, icon: './images/case_shiny/item5.png' },
+        { name: 'Золотая Соска', rarity: 'rare', price: 2900, chance: 9.5438, icon: './images/case_shiny/item6.png' },
+        { name: 'Клевер Удачи', rarity: 'uncommon', price: 1850, chance: 16.1354, icon: './images/case_shiny/item7.png' },
+        { name: 'Перьевая Ручка', rarity: 'common', price: 1250, chance: 25.5079, icon: './images/case_shiny/item8.png' },
+        { name: 'Галстук-Бабочка', rarity: 'common', price: 875, chance: 38.6924, icon: './images/case_shiny/item9.png' }
       ]
     },
     frosty: {
