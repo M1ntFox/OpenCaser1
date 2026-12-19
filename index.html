@@ -114,6 +114,23 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
   padding:8px 14px;font-weight:800;font-size:14px;box-shadow:0 3px 0 var(--shc)}
 .hero img{width:125%;max-width:none;margin:-40px 0 -22px -8%;filter:drop-shadow(0 8px 0 rgba(13,14,26,.35))}
 
+/* --- кейс дня --- */
+.dayc{position:relative;display:grid;grid-template-columns:40% minmax(0,1fr);align-items:center;gap:12px;width:100%;margin-top:18px;padding:8px 14px 8px 8px;text-align:left;
+  background:var(--sun);color:var(--ink);border:2.5px solid var(--ink);border-radius:24px;box-shadow:0 5px 0 var(--shc);transition:transform .08s,box-shadow .08s}
+.dayc:active{transform:translateY(3px);box-shadow:0 2px 0 var(--shc)}
+.dayc .dpic{display:grid;place-items:center;aspect-ratio:1.18;border-radius:17px;background:radial-gradient(circle at 50% 60%,#fff 0 40%,rgba(255,255,255,.25) 74%)}
+.dayc .dpic img{width:100%;height:100%;object-fit:contain}
+.dayc .dtx{display:grid;gap:5px}
+.dayc small{font:13px/1 var(--disp);opacity:.75}
+.dayc b{font:21px/1.05 var(--disp);overflow-wrap:anywhere}
+.dayc .dpr{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font:17px/1 var(--disp)}
+.dayc .dpr s{font-size:13px;opacity:.6}
+.dayc em{font-style:normal;font-size:13px;font-weight:700}
+.dayc em i{font-style:normal;font-variant-numeric:tabular-nums}
+.dayc .off{position:absolute;top:-11px;right:-6px;z-index:1;padding:6px 10px 5px;border-radius:10px;background:var(--pink);color:#fff;border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);font:16px/1 var(--disp);transform:rotate(6deg)}
+.blister .new.day{background:var(--sun);color:var(--ink)}
+.was{opacity:.65;font-size:.78em;margin-right:2px}
+
 /* --- полки с кейсами --- */
 .shelf{margin:30px 0 12px}
 .shelf h2{font:23px/1.05 var(--disp);margin:0}
@@ -856,6 +873,7 @@ button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
       </div>
       <img src="./images/case_bomj/case_bomj.png" alt="">
     </button>
+    <button class="dayc" data-act="case" id="dayCase"></button>
     <div id="shelves"></div>
   </section>
 
@@ -1121,7 +1139,8 @@ button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
 
 // ===================== Основа =====================
 const tg = (window.Telegram && window.Telegram.WebApp) || null;
-const { casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES, TON_BANK_TOTAL, LIMITS, XP, levelInfo, REACTIONS } = window.GAME_CATALOG;
+const { casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES, TON_BANK_TOTAL, LIMITS, XP, levelInfo, REACTIONS,
+  questDay, dailyCase, casePrice, marketBase, marketFee, CLAN, clanWeekEnd } = window.GAME_CATALOG;
 // награда за следующего друга (растёт, но с потолком)
 const refNext = n => Math.min(LIMITS.REFERRAL_MAX_REWARD || Infinity, LIMITS.REFERRAL_BASE_REWARD + n * LIMITS.REFERRAL_STEP_REWARD);
 // Публичный ключ: им можно ТОЛЬКО читать публичные данные. Все изменения делает сервер /api/game.
@@ -1420,16 +1439,35 @@ function shelves() {
     { t: 'За PON', s: 'Оплата валютой PON', glow: '#D6F0FF', ks: ton }
   ].filter(x => x.ks.length);
 }
+// ----- кейс дня: меняется в полночь по Москве, выбор считается по дате, как и на сервере -----
+let shelfDay = '';
+const today = () => questDay(now());
+const priceOf = k => casePrice(k, today());
+const dayLeft = () => Date.parse(today() + 'T00:00:00+03:00') + 86400000 - now();
+function paintDay() {
+  const k = dailyCase(shelfDay), c = casesData[k];
+  $('#dayCase').dataset.k = k;
+  $('#dayCase').innerHTML = `<span class="off">−${LIMITS.DAILY_CASE_OFF}%</span><span class="dpic"><img src="${esc(caseImage(k))}" alt=""></span>
+    <span class="dtx"><small>Кейс дня</small><b>${esc(c.name)}</b><span class="dpr"><s>${esc(short(c.price))}</s>${money(priceOf(k), false, true)}</span><em>Ещё <i id="dayT">${hms(dayLeft())}</i></em></span>`;
+}
+function tickDay() {
+  if (!shelfDay) return;
+  if (shelfDay !== today()) { $('#shelves').innerHTML = ''; renderCases(); if (curCase) paintOpenBtn(); return; }
+  const t = $('#dayT');
+  if (t) t.textContent = hms(dayLeft());
+}
 function renderCases() {
   const box = $('#shelves');
-  if (box.childElementCount) { paintPerks(); return; }
+  if (box.childElementCount) { tickDay(); paintPerks(); return; }
+  shelfDay = today();
+  paintDay();
   GLOW.bomj = '#FFE1EF';
   box.innerHTML = shelves().map(sh => {
     sh.ks.forEach(k => { GLOW[k] = sh.glow; });
     return `<div class="shelf"><h2>${esc(sh.t)}</h2><p>${esc(sh.s)}</p></div><div class="grid2">${sh.ks.map((k, i) => {
       const c = casesData[k];
       const wide = sh.ks.length % 2 === 1 && i === sh.ks.length - 1;
-      return `<button class="blister${wide ? ' wide' : ''}" data-act="case" data-k="${esc(k)}" style="--glow:${sh.glow}">${c.isNew ? '<span class="new">НОВЫЙ</span>' : ''}<span class="art"><img src="${esc(caseImage(k))}" alt="" loading="lazy"></span><b>${esc(c.name)}</b><span class="tag">${money(c.price, isTonCase(k), true)}</span></button>`;
+      return `<button class="blister${wide ? ' wide' : ''}" data-act="case" data-k="${esc(k)}" style="--glow:${sh.glow}">${priceOf(k) < c.price ? `<span class="new day">−${LIMITS.DAILY_CASE_OFF}%</span>` : c.isNew ? '<span class="new">НОВЫЙ</span>' : ''}<span class="art"><img src="${esc(caseImage(k))}" alt="" loading="lazy"></span><b>${esc(c.name)}</b><span class="tag">${money(priceOf(k), isTonCase(k), true)}</span></button>`;
     }).join('')}</div>`;
   }).join('');
   paintPerks();
@@ -1581,7 +1619,7 @@ function paintOpenBtn() {
   if (!curCase) return;
   paintFast();
   const c = casesData[curCase];
-  const total = c.price * qty;
+  const total = priceOf(curCase) * qty;
   const ton = isTonCase(curCase);
   const have = ton ? S.ton : S.balance;
   const btn = $('#btnOpen');
@@ -1593,7 +1631,7 @@ function paintOpenBtn() {
   else if (wait > 0) btn.textContent = 'Секунду…';
   else if (total === 0) btn.textContent = qty > 1 ? `Открыть ${qty} бесплатно` : 'Открыть бесплатно';
   else if (have < total) btn.innerHTML = `Не хватает ${ton ? 'PON' : 'звёзд'}`;
-  else btn.innerHTML = `Открыть${qty > 1 ? ' ' + qty : ''} за ${money(total, ton, true)}`;
+  else btn.innerHTML = `Открыть${qty > 1 ? ' ' + qty : ''} за ${total < c.price * qty ? `<s class="was">${esc(short(c.price * qty))}</s>` : ''}${money(total, ton, true)}`;
   $$('#qty button').forEach(b => { b.disabled = spinning; });
 }
 async function doOpen() {
@@ -1606,7 +1644,7 @@ async function doOpen() {
   if (cube) { $('#cStage').classList.remove('opened'); cube.charge(); }
   let d;
   try {
-    [d] = await Promise.all([api('open_case', { caseKey: key, qty }), cube && !fastOpen ? sleep(450) : null]);
+    [d] = await Promise.all([api('open_case', { caseKey: key, qty, price: priceOf(key) }), cube && !fastOpen ? sleep(450) : null]);
   } catch (e) {
     spinning = false;
     paintOpenBtn();
@@ -3787,6 +3825,7 @@ $('#promoIn').addEventListener('keydown', e => { if (e.key === 'Enter') redeem()
 // ===================== Таймеры =====================
 setInterval(() => {
   if (tab === 'cases') paintPerks();
+  tickDay();
   if (stack.includes('sDaily')) renderDaily();
 }, 1000);
 

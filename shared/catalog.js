@@ -721,7 +721,16 @@
     // Кейс-баттл: 2–4 игрока открывают одни и те же кейсы, всё забирает тот, у кого дороже
     CB_MIN_PLAYERS: 2,
     CB_MAX_PLAYERS: 4,
-    CB_MAX_CASES: 6                         // кейсов в одном баттле (можно одинаковые)
+    CB_MAX_CASES: 6,                        // кейсов в одном баттле (можно одинаковые)
+    // Кейс дня: скидка в процентах. Кейсы возвращают 90% цены, со скидкой 5% выходит около 95% — в минус игра не уйдёт
+    DAILY_CASE_OFF: 5,
+    DAILY_CASE_MAX: 5000000,                // дороже этого кейсом дня не бывает — чтобы хватило всем
+    // Рынок: игроки продают предметы друг другу за звёзды
+    MARKET_FEE_PCT: 5,                      // комиссия с продавца — сгорает
+    MARKET_MAX_OPEN: 10,                    // лотов одновременно
+    MARKET_MAX_MULT: 10,                    // не дороже 10 обычных цен: защита от опечаток и обмана
+    MARKET_PAGE: 30,
+    MARKET_PON_STARS: 7000000               // во сколько звёзд рынок оценивает 1 PON (самый выгодный курс банка)
   };
 
   // ---------- Уровень игрока ----------
@@ -789,6 +798,57 @@
     return out;
   }
 
+  // ---------- Кейс дня ----------
+  // Один и тот же у всех, меняется в полночь по Москве. Выбор считается по дате,
+  // поэтому сервер и игра всегда показывают одинаковый.
+  const DAILY_CASES = Object.keys(casesData)
+    .filter(k => casesData[k].price > 0 && casesData[k].price <= LIMITS.DAILY_CASE_MAX && (casesData[k].currency || 'stars') === 'stars')
+    .sort((a, b) => casesData[a].price - casesData[b].price || (a < b ? -1 : 1));
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  // шаг по списку: за круг проходит все кейсы по разу, а соседние дни сильно отличаются ценой
+  const DAILY_STEP = [7, 11, 13, 5, 3, 1].find(x => gcd(x, DAILY_CASES.length) === 1);
+  function dailyCase(day) {
+    const n = Math.floor(Date.parse(day + 'T00:00:00Z') / 86400000);
+    return DAILY_CASES[(n * DAILY_STEP) % DAILY_CASES.length];
+  }
+  // сколько кейс стоит в этот день
+  function casePrice(key, day) {
+    const p = casesData[key].price;
+    return dailyCase(day) === key ? Math.ceil(p * (100 - LIMITS.DAILY_CASE_OFF) / 100) : p;
+  }
+
+  // ---------- Рынок ----------
+  // обычная цена предмета в звёздах (NFT стоят в PON)
+  function marketBase(item) {
+    return item.currency === 'ton' ? item.price * LIMITS.MARKET_PON_STARS : item.price;
+  }
+  const marketFee = price => Math.max(1, Math.floor(price * LIMITS.MARKET_FEE_PCT / 100));
+
+  // ---------- Кланы ----------
+  // Очки клана — опыт, который участники заработали за неделю, уже будучи в клане.
+  // У опыта есть дневной потолок, поэтому накрутить очки нельзя.
+  const CLAN = {
+    COST: 100000,       // создать клан
+    MAX_MEMBERS: 20,
+    NAME_MIN: 2,
+    NAME_MAX: 18,
+    MIN_OWN: 150,       // столько очков надо принести самому, чтобы забирать награды
+    TIERS: [            // награда каждому участнику
+      { points: 1500, reward: 100000 },
+      { points: 5000, reward: 200000 },
+      { points: 12000, reward: 400000 }
+    ],
+    EMOJI: ['🐺', '🦊', '🐻', '🦁', '🐸', '🐲', '🦈', '🦅', '👑', '🔥', '⚡', '💎', '🚀', '💀', '🍀', '⚔️'],
+    COLORS: ['#FF4F9A', '#2440F0', '#22B35E', '#FF8A2A', '#8B45E0', '#E4232B', '#0E9AA7', '#3A3F5C']
+  };
+  // неделя — с понедельника, по Москве; возвращает дату понедельника
+  function clanWeek(ms) {
+    const d = new Date(ms + 3 * 3600000);
+    d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7);
+    return d.toISOString().slice(0, 10);
+  }
+  const clanWeekEnd = week => Date.parse(week + 'T00:00:00+03:00') + 7 * 86400000;
+
   // ---------- Реакции на витрину ----------
   const REACTIONS = [
     { id: 'fire', emoji: '🔥' },
@@ -799,6 +859,7 @@
 
   return {
     casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES, RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS,
-    XP, xpFor, xpToNext, xpStart, levelInfo, QUESTS, QUEST_REWARD, QUEST_BONUS_REWARD, questDay, questsFor, REACTIONS
+    XP, xpFor, xpToNext, xpStart, levelInfo, QUESTS, QUEST_REWARD, QUEST_BONUS_REWARD, questDay, questsFor, REACTIONS,
+    DAILY_CASES, dailyCase, casePrice, marketBase, marketFee, CLAN, clanWeek, clanWeekEnd
   };
 });

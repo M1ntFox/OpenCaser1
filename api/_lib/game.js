@@ -7,7 +7,8 @@ const catalog = require('../../shared/catalog.js');
 const {
   casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES,
   RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS,
-  XP, xpFor, levelInfo, xpStart, QUESTS, QUEST_REWARD, QUEST_BONUS_REWARD, questDay, questsFor, REACTIONS
+  XP, xpFor, levelInfo, xpStart, QUESTS, QUEST_REWARD, QUEST_BONUS_REWARD, questDay, questsFor, REACTIONS,
+  casePrice, marketBase, marketFee, CLAN, clanWeek, clanWeekEnd
 } = catalog;
 const STARS_PER_TON = 10000000;  // для опыта: 1 PON считается как 10 млн звёзд
 
@@ -244,8 +245,15 @@ function readQuests(q) {
     c,
     done: ok ? stringArray(q.done).filter(id => QUESTS.some(x => x.id === id)) : [],
     bonus: ok && q.bonus === true,
-    x0: ok && Number.isFinite(Number(q.x0)) && q.x0 !== null ? toInt(q.x0) : null
+    x0: ok && Number.isFinite(Number(q.x0)) && q.x0 !== null ? toInt(q.x0) : null,
+    ...weekPart(q)
   };
+}
+// Неделя клана живёт рядом с заданиями: w — какая неделя, w0 — опыт на её начало,
+// cl — какие награды клана за неё уже забраны
+function weekPart(q) {
+  if (!q || typeof q !== 'object' || typeof q.w !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(q.w)) return {};
+  return { w: q.w, w0: toInt(q.w0), cl: Array.isArray(q.cl) ? q.cl.filter(i => Number.isInteger(i) && i >= 0 && i < CLAN.TIERS.length) : [] };
 }
 
 // Опыт и счётчики заданий меняются внутри mutate — вместе с остальным состоянием
@@ -255,7 +263,7 @@ function gainXp(st, n) {
 function questBump(st, now, counter, n = 1) {
   if (!st.featuresReady || !(n > 0)) return;
   const day = questDay(now);
-  if (st.quests.day !== day) st.quests = { day, c: {}, done: [], bonus: false };
+  if (st.quests.day !== day) st.quests = { day, c: {}, done: [], bonus: false, ...weekPart(st.quests) };
   st.quests.c[counter] = (st.quests.c[counter] || 0) + n;
 }
 // Дневной потолок опыта. Считаем от опыта на начало дня (quests.x0) — так он касается
@@ -271,10 +279,12 @@ function startXpDay(st, now) {
     // опыт, пришедший после последнего захода, засчитываем в прошлый день — в его потолок
     const prev = st.quests.x0 !== null ? st.quests.x0 : xpBase(st);
     st.xp = Math.min(st.xp, prev + XP.DAILY_CAP);
-    st.quests = { day, c: {}, done: [], bonus: false, x0: st.xp };
+    st.quests = { day, c: {}, done: [], bonus: false, x0: st.xp, ...weekPart(st.quests) };
   } else if (st.quests.x0 === null) {
     st.quests.x0 = xpBase(st);
   }
+  const week = clanWeek(now);
+  if (st.quests.w !== week) Object.assign(st.quests, { w: week, w0: st.xp, cl: [] });
 }
 function capXp(st) {
   if (st.featuresReady && st.quests.x0 !== null) st.xp = Math.min(st.xp, st.quests.x0 + XP.DAILY_CAP);
@@ -501,11 +511,17 @@ const actions = {
     const c = casesData[caseKey];
     const qty = intIn(params.qty ?? 1, 1, c.price === 0 ? LIMITS.FREE_CASE_MAX_QTY : LIMITS.MAX_CASES_PER_OPEN, 'qty');
     const currency = c.currency || 'stars';
-    const total = c.price * qty;
     let tonSpent = 0;
 
     const res = await mutate(ctx, (st, now) => {
       tonSpent = 0;
+      // у кейса дня цена со скидкой; игра присылает цену, которую видел игрок, — если в полночь
+      // кейс дня сменился, дороже без спроса не спишем
+      const price = casePrice(caseKey, questDay(now));
+      const total = price * qty;
+      if (params.price !== undefined && toInt(params.price) < price) {
+        throw new GameError('price_changed', 'Кейс дня сменился — цена обновилась', 409);
+      }
       // у бесплатного и платных кейсов свои паузы, друг другу они не мешают
       const free = c.price === 0;
       const last = free ? st.lastFreeOpen : st.lastCaseOpen;
@@ -1251,6 +1267,210 @@ const actions = {
     return { state: await freshState(ctx) };
   },
 
+  // ----- Рынок: игроки продают предметы друг другу за звёзды -----
+  async market_list(ctx, params) {
+    const sort = ['new', 'cheap', 'rich'].includes(params.sort) ? params.sort : 'new';
+    const offset = intIn(params.offset ?? 0, 0, 100000, 'offset');
+    const q = cleanName(params.q).toLowerCase();
+    // в базу уходят только названия из каталога, а не текст игрока
+    const names = q ? [...ITEM_BY_NAME.keys()].filter(n => n.toLowerCase().includes(q)) : null;
+    let list, mine;
+    try {
+      [list, mine] = await Promise.all([
+        names && !names.length ? { total: 0, items: [] }
+          : ctx.store.rpc('market_list', { p_sort: sort, p_names: names, p_limit: LIMITS.MARKET_PAGE, p_offset: offset }),
+        offset ? null : ctx.store.rpc('market_mine', { p_user: ctx.userId, p_limit: LIMITS.MARKET_MAX_OPEN + 20 })
+      ]);
+    } catch (e) {
+      throw mapMarketError(e);
+    }
+    const view = l => lotView(l, ctx.userId);
+    return {
+      items: (list && Array.isArray(list.items) ? list.items : []).map(view).filter(Boolean),
+      total: toInt(list && list.total),
+      ...(mine ? { mine: mine.map(view).filter(Boolean) } : {})
+    };
+  },
+
+  async market_create(ctx, params) {
+    if (typeof params.uid !== 'string' || !UID_RE.test(params.uid)) throw new GameError('bad_request', 'Не указан предмет');
+    let row = await ctx.store.getUser(ctx.userId);
+    if (!row) throw new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
+    let st = readState(row);
+    if (needsPersist(row, st)) {
+      await mutate(ctx, () => ({}));
+      row = await ctx.store.getUser(ctx.userId);
+      st = readState(row);
+    }
+    const it = st.inventory.find(x => x.uid === params.uid);
+    if (!it) throw new GameError('item_not_found', 'Предмет не найден. Обновите инвентарь.', 404);
+    if (it.unknown || !(it.price > 0)) throw new GameError('bad_request', 'Этот предмет нельзя продать');
+    const base = marketBase(it), max = base * LIMITS.MARKET_MAX_MULT;
+    const price = Number(params.price);
+    if (!Number.isSafeInteger(price) || price < base || price > max) {
+      throw new GameError('bad_price', `Цена — от ${fmtStars(base)} до ${fmtStars(max)} ⭐`);
+    }
+    let l;
+    try {
+      l = await ctx.store.rpc('market_create', {
+        p_user: ctx.userId, p_name: st.username, p_uid: it.uid, p_item_name: it.name, p_price: price, p_max_open: LIMITS.MARKET_MAX_OPEN
+      });
+    } catch (e) {
+      throw mapMarketError(e);
+    }
+    return { lot: lotView(l, ctx.userId), state: await freshState(ctx) };
+  },
+
+  async market_cancel(ctx, params) {
+    const id = checkBattleId(params.id);
+    let l;
+    try {
+      l = await ctx.store.rpc('market_cancel', { p_id: id, p_user: ctx.userId, p_max_inv: MAX_INVENTORY });
+    } catch (e) {
+      throw mapMarketError(e);
+    }
+    return { lot: lotView(l, ctx.userId), state: await freshState(ctx) };
+  },
+
+  async market_buy(ctx, params) {
+    const id = checkBattleId(params.id);
+    const price = intIn(params.price, 1, Number.MAX_SAFE_INTEGER, 'price');
+    const row = await ctx.store.getUser(ctx.userId);
+    if (!row) throw new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
+    const name = readState(row).username;
+    let l;
+    try {
+      l = await ctx.store.rpc('market_buy', {
+        p_id: id, p_user: ctx.userId, p_name: name, p_price: price, p_fee_pct: LIMITS.MARKET_FEE_PCT, p_max_inv: MAX_INVENTORY
+      });
+    } catch (e) {
+      throw mapMarketError(e);
+    }
+    const lot = lotView(l, ctx.userId);
+    if (ctx.notify && /^\d{1,20}$/.test(String(l.seller_id))) {
+      try {
+        await ctx.notify(String(l.seller_id), `💰 <b>Ваш лот купили!</b>\n\n${htmlEsc(lot.item.name)} → ${htmlEsc(name)}\nВам зачислено ${fmtStars(toInt(l.price) - toInt(l.fee))} ⭐`);
+      } catch (e) {
+        console.error('market notify failed:', e.message);
+      }
+    }
+    return { item: lot.item, state: await freshState(ctx) };
+  },
+
+  // ----- Кланы -----
+  // Свой клан, топ недели и что уже забрано
+  async clan_home(ctx) {
+    const st = await settleWeek(ctx);
+    const week = clanWeek(ctx.now());
+    let clan, top;
+    try {
+      [clan, top] = await Promise.all([
+        ctx.store.rpc('clan_get', { p_id: null, p_user: ctx.userId, p_week: week, p_daycap: XP.DAILY_CAP }),
+        ctx.store.rpc('clan_top', { p_week: week, p_daycap: XP.DAILY_CAP, p_limit: 30 })
+      ]);
+    } catch (e) {
+      throw mapClanError(e);
+    }
+    return {
+      clan: clanView(clan),
+      top: (Array.isArray(top) ? top : []).map(clanRow),
+      claimed: st.quests.w === week ? st.quests.cl : [],
+      endsAt: clanWeekEnd(week)
+    };
+  },
+
+  async clan_view(ctx, params) {
+    const id = checkBattleId(params.id);
+    let clan;
+    try {
+      clan = await ctx.store.rpc('clan_get', { p_id: id, p_user: ctx.userId, p_week: clanWeek(ctx.now()), p_daycap: XP.DAILY_CAP });
+    } catch (e) {
+      throw mapClanError(e);
+    }
+    if (!clan) throw new GameError('clan_not_found', 'Этого клана больше нет', 404);
+    return { clan: clanView(clan) };
+  },
+
+  async clan_create(ctx, params) {
+    const name = [...cleanName(params.name)].slice(0, CLAN.NAME_MAX).join('').trim();
+    if ([...name].length < CLAN.NAME_MIN) throw new GameError('bad_request', `Название — от ${CLAN.NAME_MIN} до ${CLAN.NAME_MAX} символов`);
+    if (!CLAN.EMOJI.includes(params.emoji) || !CLAN.COLORS.includes(params.color)) throw new GameError('bad_request', 'Выберите значок и цвет');
+    await settleWeek(ctx);
+    try {
+      await ctx.store.rpc('clan_create', { p_user: ctx.userId, p_name: name, p_emoji: params.emoji, p_color: params.color, p_cost: CLAN.COST });
+    } catch (e) {
+      throw mapClanError(e);
+    }
+    return { ...await actions.clan_home(ctx), state: await freshState(ctx) };
+  },
+
+  async clan_join(ctx, params) {
+    const id = checkBattleId(params.id);
+    await settleWeek(ctx);
+    try {
+      await ctx.store.rpc('clan_join', { p_id: id, p_user: ctx.userId, p_max: CLAN.MAX_MEMBERS });
+    } catch (e) {
+      throw mapClanError(e);
+    }
+    return actions.clan_home(ctx);
+  },
+
+  async clan_leave(ctx) {
+    try {
+      await ctx.store.rpc('clan_leave', { p_user: ctx.userId });
+    } catch (e) {
+      throw mapClanError(e);
+    }
+    return actions.clan_home(ctx);
+  },
+
+  async clan_kick(ctx, params) {
+    const id = checkPlayerId(params.id);
+    try {
+      await ctx.store.rpc('clan_kick', { p_owner: ctx.userId, p_user: id });
+    } catch (e) {
+      throw mapClanError(e);
+    }
+    return actions.clan_home(ctx);
+  },
+
+  async clan_close(ctx, params) {
+    try {
+      await ctx.store.rpc('clan_close', { p_owner: ctx.userId, p_closed: params.closed === true });
+    } catch (e) {
+      throw mapClanError(e);
+    }
+    return actions.clan_home(ctx);
+  },
+
+  // Награда за общую цель недели: каждый участник забирает свою, но только если сам помог
+  async clan_claim(ctx, params) {
+    const i = intIn(params.tier, 0, CLAN.TIERS.length - 1, 'tier');
+    const tier = CLAN.TIERS[i];
+    const week = clanWeek(ctx.now());
+    await settleWeek(ctx);
+    let clan;
+    try {
+      clan = clanView(await ctx.store.rpc('clan_get', { p_id: null, p_user: ctx.userId, p_week: week, p_daycap: XP.DAILY_CAP }));
+    } catch (e) {
+      throw mapClanError(e);
+    }
+    if (!clan) throw new GameError('no_clan', 'Вы не в клане');
+    if (clan.points < tier.points) throw new GameError('not_done', 'Клан ещё не дошёл до этой цели');
+    const me = clan.members.find(m => m.id === ctx.userId);
+    if (!me || me.points < CLAN.MIN_OWN) {
+      throw new GameError('own_low', `Принесите клану хотя бы ${CLAN.MIN_OWN} очков сами — тогда награда ваша`);
+    }
+    const res = await mutate(ctx, (st) => {
+      if (st.quests.w !== week) throw new GameError('not_done', 'Началась новая неделя');
+      if (st.quests.cl.includes(i)) throw new GameError('claimed', 'Эта награда уже у вас');
+      st.quests.cl = [...st.quests.cl, i];
+      st.balance += tier.reward;
+      return { reward: tier.reward };
+    });
+    return { ...await actions.clan_home(ctx), reward: res.reward, state: res.state, levelUp: res.levelUp };
+  },
+
   async state(ctx) {
     const row = await ctx.store.getUser(ctx.userId);
     if (!row) throw new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
@@ -1392,6 +1612,98 @@ async function notifyCaseBattle(ctx, b) {
       console.error('cbattle notify failed:', e.message);
     }
   }
+}
+
+// ---------------------------------------------------------------------
+// Рынок и кланы: помощники
+// ---------------------------------------------------------------------
+function mapMarketError(e) {
+  if (e instanceof GameError) return e;
+  const msg = String(e && e.message || '');
+  if (/PGRST20[25]|42P01|42883|does not exist|Could not find/.test(msg)) return new GameError('not_ready', 'Рынок скоро появится', 503);
+  if (msg.includes('lot_gone')) return new GameError('lot_gone', 'Этот лот уже купили или сняли', 409);
+  if (msg.includes('own_lot')) return new GameError('own_lot', 'Это ваш лот');
+  if (msg.includes('lot_limit')) return new GameError('lot_limit', `Можно держать не больше ${LIMITS.MARKET_MAX_OPEN} лотов сразу`);
+  if (msg.includes('price_changed')) return new GameError('price_changed', 'Цена изменилась — обновите рынок', 409);
+  if (msg.includes('item_not_found')) return new GameError('item_not_found', 'Предмет не найден. Обновите инвентарь.', 404);
+  if (msg.includes('inventory_full')) return new GameError('inventory_full', 'Рюкзак переполнен — продайте лишнее');
+  if (msg.includes('no_funds')) return new GameError('no_funds', 'Недостаточно звёзд');
+  if (msg.includes('not_owner')) return new GameError('forbidden', 'Это не ваш лот', 403);
+  if (msg.includes('no_user')) return new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
+  return e;
+}
+
+// Что видит игра. Название, редкость и картинка — из каталога, а не из базы
+function lotView(l, me) {
+  const item = l && normalizeItem(l.item, new Set(), new Set());
+  if (!item) return null;
+  const sold = l.status === 'sold', mine = String(l.seller_id) === me;
+  return {
+    id: String(l.id),
+    sellerId: String(l.seller_id),
+    sellerName: cleanName(l.seller_name) || 'Игрок',
+    mine,
+    item,
+    price: toInt(l.price),
+    status: String(l.status),
+    createdAt: iso(l.created_at),
+    ...(sold && mine ? { buyerName: cleanName(l.buyer_name) || 'Игрок', got: toInt(l.price) - toInt(l.fee), closedAt: iso(l.closed_at) } : {})
+  };
+}
+
+function mapClanError(e) {
+  if (e instanceof GameError) return e;
+  const msg = String(e && e.message || '');
+  if (/PGRST20[25]|42P01|42883|does not exist|Could not find/.test(msg)) return new GameError('not_ready', 'Кланы скоро появятся', 503);
+  if (msg.includes('clan_not_found')) return new GameError('clan_not_found', 'Этого клана больше нет', 404);
+  if (msg.includes('in_clan')) return new GameError('in_clan', 'Вы уже в клане — сначала выйдите из него');
+  if (msg.includes('name_taken')) return new GameError('name_taken', 'Клан с таким названием уже есть', 409);
+  if (msg.includes('clan_banned')) return new GameError('clan_banned', 'Глава выгнал вас из этого клана', 403);
+  if (msg.includes('clan_closed')) return new GameError('clan_closed', 'Клан закрыт для новых участников', 409);
+  if (msg.includes('clan_full')) return new GameError('clan_full', 'В клане нет мест', 409);
+  if (msg.includes('no_funds')) return new GameError('no_funds', `Нужно ${fmtStars(CLAN.COST)} ⭐, чтобы создать клан`);
+  if (msg.includes('no_clan')) return new GameError('no_clan', 'Вы не в клане');
+  if (msg.includes('no_member')) return new GameError('no_member', 'Этого игрока уже нет в клане', 404);
+  if (msg.includes('not_owner')) return new GameError('forbidden', 'Это может только глава клана', 403);
+  if (msg.includes('no_user')) return new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
+  return e;
+}
+
+// Очки недели считаются от опыта на её начало — отметка должна уже стоять
+async function settleWeek(ctx) {
+  const row = await ctx.store.getUser(ctx.userId);
+  if (!row) throw new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
+  let st = readState(row);
+  requireFeatures(st);
+  const now = ctx.now();
+  if (st.quests.w !== clanWeek(now) || st.quests.day !== questDay(now) || st.xp > toInt(st.quests.x0) + XP.DAILY_CAP) {
+    await mutate(ctx, () => ({}));
+    st = readState(await ctx.store.getUser(ctx.userId));
+  }
+  return st;
+}
+
+function clanRow(c) {
+  return {
+    id: String(c.id),
+    name: cleanName(c.name) || 'Клан',
+    emoji: CLAN.EMOJI.includes(c.emoji) ? c.emoji : CLAN.EMOJI[0],
+    color: CLAN.COLORS.includes(c.color) ? c.color : CLAN.COLORS[0],
+    closed: c.closed === true,
+    points: toInt(c.points),
+    members: toInt(c.members)
+  };
+}
+function clanView(c) {
+  if (!c) return null;
+  const members = (Array.isArray(c.members) ? c.members : []).map(m => ({
+    id: String(m.user_id),
+    name: cleanName(m.username) || 'Игрок',
+    level: levelInfo(m.xp).level,
+    points: toInt(m.points),
+    owner: String(m.user_id) === String(c.owner_id)
+  }));
+  return { ...clanRow({ ...c, members: members.length }), members };
 }
 
 // ---------------------------------------------------------------------

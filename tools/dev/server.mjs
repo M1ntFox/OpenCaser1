@@ -34,7 +34,7 @@ const J = v => JSON.stringify(v, (k, x) => (typeof x === 'bigint' ? Number(x) : 
 // ---------- база ----------
 const db = new PGlite();
 await db.exec(`create role anon; create role authenticated; create role service_role;`);
-for (const f of ['migration_security.sql', 'migration_music.sql', 'migration_battles.sql', 'migration_features.sql']) {
+for (const f of ['migration_security.sql', 'migration_music.sql', 'migration_battles.sql', 'migration_features.sql', 'migration_market_clans.sql']) {
   const file = path.join(ROOT, 'supabase', f);
   if (fs.existsSync(file)) await db.exec(fs.readFileSync(file, 'utf8'));
 }
