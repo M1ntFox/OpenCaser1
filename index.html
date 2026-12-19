@@ -85,20 +85,20 @@ input{font:16px var(--body)}
 .coin{display:flex;align-items:center;gap:5px;background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:999px;
   padding:5px 10px 5px 6px;font:14px/1 var(--disp);box-shadow:0 3px 0 var(--shc)}
 .coin .i-star,.coin .i-pon{width:20px;height:20px}
+.coin.on{background:var(--sun)}
 
 main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;margin:0 auto}
 .scr{display:none}.scr.on{display:block;animation:rise .25s ease-out}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* --- подарки сверху --- */
-.perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-top:22px}
-.perk{position:relative;background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:16px;box-shadow:var(--sh);
-  padding:0 10px 10px;text-align:left}
-.perk img{width:64px;height:64px;margin:-24px 0 0 -6px;object-fit:contain}
-.perk b{display:block;font-weight:800;font-size:14px;line-height:1.15;margin-top:2px}
-.perk span{display:block;font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.perk:nth-child(1){transform:rotate(-2deg)}.perk:nth-child(3){transform:rotate(1.5deg)}
-.perk:nth-child(1):active{transform:rotate(-2deg) translateY(3px)}.perk:nth-child(3):active{transform:rotate(1.5deg) translateY(3px)}
+.perks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;padding-top:12px}
+.perk{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:8px;align-content:center;background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:16px;box-shadow:var(--sh);
+  min-height:66px;padding:6px 8px 6px 6px;text-align:left}
+.perk img{grid-row:1/3;width:64px;height:64px;max-width:none;width:56px;height:56px;margin:-4px 0;object-fit:contain}
+.perk b{align-self:end;font-weight:800;font-size:15px;line-height:1.15;white-space:nowrap}
+.perk span:not(.flag){display:block;align-self:start;font-size:13px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:370px){.perk{grid-template-columns:40px minmax(0,1fr);column-gap:6px}.perk img{width:42px;height:42px;margin:0 0 0 -2px}.perk b{font-size:14px}.perk span:not(.flag){font-size:12px}}
 .perk.ready span{color:var(--pink)}
 .perk .flag{position:absolute;top:-9px;right:-8px;background:var(--pink);color:#fff;border:2.5px solid var(--ink);border-radius:999px;
   width:20px;height:20px;display:none}
@@ -581,7 +581,7 @@ body{overflow-x:clip} /* картинка в баннере выступает �
 
 /* --- нижнее меню --- */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:2.5px solid var(--ink);
-  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:7px 2px calc(7px + var(--safe-b))}
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:7px 2px calc(7px + var(--safe-b))}
 .tab{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ink);font-size:12px;font-weight:800}
 .tab .ic{width:52px;height:34px;border-radius:12px;display:grid;place-items:center;border:2px solid transparent;transition:background .15s}
 .tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -597,7 +597,8 @@ body{overflow-x:clip} /* картинка в баннере выступает �
 @keyframes drop{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
 
 /* --- битвы на картах --- */
-@media (max-width:400px){.tab{font-size:11px}.tab .ic{width:44px}}
+@media (max-width:440px){.tab{font-size:11px}.tab .ic{width:44px}}
+@media (max-width:350px){.tab{font-size:10px}.tab .ic{width:38px}}
 .bhero{position:relative;background:var(--pink);color:#fff;border:2.5px solid var(--ink);border-radius:24px;box-shadow:0 5px 0 var(--shc);padding:18px 16px 16px;margin-top:10px;overflow:hidden}
 .bhero h2{position:relative;z-index:1;font:clamp(21px,6.8vw,27px)/1.02 var(--disp);margin:0 0 8px;max-width:56%}
 .bhero p{position:relative;z-index:1;margin:0 0 16px;font-size:14px;font-weight:600;max-width:56%}
@@ -847,7 +848,6 @@ button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
 .cgrid button.on{border-color:var(--ink);background:var(--sun)}
 .cgrid.cols button{background:var(--c);border-color:var(--ink)}
 .cgrid.cols button.on{background:var(--c);outline:3px solid var(--ink);outline-offset:2px}
-#peopleSeg button{font-size:clamp(12px,3.7vw,15px)}
 
 /* опыт за день */
 .xpday{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 0;padding:9px 14px;border-radius:14px;background:var(--bg3);color:#fff;font-weight:800;font-size:14px}
@@ -911,6 +911,7 @@ button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
       <button class="perk" data-act="daily" id="perkDaily"><span class="flag"></span><img src="./images/logos/daily.png" alt=""><b>Подарок</b><span id="perkDailyT">…</span></button>
       <button class="perk" data-act="promo"><img src="./images/logos/promo.png" alt=""><b>Промокод</b><span>Ввести</span></button>
       <button class="perk" data-act="friends"><img src="./images/logos/friends.png" alt=""><b>Друзья</b><span id="perkFriendsT">Бонус</span></button>
+      <button class="perk" data-act="tab" data-tab="shop"><img src="./images/logos/shop.svg" alt=""><b>Магазин</b><span>PON и фоны</span></button>
     </div>
     <button class="qcard" data-act="quests" id="qCard" hidden></button>
     <button class="hero" data-act="case" data-k="bomj">
@@ -1009,41 +1010,41 @@ button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
     <div class="seg" id="peopleSeg">
       <button data-act="peopleMode" data-m="top" class="on">Рейтинг</button>
       <button data-act="peopleMode" data-m="shows">Витрины</button>
-      <button data-act="peopleMode" data-m="clans">Кланы</button>
       <button data-act="peopleMode" data-m="online">В игре</button>
     </div>
     <div id="peopleBody"></div>
   </section>
 
-  <!-- Магазин -->
+  <!-- Рынок -->
+  <section class="scr" id="scr-market">
+    <div class="bhero mrhero">
+      <div class="cbfan" aria-hidden="true"></div>
+      <h2>Рынок</h2>
+      <p>Продавайте предметы другим игрокам дороже, чем в обычной продаже.</p>
+      <button class="cta" data-act="mrSell">Выставить предмет</button>
+    </div>
+    <div class="seg" id="mrSeg" style="margin-top:20px">
+      <button data-act="mrMode" data-m="all" class="on">Все лоты</button>
+      <button data-act="mrMode" data-m="mine">Мои лоты</button>
+    </div>
+    <div id="mrTools">
+      <input class="field" id="mrQ" maxlength="32" placeholder="Найти предмет" autocomplete="off" spellcheck="false" aria-label="Найти предмет">
+      <div class="tools" id="mrSort">
+        <button class="chip on" data-act="mrSort" data-s="new">Новые</button>
+        <button class="chip" data-act="mrSort" data-s="cheap">Дешевле</button>
+        <button class="chip" data-act="mrSort" data-s="rich">Дороже</button>
+      </div>
+    </div>
+    <div id="mrBody"></div>
+  </section>
+
+  <!-- Кланы -->
+  <section class="scr" id="scr-clans"><div id="clansBody" style="padding-top:10px"></div></section>
+
+  <!-- Магазин: открывается по звёздам и PON в шапке -->
   <section class="scr" id="scr-shop">
-    <div class="seg bkind" id="shopSeg">
-      <button data-act="shopMode" data-m="shop" class="on">Магазин</button>
-      <button data-act="shopMode" data-m="market">Рынок</button>
-    </div>
-    <div id="mrWrap" hidden>
-      <div class="bhero mrhero">
-        <div class="cbfan" aria-hidden="true"></div>
-        <h2>Рынок</h2>
-        <p>Продавайте предметы другим игрокам дороже, чем в обычной продаже.</p>
-        <button class="cta" data-act="mrSell">Выставить предмет</button>
-      </div>
-      <div class="seg" id="mrSeg" style="margin-top:20px">
-        <button data-act="mrMode" data-m="all" class="on">Все лоты</button>
-        <button data-act="mrMode" data-m="mine">Мои лоты</button>
-      </div>
-      <div id="mrTools">
-        <input class="field" id="mrQ" maxlength="32" placeholder="Найти предмет" autocomplete="off" spellcheck="false" aria-label="Найти предмет">
-        <div class="tools" id="mrSort">
-          <button class="chip on" data-act="mrSort" data-s="new">Новые</button>
-          <button class="chip" data-act="mrSort" data-s="cheap">Дешевле</button>
-          <button class="chip" data-act="mrSort" data-s="rich">Дороже</button>
-        </div>
-      </div>
-      <div id="mrBody"></div>
-    </div>
-    <div id="shopWrap">
-    <div class="shcats" id="shopCats" style="margin-top:18px">
+    <h2 class="title" style="margin-bottom:14px">Магазин</h2>
+    <div class="shcats" id="shopCats">
       <button class="shcat" data-act="shopGo" data-to="shopPon"><img src="./images/logos/ton.png" alt=""><b>PON</b><small>Валюта</small></button>
       <button class="shcat" data-act="shopGo" data-to="shopWalls"><span class="shpic" id="shopWallPic"></span><b>Фоны</b><small id="shopWallN">для витрины</small></button>
       <button class="shcat" data-act="shopGo" data-to="musicShop" id="shopMusicCat"><span class="shpic mus">🎵</span><b>Музыка</b><small id="shopMusicN">треки</small></button>
@@ -1065,7 +1066,6 @@ button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
     <p class="lead" id="musicLead">Трек играет у всех, кто открывает ваш профиль, и когда вам выпадает легендарка.</p>
     <div class="grid2" id="kits"></div>
     </div>
-    </div>
   </section>
 </main>
 
@@ -1074,9 +1074,10 @@ button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
   <button class="tab on" data-act="tab" data-tab="cases"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/></svg></span>Кейсы</button>
   <button class="tab" data-act="tab" data-tab="craft"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 20V6M6 11l6-6 6 6"/><path d="M5 20h14"/></svg></span>Крафт</button>
   <button class="tab" data-act="tab" data-tab="battle"><span class="ic"><svg viewBox="0 0 24 24"><rect x="9.5" y="4" width="11" height="16" rx="2"/><path d="M9.5 6.6l-3.9 1a1.6 1.6 0 0 0-1.1 2l2.8 10.3a1.6 1.6 0 0 0 2 1.1l3.4-.9"/><path d="M15 9.8c1-1.3 2.9-.2 1.9 1.4L15 13.4l-1.9-2.2c-1-1.6.9-2.7 1.9-1.4z"/></svg></span>Битвы</button>
+  <button class="tab" data-act="tab" data-tab="market"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.6"/></svg></span>Рынок</button>
   <button class="tab" data-act="tab" data-tab="bag"><span class="ic"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0v10a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M9 5V3.5h6V5M9 14h6"/></svg></span>Рюкзак</button>
+  <button class="tab" data-act="tab" data-tab="clans"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7.5 2.6v5.6c0 4.6-3.1 8-7.5 9.8-4.4-1.8-7.5-5.2-7.5-9.8V5.6z"/><path d="M12 8.2l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z"/></svg></span>Кланы</button>
   <button class="tab" data-act="tab" data-tab="people"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/></svg></span>Люди</button>
-  <button class="tab" data-act="tab" data-tab="shop"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.6"/></svg></span>Магазин</button>
 </nav>
 
 <!-- Страница кейса -->
@@ -1499,7 +1500,7 @@ function go(t) {
   if (!render[t]) return;
   tab = t;
   $$('.scr').forEach(s => s.classList.toggle('on', s.id === 'scr-' + t));
-  $$('.tab').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $$('.tab,.coin').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
   window.scrollTo(0, 0);
   render[t]();
 }
@@ -2074,7 +2075,7 @@ async function sortBag(order) {
 let peopleMode = 'top';
 function renderPeople() {
   $$('#peopleSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === peopleMode));
-  if (peopleMode === 'top') loadTop(); else if (peopleMode === 'shows') loadShows(); else if (peopleMode === 'clans') loadClans(); else loadOnline();
+  if (peopleMode === 'top') loadTop(); else if (peopleMode === 'shows') loadShows(); else loadOnline();
 }
 async function usersQuery(build) {
   let r = await build('user_id, username, balance, equipped_music, music_clip, xp');
@@ -3762,16 +3763,10 @@ setInterval(() => {
 // ===================== Рынок =====================
 // Выставленный предмет лежит на сервере, а не в рюкзаке. Цены, комиссию и покупку считает сервер.
 const MR = { items: [], total: 0, mine: [], mode: 'all', sort: 'new', q: '', state: 'idle', open: new Set(), cur: null, sell: null, busy: false };
-let shopMode = 'shop';
 const lotBase = it => marketBase(it);
 const lotMult = l => l.price / lotBase(l.item);
-function renderShopTab() {
-  const m = shopMode === 'market';
-  $$('#shopSeg button').forEach(b => b.classList.toggle('on', (b.dataset.m === 'market') === m));
-  $('#mrWrap').hidden = !m;
-  $('#shopWrap').hidden = m;
-  if (!m) { renderShop(); return; }
-  const fan = $('#mrWrap .cbfan');
+function renderMarket() {
+  const fan = $('#scr-market .cbfan');
   if (!fan.innerHTML) fan.innerHTML = ['lux', 'mechta', 'legends'].map(k => casesData[k] && [...casesData[k].pool].sort((a, b) => b.price - a.price)[0]).filter(Boolean).map(it => `<img src="${esc(iconStill(it.icon))}" alt="">`).join('');
   paintMarket();
   loadMarket();
@@ -3785,7 +3780,7 @@ function paintMarket() {
   $$('#mrSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === MR.mode));
   $$('#mrSort button').forEach(b => b.classList.toggle('on', b.dataset.s === MR.sort));
   $('#mrTools').hidden = MR.mode !== 'all' || MR.state !== 'ok';
-  $('#mrWrap .cta').disabled = MR.state !== 'ok';
+  $('#scr-market .cta').disabled = MR.state !== 'ok';
   const box = $('#mrBody');
   if (MR.state !== 'ok') {
     box.innerHTML = `<div class="empty">${MR.state === 'not_ready' ? 'Рынок скоро появится' : MR.state === 'error' ? 'Не удалось загрузить рынок' : 'Загружаем лоты…'}</div>`;
@@ -3810,7 +3805,7 @@ async function loadMarket(more) {
   } catch (e) {
     if (seq !== mrSeq) return;
     if (MR.state !== 'ok') MR.state = e.code === 'not_ready' ? 'not_ready' : 'error';
-    if (tab === 'shop' && shopMode === 'market') paintMarket();
+    if (tab === 'market') paintMarket();
     return;
   }
   if (seq !== mrSeq) return;
@@ -3832,7 +3827,7 @@ async function loadMarket(more) {
     }
     MR.open = open;
   }
-  if (tab === 'shop' && shopMode === 'market') paintMarket();
+  if (tab === 'market') paintMarket();
 }
 const findLot = id => MR.mine.find(l => l.id === id && l.status === 'open') || MR.items.find(l => l.id === id) || null;
 function openLot(id) {
@@ -3932,10 +3927,9 @@ async function createLot() {
     sfx.chips();
     toast('Лот на рынке — его видят все игроки');
     MR.mode = 'mine';
-    shopMode = 'market';
     MR.busy = false;
     if (d.lot) MR.mine = [d.lot, ...MR.mine];
-    go('shop');
+    go('market');
   } catch (e) {
     toast(e.message, 'error');
   }
@@ -3961,7 +3955,7 @@ let mrTick = 0;
 setInterval(() => {
   if (document.hidden || !userId || MR.busy || MR.state !== 'ok') return;
   mrTick++;
-  const here = tab === 'shop' && shopMode === 'market' && !stack.length && MR.items.length <= LIMITS.MARKET_PAGE;
+  const here = tab === 'market' && !stack.length && MR.items.length <= LIMITS.MARKET_PAGE;
   if (here || (MR.open.size && mrTick % 2 === 0 && !stack.includes('sLot'))) loadMarket();
 }, 12000);
 
@@ -3994,8 +3988,8 @@ function clanRows(list, mineId) {
   return `<div class="list">${list.map((k, i) => `<button class="lrow crow${k.id === mineId ? ' mine' : ''}" data-act="clOpen" data-id="${esc(k.id)}"><span class="rk" style="width:22px">${i + 1}</span>${emo(k)}<span class="nm">${esc(k.name)}<small>${ppl(k.members)}${k.closed ? ' · закрыт' : ''}</small></span><span class="pt">${esc(short(k.points))}<small>${plural(k.points, 'очко', 'очка', 'очков')}</small></span></button>`).join('')}</div>`;
 }
 function paintClans() {
-  if (tab !== 'people' || peopleMode !== 'clans') return;
-  const box = $('#peopleBody');
+  if (tab !== 'clans') return;
+  const box = $('#clansBody');
   if (CL.state !== 'ok' || !CL.d) {
     box.innerHTML = `<div class="empty">${CL.state === 'not_ready' ? 'Кланы скоро появятся' : CL.state === 'error' ? 'Не удалось загрузить кланы' : 'Загружаем кланы…'}</div>`;
     return;
@@ -4071,9 +4065,9 @@ document.addEventListener('input', e => {
 });
 
 // ===================== Действия по нажатию =====================
-const render = { cases: renderCases, craft: renderCraft, battle: renderBattle, bag: renderBag, people: renderPeople, shop: renderShopTab };
+const render = { cases: renderCases, craft: renderCraft, battle: renderBattle, bag: renderBag, people: renderPeople, shop: renderShop, market: renderMarket, clans: loadClans };
 const A = {
-  tab: el => { if (el.classList.contains('coin')) shopMode = 'shop'; go(el.dataset.tab); },
+  tab: el => go(el.dataset.tab),
   back: () => closeTop(),
   reload: () => location.reload(),
   openBot: () => openTg('https://t.me/' + BOT),
@@ -4152,7 +4146,7 @@ const A = {
   mkOpen: el => openKit(el.dataset.id),
   mkBuy: el => buyKit(el.dataset.id),
   mkEquip: el => equipKit(el.dataset.id),
-  mkShop: () => { closeLayer('sProfile'); shopMode = 'shop'; go('shop'); setTimeout(() => { const t = $('#musicTitle'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); },
+  mkShop: () => { closeLayer('sProfile'); go('shop'); setTimeout(() => { const t = $('#musicTitle'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 120); },
   askOk: () => { const r = askResolve; askResolve = null; closeLayer('sAsk'); if (r) r(true); },
   askNo: () => closeLayer('sAsk'),
   tradeAdd: el => tradeAdd(el.dataset.uid),
@@ -4171,7 +4165,6 @@ const A = {
     haptic('tap');
   },
   bKind: el => setKind(el.dataset.k),
-  shopMode: el => { shopMode = el.dataset.m === 'market' ? 'market' : 'shop'; renderShopTab(); },
   mrMode: el => { MR.mode = el.dataset.m; paintMarket(); },
   mrSort: el => { MR.sort = el.dataset.s; paintMarket(); loadMarket(); },
   mrMore: el => { el.disabled = true; loadMarket(true); },
