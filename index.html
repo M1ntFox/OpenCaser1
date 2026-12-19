@@ -143,6 +143,7 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 .title{font:30px/1.02 var(--disp);margin:10px 0 4px}
 .lead{margin:0 0 16px;font-size:14px;font-weight:600;opacity:.82}
 
+@media (max-width:420px){.row2>.btn{padding:3px 8px;gap:0 6px;flex-wrap:wrap;align-content:center;font-size:14px;line-height:1.2}.row2>.btn .money{white-space:nowrap}}
 /* --- предметы --- */
 .loot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .it{position:relative;display:flex;flex-direction:column;align-items:center;background:#fff;color:var(--ink);border:2.5px solid var(--ink);
@@ -153,7 +154,9 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 .it .ch{position:absolute;top:6px;right:7px;font-size:13px;font-weight:800;color:var(--muted)}
 .it .cnt{position:absolute;top:6px;left:6px;background:var(--ink);color:#fff;border-radius:8px;padding:2px 6px;font:12px/1.2 var(--disp)}
 .it.nft{border-color:var(--nft);box-shadow:0 0 0 2.5px var(--ink),0 0 18px var(--nft)}
-.it .n2{display:block;font-size:11px;line-height:1.35;letter-spacing:-.02em;white-space:nowrap}
+.it .n:has(.n2){display:block;height:38px;margin-inline:-5px}
+.it .n2{display:block;font-size:11px;line-height:1.15;letter-spacing:-.02em}
+.it .n2 i{display:block;font-style:normal;font-size:9.5px;line-height:13px;letter-spacing:-.03em;white-space:nowrap;opacity:.65}
 .it .nftid{position:absolute;top:0;left:0;right:0;background:var(--nft);color:#fff;font-size:12px;font-weight:800;padding:2px 0;text-shadow:0 1px 0 rgba(0,0,0,.35)}
 .it.nft img{margin-top:10px}
 .it.locked img{filter:grayscale(1) brightness(.35);opacity:.45}
@@ -1674,9 +1677,9 @@ function sellText(d) {
 }
 
 // ===================== Предметы =====================
-// имена псов длинные: на плитке подарок и модель идут двумя строками помельче
-const DOG = 'Resistance Dog (';
-const tileName = n => (n.startsWith(DOG) ? `<span class="n2">Resistance Dog<br>${esc(n.slice(DOG.length - 1))}</span>` : esc(n));
+// имена псов длинные: на плитке подарок мелкой строкой, модель под ним
+const DOG = 'Пёс Сопротивления (';
+const tileName = n => (n.startsWith(DOG) ? `<span class="n2"><i>Пёс Сопротивления</i>${esc(n.slice(DOG.length - 1))}</span>` : esc(n));
 function itemTile(it, act, extra = '', attrs = '', pic = icon) {
   const nft = it.isNft ? ` nft" style="--nft:${color(it.nftColor)}` : '';
   const tagName = act ? 'button' : 'div';
