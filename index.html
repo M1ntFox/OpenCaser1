@@ -227,8 +227,7 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 .fast i::after{content:'';position:absolute;top:1px;left:1px;width:12px;height:12px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);transition:transform .15s}
 .fast.on i{background:var(--ok)}
 .fast.on i::after{transform:translateX(12px)}
-.sndrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sndrow .fast{margin:0;width:100%;padding:12px 14px;border:2px solid var(--line)}
+.fast.snd{width:100%;margin:14px 0 0;padding:12px 14px;border:2px solid var(--line)}
 .sub{font:20px/1.1 var(--disp);margin:30px 0 12px}
 
 /* --- шторки --- */
@@ -1200,15 +1199,12 @@ function openTg(url) {
 // ===================== Звук =====================
 let ac = null;
 function audio() {
-  if (!ac) {
-    try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (_) { } // iPhone: не выключать чужую музыку
-    try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return null; }
-  }
+  if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return null; } }
   if (ac.state === 'suspended') ac.resume();
   return ac;
 }
-let sndOff = false, bgmOff = false;
-try { sndOff = localStorage.getItem('opencaser_sound') === '0'; bgmOff = localStorage.getItem('opencaser_bgm') === '0'; } catch (_) { }
+let sndOff = false;
+try { sndOff = localStorage.getItem('opencaser_sound') === '0'; } catch (_) { }
 // Живые записи из папки sounds/ (собирает tools/sounds/build.py)
 const SND = ['tick1', 'tick2', 'tick3', 'thud', 'open', 'coin', 'chips', 'card1', 'card2', 'card3', 'pop', 'merge', 'item', 'win', 'jackpot', 'level', 'gift', 'fail'];
 const sndRaw = {}, sndBuf = {};
@@ -1236,7 +1232,6 @@ function play(name, vol = 1, when = 0, rate = 1) {
   const s = a.createBufferSource(), g = a.createGain();
   s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol;
   s.connect(g).connect(sndOut); s.start(a.currentTime + when);
-  if (b.duration > 0.9) duckBgm(b.duration);
 }
 const anyOf = (n, k) => n + (1 + Math.floor(Math.random() * k));
 const sfx = {
@@ -1259,48 +1254,6 @@ const sfx = {
   // короткая прокрутка с замедлением
   spin: ms => { const l = []; for (let t = 0, gap = 48; t < ms - 60; t += gap, gap *= 1.14) l.push(t); sfx.ticks(l); }
 };
-
-// ----- спокойная музыка на фоне -----
-// Файл и длину петли (секунды) готовит tools/sounds/bgm.py
-const BGM = { src: './sounds/bgm.mp3', len: 127.8869 };
-const BGM_VOL = 0.22;
-let bgm = null, bgmLoad = null, bgmHeld = false;
-function bgmVol(v, sec) {
-  if (!bgm) return;
-  const g = bgm.g.gain, t = ac.currentTime;
-  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + sec);
-}
-async function startBgm() {
-  const a = audio(); if (!a || bgmOff || bgm) return;
-  if (!bgmLoad) bgmLoad = fetch(BGM.src).then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); }).then(d => new Promise((ok, no) => a.decodeAudioData(d, ok, no)));
-  let b; try { b = await bgmLoad; } catch (_) { bgmLoad = null; return; }
-  if (bgmOff || bgm) return;
-  const src = a.createBufferSource(), g = a.createGain();
-  src.buffer = b; src.loop = true; src.loopStart = 0.25; src.loopEnd = 0.25 + BGM.len; // запас по краям: стык не слышен
-  g.gain.value = 0; src.connect(g).connect(a.destination); src.start(0, 0.25);
-  bgm = { src, g };
-  if (!bgmHeld) bgmVol(BGM_VOL, 4);
-}
-function stopBgm() {
-  if (!bgm) return;
-  bgmVol(0, 0.4); bgm.src.stop(ac.currentTime + 0.45); bgm = null;
-}
-// под мелодией выигрыша фон становится тише, потом возвращается
-function duckBgm(sec) {
-  if (!bgm || bgmHeld) return;
-  const g = bgm.g.gain, t = ac.currentTime;
-  g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
-  g.linearRampToValueAtTime(BGM_VOL * 0.35, t + 0.12); g.setValueAtTime(BGM_VOL * 0.35, t + sec * 0.7); g.linearRampToValueAtTime(BGM_VOL, t + sec * 0.7 + 1.5);
-}
-// играет трек из профиля — фон молчит
-function holdBgm(on) { if (on === bgmHeld) return; bgmHeld = on; bgmVol(on ? 0 : BGM_VOL, on ? 0.4 : 2); }
-document.addEventListener('click', () => { if (!bgmOff && !bgm && !$('#boot')) startBgm(); });
-// игру свернули — тишина
-const hushAll = off => { if (ac) (off ? ac.suspend() : ac.resume()).catch(() => { }); };
-document.addEventListener('visibilitychange', () => hushAll(document.hidden));
-if (tg && tg.onEvent) { tg.onEvent('deactivated', () => hushAll(true)); tg.onEvent('activated', () => hushAll(false)); }
-const soundRow = () => `<span class="lab">Звук</span><div class="sndrow"><button class="fast${bgmOff ? '' : ' on'}" data-act="bgmToggle" aria-pressed="${!bgmOff}"><i></i>Музыка</button><button class="fast${sndOff ? '' : ' on'}" data-act="sndToggle" aria-pressed="${!sndOff}"><i></i>Звуки</button></div>`;
-function paintToggle(el, on) { el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on)); }
 
 // ===================== Сервер =====================
 class ApiError extends Error { constructor(code, message, data) { super(message); this.code = code; this.data = data || {}; } }
@@ -2151,7 +2104,7 @@ function renderProfile() {
     (S.featuresReady && S.reacts ? reactBar(S.reacts, null, false) : '') +
     (MUSIC_OFF || !MUSIC_KITS.length ? '' : S.musicOn ? musicCard(S.musicOn) : `<div class="mk empty"><div class="top">${MK_BADGE}<small>не выбрана</small></div><div class="side"><b>Поставьте трек — его услышат все, кто откроет ваш профиль</b></div></div>`) +
     `<div class="stats"><div><b>${esc(short(S.inventory.length))}</b><span>предметов</span></div><div><b>${esc(short(S.ton))}</b><span>PON</span></div><div><b>${esc(String(S.refCount))}</b><span>друзей</span></div></div>
-    ${soundRow()}
+    <button class="fast snd${sndOff ? '' : ' on'}" data-act="sndToggle" aria-pressed="${!sndOff}"><i></i>Звуки в игре</button>
     <span class="lab">Имя в игре</span>
     <div class="linkbox"><input class="field" id="nameIn" maxlength="${LIMITS.NAME_MAX_LENGTH}" value="${esc(S.username)}"><button class="btn sm" data-act="saveName" style="min-height:52px">Сохранить</button></div>
     <span class="lab">Цвет витрины</span>
@@ -2366,7 +2319,6 @@ function loadMusic() {
     musicLoad = import('./shared/music.js').then(m => {
       music = m;
       m.onChange(syncMusic);
-      m.onChange(id => holdBgm(!!id));
       return m;
     }).catch(e => { console.warn('Музыка недоступна:', e); musicLoad = null; return null; });
   }
@@ -3689,13 +3641,9 @@ const A = {
   case: el => openCase(el.dataset.k),
   qty: el => { if (spinning) return; qty = Number(el.dataset.n) || 1; $$('#qty button').forEach(b => b.classList.toggle('on', b === el)); paintOpenBtn(); },
   open: () => doOpen(),
-  bgmToggle: el => {
-    bgmOff = !bgmOff; paintToggle(el, !bgmOff);
-    try { localStorage.setItem('opencaser_bgm', bgmOff ? '0' : '1'); } catch (_) { }
-    if (bgmOff) stopBgm(); else startBgm();
-  },
   sndToggle: el => {
-    sndOff = !sndOff; paintToggle(el, !sndOff);
+    sndOff = !sndOff;
+    el.classList.toggle('on', !sndOff); el.setAttribute('aria-pressed', String(!sndOff));
     try { localStorage.setItem('opencaser_sound', sndOff ? '0' : '1'); } catch (_) { }
     sfx.pop();
   },
