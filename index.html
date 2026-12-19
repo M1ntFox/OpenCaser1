@@ -119,6 +119,7 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 .shelf h2{font:23px/1.05 var(--disp);margin:0}
 .shelf p{margin:4px 0 0;font-size:13px;font-weight:600;opacity:.78}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}
+body{overflow-x:clip} /* картинка в баннере выступает за край: без этого узкие телефоны ёрзают вбок */
 .blister{position:relative;display:flex;flex-direction:column;align-items:flex-start;background:#fff;color:var(--ink);text-align:left;
   border:2.5px solid var(--ink);border-radius:20px 20px 16px 16px;box-shadow:var(--sh);padding:24px 10px 11px}
 .blister::before{content:'';position:absolute;top:7px;left:50%;width:36px;height:10px;margin-left:-18px;border-radius:10px;
@@ -127,6 +128,10 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
   background:radial-gradient(circle at 50% 62%,var(--glow,#E6EAFF) 0 46%,transparent 72%)}
 .blister .art img{width:100%;height:100%;object-fit:contain}
 .blister b{font-weight:800;font-size:15px;line-height:1.15}
+.blister .new{position:absolute;top:-9px;left:-7px;z-index:2;padding:5px 10px 4px;border-radius:9px;background:var(--pink);color:#fff;
+  border:2.5px solid var(--ink);box-shadow:0 3px 0 var(--ink);font:14px/1 var(--disp);transform:rotate(-9deg);animation:newtag 2.4s ease-in-out infinite}
+@keyframes newtag{0%,70%,100%{transform:rotate(-9deg) scale(1)}80%{transform:rotate(-4deg) scale(1.12)}90%{transform:rotate(-11deg) scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.blister .new{animation:none}}
 .blister.wide{grid-column:1/-1;display:grid;grid-template-columns:52% minmax(0,1fr);column-gap:12px;align-items:center;padding:12px 14px 12px 12px}
 .blister.wide::before{left:auto;right:16px;margin-left:0}
 .blister.wide .art{grid-row:span 2;margin:0}
@@ -1424,7 +1429,7 @@ function renderCases() {
     return `<div class="shelf"><h2>${esc(sh.t)}</h2><p>${esc(sh.s)}</p></div><div class="grid2">${sh.ks.map((k, i) => {
       const c = casesData[k];
       const wide = sh.ks.length % 2 === 1 && i === sh.ks.length - 1;
-      return `<button class="blister${wide ? ' wide' : ''}" data-act="case" data-k="${esc(k)}" style="--glow:${sh.glow}"><span class="art"><img src="${esc(caseImage(k))}" alt="" loading="lazy"></span><b>${esc(c.name)}</b><span class="tag">${money(c.price, isTonCase(k), true)}</span></button>`;
+      return `<button class="blister${wide ? ' wide' : ''}" data-act="case" data-k="${esc(k)}" style="--glow:${sh.glow}">${c.isNew ? '<span class="new">НОВЫЙ</span>' : ''}<span class="art"><img src="${esc(caseImage(k))}" alt="" loading="lazy"></span><b>${esc(c.name)}</b><span class="tag">${money(c.price, isTonCase(k), true)}</span></button>`;
     }).join('')}</div>`;
   }).join('');
   paintPerks();
