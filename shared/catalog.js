@@ -240,6 +240,28 @@
         { name: 'Плюшевый Пепе (Стальная Лягушка)', rarity: 'common', price: 1205075, chance: 25.6977, icon: './images/case_pepe/item10.png' }
       ]
     },
+    // NFT-подарки Telegram из коллекций, которых нет в других кейсах
+    legends: {
+      name: 'Легенды Telegram',
+      price: 2500000,
+      isNew: true,
+      noDaily: true,
+      pool: [
+        { name: 'Маска Мифа (Красный Феникс)', rarity: 'legendary', price: 444444444, chance: 0.0352, icon: './images/case_legends/item1.png' },
+        { name: 'Конь (Цилинь)', rarity: 'legendary', price: 122222222, chance: 0.132, icon: './images/case_legends/item2.png' },
+        { name: 'Маска Мифа (Мистическая Кицунэ)', rarity: 'legendary', price: 44444444, chance: 0.3719, icon: './images/case_legends/item3.png' },
+        { name: 'Конь (Астральный Странник)', rarity: 'epic', price: 17777777, chance: 0.9501, icon: './images/case_legends/item4.png' },
+        { name: 'Звёздная Ракета (На Луну)', rarity: 'epic', price: 9250000, chance: 1.8545, icon: './images/case_legends/item5.png' },
+        { name: 'Лунный Кулон (Звёздная Ночь)', rarity: 'epic', price: 5600000, chance: 3.0999, icon: './images/case_legends/item6.png' },
+        { name: 'Медаль Победы (Мастер Удачи)', rarity: 'rare', price: 3750000, chance: 4.6733, icon: './images/case_legends/item7.png' },
+        { name: 'Кукла Вуду (Магма)', rarity: 'rare', price: 2650000, chance: 6.6676, icon: './images/case_legends/item8.png' },
+        { name: 'Лампа-Мираж (Призма Снов)', rarity: 'rare', price: 1950000, chance: 9.1271, icon: './images/case_legends/item9.png' },
+        { name: 'Сердце в Ловушке (Огонь и Лёд)', rarity: 'uncommon', price: 1475000, chance: 12.1464, icon: './images/case_legends/item10.png' },
+        { name: 'Цветок-Череп (Хром)', rarity: 'uncommon', price: 1150000, chance: 15.671, icon: './images/case_legends/item11.png' },
+        { name: 'Световой Меч (Драконий Огонь)', rarity: 'common', price: 900000, chance: 20.1406, icon: './images/case_legends/item12.png' },
+        { name: 'Беспокойная Банка (Неоновые Кристаллы)', rarity: 'common', price: 725000, chance: 25.1304, icon: './images/case_legends/item13.png' }
+      ]
+    },
     // все модели Resistance Dog из Telegram и шесть своих (tools/gifts/costumes)
     dogs: {
       name: 'Псы',

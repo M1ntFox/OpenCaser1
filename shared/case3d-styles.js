@@ -95,6 +95,14 @@ export const STYLES = {
     glow: '#3ccf7a', beam: '#ffe9a6', light: '#ffd27a',
     front: { text: 'Snoop', style: 'gold', color: '#e0b84f' }
   },
+  legends: {
+    ...TRUNK, pick: [2, 1, 12], shell: '#16224a', trim: '#0c1430', inner: '#101b45', metal: '#d9ae4a',
+    skin: 'metal', metalness: 0.4, rough: 0.38, clearcoat: 0.7, lid: 'plain', lidColor: '#1b2c6b', latches: false,
+    glow: '#ffc23a', beam: '#ffe9ae', light: '#ffd67a', lightPower: 7,
+    front: { text: 'LEGENDS', style: 'graffiti', color: '#ffc83a' },
+    lidTop: { text: 'LEGENDS', style: 'graffiti', color: '#ffc83a' },
+    spots: [{ x: -0.64, y: 0.3, z: 0.14, s: 1.25, rot: 0.06 }, { x: 0.02, y: 0.66, z: -0.3, s: 1.65, rot: 0 }, { x: 0.64, y: 0.28, z: 0.16, s: 1.2, rot: -0.04 }]
+  },
   dogs: {
     ...TRUNK, pick: [2, 0, 3], shell: '#2b151a', trim: '#170b0e', inner: '#2a0a10', metal: '#b3202c',
     skin: 'metal', metalness: 0.35, rough: 0.42, clearcoat: 0.6, lid: 'plain', lidColor: '#3a0c14', latches: false,
