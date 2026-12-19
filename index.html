@@ -353,6 +353,78 @@ body{overflow-x:clip} /* картинка в баннере выступает �
 .lrow .money{font:14px/1 var(--disp)}
 .dot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid var(--ink)}
 
+/* --- живая лента --- */
+.feed{margin:18px -16px 0}
+.feed[hidden],#topChips[hidden]{display:none}
+.fdh{display:flex;align-items:center;gap:7px;padding:0 16px 8px;font:14px/1 var(--disp)}
+.fdh i{width:10px;height:10px;border-radius:50%;background:#FF3B4E;animation:fdp 1.6s ease-out infinite}
+@keyframes fdp{0%{box-shadow:0 0 0 0 rgba(255,59,78,.7)}100%{box-shadow:0 0 0 9px rgba(255,59,78,0)}}
+.fdl{display:flex;gap:9px;overflow-x:auto;padding:0 16px 5px;scrollbar-width:none}
+.fdl::-webkit-scrollbar{display:none}
+.fd{position:relative;flex:none;display:flex;align-items:center;gap:9px;width:212px;background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:15px;box-shadow:0 3px 0 var(--shc);padding:6px 10px 9px 7px;text-align:left;overflow:hidden}
+.fd::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;background:var(--rc)}
+.fd img{flex:none;width:46px;height:46px;object-fit:contain}
+.fd span.t{flex:1;min-width:0;display:grid;gap:2px}
+.fd b,.fd small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fd b{font-size:13px;font-weight:800;line-height:1.2}
+.fd small{font-size:12px;font-weight:600;color:var(--muted);line-height:1.2}
+.fd .money{font:13px/1 var(--disp)}
+.fd.in{animation:fdin .5s cubic-bezier(.2,1.2,.4,1)}
+@keyframes fdin{from{opacity:0;transform:translateX(-60px);margin-right:-150px}to{opacity:1;transform:none;margin-right:0}}
+
+/* --- топы: картинка дропа --- */
+#topChips{margin:0 0 14px}
+.pod .dp{width:54px;height:54px;object-fit:contain;margin:6px 0 0}
+.lrow .dp{flex:none;width:40px;height:40px;object-fit:contain;margin:-4px 0}
+.lrow .vl{flex:none;font:14px/1 var(--disp)}
+.pod .vl{font:13px/1 var(--disp)}
+
+@media (max-width:370px){.pod{padding-left:5px;padding-right:5px}.pod .money,.pod .vl{font-size:11px}.qrow{gap:9px}.qrow .btn{min-width:78px}.qrow .rw .ttl{font-size:9.5px;padding:4px 6px}}
+
+/* --- рамки за достижения: цветная обводка внутри тёмной --- */
+.fr{position:relative}
+.fr::after{content:'';position:absolute;inset:0;border-radius:inherit;padding:4px;background:var(--fr);background-size:220% 220%;pointer-events:none;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.show.fr::after{padding:6px;animation:frm 5s linear infinite}
+.show.fr{padding:20px}
+.ava.fr::after{padding:4px;border-radius:10px}
+.lrow.fr,.pod.fr{overflow:hidden}
+.lrow.fr{padding:11px 13px}
+@keyframes frm{0%{background-position:0 0}50%{background-position:100% 100%}100%{background-position:0 0}}
+.fr-bronze{--fr:linear-gradient(135deg,#8A4B1E,#F6C79B,#A65A22,#FFDDB8,#8A4B1E)}
+.fr-gold{--fr:linear-gradient(135deg,#D98A00,#FFF1A8,#F2A900,#FFFBE0,#D98A00)}
+.fr-fire{--fr:linear-gradient(135deg,#FF1F3D,#FFB020,#FF5A1F,#FFE14D,#FF1F3D)}
+.fr-neon{--fr:linear-gradient(135deg,#00E5FF,#FF2BD6,#7A3BFF,#00FFA8,#00E5FF)}
+.fr-diamond{--fr:linear-gradient(135deg,#5CC8FF,#F2FCFF,#8FB8FF,#D6F6FF,#5CC8FF)}
+.fr-rainbow{--fr:linear-gradient(135deg,#FF3B4E,#FFB020,#3FD66A,#2FB8F5,#B05CFF,#FF3B4E)}
+
+/* --- статистика и достижения --- */
+.ttl{display:inline-block;max-width:100%;margin-top:7px;padding:4px 9px;border-radius:8px;background:#0D0E1A;color:#FFD23F;font:12px/1 var(--disp);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bestd{display:flex;align-items:center;gap:12px;background:var(--mist);border-radius:16px;padding:8px 14px 8px 8px;position:relative;overflow:hidden}
+.bestd::before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--rc)}
+.bestd img{width:58px;height:58px;object-fit:contain;margin-left:6px}
+.bestd span.t{flex:1;min-width:0}
+.bestd small{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+.bestd b{display:block;font-weight:800;font-size:15px;line-height:1.2}
+.bestd .money{font:15px/1 var(--disp);margin-top:4px}
+.achb{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:var(--sh);padding:11px 14px;text-align:left}
+button.achb:active{transform:translateY(3px);box-shadow:none}
+.achb .t{flex:1;min-width:0}
+.achb b{display:block;font:16px/1.1 var(--disp)}
+.achb .em{display:block;margin-top:5px;font-size:19px;line-height:1.35;letter-spacing:3px}
+.achb small{display:block;margin-top:3px;font-size:13px;font-weight:700;color:var(--muted)}
+.achb .n{flex:none;font:16px/1 var(--disp)}
+.qrow .rw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px;font-size:12px;font-weight:800}
+.qrow .rw .ttl{margin:0;font-size:11px}
+.qrow .rw i{position:relative;display:inline-block;width:30px;height:20px;border-radius:6px;background:#fff;border:2px solid var(--ink)}
+.qrow .rw i.fr::after{padding:4px;border-radius:4px}
+.qrow.lock .qi{filter:grayscale(1);opacity:.55}
+.achn{text-align:center}
+.achn .big{font-size:76px;line-height:1.1;animation:bpop .5s cubic-bezier(.3,.8,.3,1.4)}
+.btn.share{width:100%;background:#2AABEE;color:#fff}
+.row2>.btn.share{grid-column:1/-1}
+.btn.share svg{width:20px;height:20px;flex:none}
+
 /* --- обмен --- */
 .offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .offer{background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:18px;box-shadow:var(--sh);padding:12px 10px;min-height:190px;display:flex;flex-direction:column}
@@ -916,6 +988,7 @@ button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
       <button class="perk" data-act="tab" data-tab="battle"><img src="./images/logos/battle.svg" alt=""><b>Битвы</b><span>С игроками</span></button>
     </div>
     <button class="qcard" data-act="quests" id="qCard" hidden></button>
+    <div class="feed" id="feed" hidden><div class="fdh"><i></i>Живая лента</div><div class="fdl" id="feedL"></div></div>
     <button class="hero" data-act="case" data-k="bomj">
       <div>
         <h3>Кейс «Бомж»</h3>
@@ -1017,6 +1090,11 @@ button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
       <button data-act="peopleMode" data-m="top" class="on">Рейтинг</button>
       <button data-act="peopleMode" data-m="shows">Витрины</button>
       <button data-act="peopleMode" data-m="online">В игре</button>
+    </div>
+    <div class="tools" id="topChips" hidden>
+      <button class="chip on" data-act="topMode" data-m="rich">Богачи</button>
+      <button class="chip" data-act="topMode" data-m="drop">Дроп недели</button>
+      <button class="chip" data-act="topMode" data-m="wins">Победы</button>
     </div>
     <div id="peopleBody"></div>
   </section>
@@ -1205,6 +1283,8 @@ button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
 <div class="sheet" id="sMusic"><div class="grab"></div><div id="musicBody"></div></div>
 <div class="sheet" id="sBattle"><div class="grab"></div><div id="bNewBody"></div></div>
 <div class="sheet" id="sCb"><div class="grab"></div><div id="cbNewBody"></div></div>
+<div class="sheet" id="sAch"><div class="grab"></div><div id="achBody"></div></div>
+<div class="sheet" id="sAchNew"><div class="grab"></div><div id="achNewBody"></div></div>
 <div class="sheet" id="sQuests"><div class="grab"></div><div id="qBody"></div></div>
 <div class="sheet" id="sLot"><div class="grab"></div><div id="lotBody"></div></div>
 <div class="sheet" id="sSell"><div class="grab"></div><div id="sellBody"></div></div>
@@ -1227,7 +1307,7 @@ button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
 // ===================== Основа =====================
 const tg = (window.Telegram && window.Telegram.WebApp) || null;
 const { casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES, TON_BANK_TOTAL, LIMITS, XP, levelInfo, REACTIONS,
-  questDay, dailyCase, casePrice, marketBase, marketFee, CLAN, clanWeekEnd } = window.GAME_CATALOG;
+  questDay, dailyCase, casePrice, marketBase, marketFee, CLAN, clanWeek, clanWeekEnd, ACHIEVEMENTS } = window.GAME_CATALOG;
 // награда за следующего друга (растёт, но с потолком)
 const refNext = n => Math.min(LIMITS.REFERRAL_MAX_REWARD || Infinity, LIMITS.REFERRAL_BASE_REWARD + n * LIMITS.REFERRAL_STEP_REWARD);
 // Публичный ключ: им можно ТОЛЬКО читать публичные данные. Все изменения делает сервер /api/game.
@@ -1239,7 +1319,7 @@ const INIT_DATA = (tg && tg.initData) || '';
 let userId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? String(tg.initDataUnsafe.user.id) : '';
 
 const S = { username: 'Игрок', balance: 0, ton: 0, inventory: [], showcase: [null, null, null], lastDailyClaim: null, dailyStreak: 0,
-  walls: [], wall: null, refCount: 0, refEarn: 0, featuresReady: false, xp: 0, reacts: null };
+  walls: [], wall: null, refCount: 0, refEarn: 0, featuresReady: false, xp: 0, reacts: null, stats: null };
 let offset = 0;
 const now = () => Date.now() + offset;
 
@@ -1393,6 +1473,8 @@ async function api(action, params = {}) {
   // выпавшее грузим заранее, чтобы к концу прокрутки подарок уже двигался
   [data.item, ...(Array.isArray(data.items) ? data.items : [])].forEach(it => { if (it && it.icon) new Image().src = icon(it.icon); });
   if (data.levelUp) onLevelUp(data.levelUp);
+  if (Array.isArray(data.newAch)) achQueue.push(...data.newAch);
+  if (Array.isArray(data.feed)) onFeed(data.feed);
   if (Array.isArray(data.gifts) && data.gifts.length) setTimeout(() => showGifts(data.gifts), $('#boot') ? 2500 : 0);
   if (QUEST_ACTS.has(action)) { Q.at = 0; clearTimeout(Q.t); Q.t = setTimeout(() => { if (tab === 'cases' || stack.includes('sQuests')) loadQuests(); }, 600); }
   return data;
@@ -1418,6 +1500,7 @@ function applyState(s) {
   S.xp = Number(s.xp) || 0;
   S.xpToday = Number(s.xpToday) || 0;
   S.xpCap = Number(s.xpCap) || 0;
+  S.stats = s.stats || null;
   if (s.serverTime) offset = Number(s.serverTime) - Date.now();
   collect(S.inventory);
   paintTop();
@@ -1499,6 +1582,7 @@ let tab = 'cases';
 function paintTop() {
   $('#meName').textContent = S.username;
   $('#ava').textContent = initial(S.username);
+  $('#ava').className = 'ava' + frameCls(S.stats && S.stats.frame);
   $('#wStars').innerHTML = STAR + esc(short(S.balance));
   $('#wPon').innerHTML = PON + esc(short(S.ton));
 }
@@ -1784,7 +1868,7 @@ function showWin(items) {
       <div class="total"><span>Всего</span><span style="display:flex;gap:12px">${stars ? money(stars, false, true) : ''}${pon ? money(pon, true, true) : ''}</span></div>`;
   }
   const sellLabel = items.length === 1 ? `Продать за ${itemMoney(items[0], true)}` : 'Продать всё';
-  $('#winBtns').innerHTML = `<button class="btn" data-act="winSell">${sellLabel}</button><button class="btn pink" data-act="winKeep">В рюкзак</button>`;
+  $('#winBtns').innerHTML = `<button class="btn" data-act="winSell">${sellLabel}</button><button class="btn pink" data-act="winKeep">В рюкзак</button>${shareBtn(items.reduce((a, b) => (b.price > a.price ? b : a)).uid)}`;
   ({ legendary: sfx.jackpot, epic: sfx.win }[rar(best.rarity)] || sfx.item)();
   haptic('success');
   openLayer('sWin');
@@ -1940,7 +2024,7 @@ async function doUpgrade() {
     lastWin = [d.item.uid];
     $('#winBody').innerHTML = `<div class="burst r-${rar(d.item.rarity)}"><img src="${esc(icon(d.item.icon))}" alt=""></div>
       <span class="rl r-${rar(d.item.rarity)}">Апгрейд удался</span><h3>${esc(d.item.name)}</h3><div class="big-price">${itemMoney(d.item)}</div>`;
-    $('#winBtns').innerHTML = `<button class="btn" data-act="winSell">Продать</button><button class="btn pink" data-act="winKeep">В рюкзак</button>`;
+    $('#winBtns').innerHTML = `<button class="btn" data-act="winSell">Продать</button><button class="btn pink" data-act="winKeep">В рюкзак</button>${shareBtn(d.item.uid)}`;
     sfx.win(); haptic('success');
   } else {
     lastWin = [];
@@ -2004,7 +2088,7 @@ async function doFuse() {
   $('#winBody').innerHTML = `<div class="burst" style="--rc:${color(nft.nftColor)}"><img src="${esc(icon(nft.icon))}" alt=""></div>
     <span class="rl" style="--rc:${color(nft.nftColor)};color:#fff">${esc(nft.nftColorName || 'NFT')} · ${esc(nft.nftId || '')}</span>
     <h3>${esc(nft.name)}</h3><div class="big-price">${itemMoney(nft)}</div>`;
-  $('#winBtns').innerHTML = `<button class="btn" data-act="winSell">Продать</button><button class="btn pink" data-act="winKeep">В рюкзак</button>`;
+  $('#winBtns').innerHTML = `<button class="btn" data-act="winSell">Продать</button><button class="btn pink" data-act="winKeep">В рюкзак</button>${shareBtn(d.nft.uid)}`;
   sfx.win(); haptic('success');
   openLayer('sWin');
   busy = false;
@@ -2056,6 +2140,7 @@ function openItem(uid) {
     <h3>${esc(it.name)}</h3><div class="big-price">${it.unknown ? 'Больше не продаётся' : itemMoney(it)}</div>`;
   $('#itemBtns').innerHTML = `<div class="row2">${it.unknown ? '' : `<button class="btn pink" data-act="sellOne">Продать</button>`}<button class="btn" data-act="toShowcase">На витрину</button></div>
     ${it.unknown || MR.state !== 'ok' ? '' : `<button class="btn sun wide" data-act="mrFromBag" style="margin-top:10px">Выставить на рынок</button>`}
+    ${it.unknown ? '' : `<div style="margin-top:10px">${shareBtn(uid)}</div>`}
     <div id="slotPick" class="row2" style="grid-template-columns:repeat(3,minmax(0,1fr))" hidden>${[0, 1, 2].map(i => `<button class="btn sm" data-act="showcaseSlot" data-i="${i}">Слот ${i + 1}</button>`).join('')}</div>`;
   openLayer('sItem');
 }
@@ -2082,30 +2167,61 @@ async function sortBag(order) {
 let peopleMode = 'top';
 function renderPeople() {
   $$('#peopleSeg button').forEach(b => b.classList.toggle('on', b.dataset.m === peopleMode));
+  const chips = $('#topChips');
+  chips.hidden = peopleMode !== 'top' || !S.stats;
+  $$('.chip', chips).forEach(b => b.classList.toggle('on', b.dataset.m === topMode));
   if (peopleMode === 'top') loadTop(); else if (peopleMode === 'shows') loadShows(); else loadOnline();
 }
 async function usersQuery(build) {
-  let r = await build('user_id, username, balance, equipped_music, music_clip, xp');
+  let r = S.stats ? await build('user_id, username, balance, equipped_music, music_clip, xp, title, frame, wins, games, wk_price, wk_item') : { error: true };
+  if (r.error) r = await build('user_id, username, balance, equipped_music, music_clip, xp');
   if (r.error) r = await build('user_id, username, balance, equipped_music, music_clip');
   if (r.error) r = await build('user_id, username, balance, equipped_music');
   if (r.error) r = await build('user_id, username, balance');
   for (const u of r.data || []) if ('equipped_music' in u) peerMusic.set(String(u.user_id), { kit: u.equipped_music, clip: u.music_clip || null });
   return r;
 }
+// Топы: богачи, лучший дроп недели, победы в битвах
+let topMode = 'rich';
+const TOPS = {
+  rich: {
+    load: c => sb.from('users').select(c).neq('user_id', OWNER_ID).order('balance', { ascending: false }).limit(40),
+    val: u => money(u.balance, false, true)
+  },
+  drop: {
+    lead: 'Самые дорогие предметы, выпавшие из кейсов. С понедельника всё начинается заново.',
+    none: 'На этой неделе ещё никто не открывал кейсы. Будьте первым!',
+    load: c => sb.from('users').select(c).neq('user_id', OWNER_ID).eq('wk', clanWeek(now())).gt('wk_price', 0).order('wk_price', { ascending: false }).limit(30),
+    val: u => money(u.wk_price, false, true),
+    pic: u => `<img class="dp" src="${esc(icon(u.wk_item && u.wk_item.icon))}" alt="">`,
+    sub: u => esc(u.wk_item && u.wk_item.name || '')
+  },
+  wins: {
+    lead: 'Победы в битвах на картах и в кейс-баттлах за всё время.',
+    none: 'Пока никто не выиграл ни одной битвы. Будьте первым!',
+    load: c => sb.from('users').select(c).neq('user_id', OWNER_ID).gt('wins', 0).order('wins', { ascending: false }).limit(30),
+    val: u => `<span class="vl">${fmt(u.wins)} ${plural(u.wins, 'победа', 'победы', 'побед')}</span>`,
+    sub: u => `из ${fmt(u.games)} ${plural(u.games, 'битвы', 'битв', 'битв')}`
+  }
+};
 async function loadTop() {
+  const mode = S.stats ? topMode : 'rich', T0 = TOPS[mode];
   const box = $('#peopleBody');
   box.innerHTML = '<div class="empty">Загружаем рейтинг…</div>';
-  const { data, error } = await usersQuery(c => sb.from('users').select(c).neq('user_id', OWNER_ID).order('balance', { ascending: false }).limit(40));
-  if (peopleMode !== 'top') return;
+  const { data, error } = await usersQuery(T0.load);
+  if (peopleMode !== 'top' || (S.stats && topMode !== mode)) return;
   if (error || !data) { box.innerHTML = '<div class="empty">Не удалось загрузить рейтинг</div>'; return; }
   const rows = data.filter(u => String(u.user_id) !== OWNER_ID).slice(0, 30);
+  if (!rows.length) { box.innerHTML = `<div class="empty">${T0.none || 'Пока пусто'}</div>`; return; }
   const pod = rows.slice(0, 3), rest = rows.slice(3);
   const order = [pod[1], pod[0], pod[2]];
-  box.innerHTML = (pod.length === 3 ? `<div class="podium">${order.map((u, i) => {
+  const pic = u => (T0.pic ? T0.pic(u) : '');
+  const sub = u => (T0.sub ? T0.sub(u) : u.xp !== undefined && u.xp !== null ? `Уровень ${levelInfo(u.xp).level}${titleOf(u.title) ? ' · ' + esc(titleOf(u.title)) : ''}` : '');
+  box.innerHTML = (T0.lead ? `<p class="lead" style="margin:0 0 12px">${T0.lead}</p>` : '') + (pod.length === 3 ? `<div class="podium">${order.map((u, i) => {
     const place = [2, 1, 3][i];
-    return `<button class="pod p${place}" data-act="user" data-id="${esc(u.user_id)}"><span class="pl">${place}</span><b>${esc(u.username || 'Игрок')}</b>${money(u.balance, false, true)}</button>`;
+    return `<button class="pod p${place}${frameCls(u.frame)}" data-act="user" data-id="${esc(u.user_id)}"><span class="pl">${place}</span>${pic(u)}<b>${esc(u.username || 'Игрок')}</b>${T0.val(u)}</button>`;
   }).join('')}</div>` : '') +
-    `<div class="list">${(pod.length === 3 ? rest : rows).map((u, i) => `<button class="lrow${String(u.user_id) === userId ? ' mine' : ''}" data-act="user" data-id="${esc(u.user_id)}"><span class="rk">${(pod.length === 3 ? 4 : 1) + i}</span><span class="nm">${esc(u.username || 'Игрок')}${u.xp !== undefined && u.xp !== null ? `<small>Уровень ${levelInfo(u.xp).level}</small>` : ''}</span>${money(u.balance, false, true)}</button>`).join('')}</div>`;
+    `<div class="list">${(pod.length === 3 ? rest : rows).map((u, i) => `<button class="lrow${String(u.user_id) === userId ? ' mine' : ''}${frameCls(u.frame)}" data-act="user" data-id="${esc(u.user_id)}"><span class="rk">${(pod.length === 3 ? 4 : 1) + i}</span>${pic(u)}<span class="nm">${esc(u.username || 'Игрок')}${sub(u) ? `<small>${sub(u)}</small>` : ''}</span>${T0.val(u)}</button>`).join('')}</div>`;
 }
 async function loadOnline() {
   const box = $('#peopleBody');
@@ -2143,11 +2259,12 @@ async function openProfile(id) {
     if (x.error) x = await sb.from('users').select('equipped_music').eq('user_id', id).maybeSingle();
     return x;
   };
-  const [main, m, meta] = await Promise.all([
+  const [main, m, meta, st] = await Promise.all([
     sb.from('users').select('user_id, username, balance, showcase, equipped_wallpaper, last_seen').eq('user_id', id).maybeSingle(),
     MUSIC_OFF ? null : musicRow().catch(() => null),
     // уровень и реакции: колонки есть только после migration_features.sql
-    sb.from('users').select('xp, likes, reacts').eq('user_id', id).maybeSingle().then(r => (r.error ? null : r.data), () => null)
+    sb.from('users').select('xp, likes, reacts').eq('user_id', id).maybeSingle().then(r => (r.error ? null : r.data), () => null),
+    S.stats ? sb.from('users').select('stats, wins, games, title, frame').eq('user_id', id).maybeSingle().then(r => (r.error ? null : r.data), () => null) : null
   ]);
   if (seq !== profSeq || !stack.includes('sProfile')) return;
   const data = main && main.data;
@@ -2157,7 +2274,7 @@ async function openProfile(id) {
   peerMusic.set(id, { kit, clip });
   prof = { mine: false, id, name: data.username || 'Игрок', balance: data.balance, showcase: Array.isArray(data.showcase) ? data.showcase : [],
     wall: data.equipped_wallpaper, online: data.last_seen && now() - Date.parse(data.last_seen) < 30000, music: kit, clip,
-    xp: meta ? Number(meta.xp) || 0 : null, reacts: meta ? cleanReacts(meta.reacts) : null, myReact: null };
+    xp: meta ? Number(meta.xp) || 0 : null, reacts: meta ? cleanReacts(meta.reacts) : null, myReact: null, st: peerStats(st) };
   renderProfile();
   if (meta && S.featuresReady) {
     const p = prof;
@@ -2180,12 +2297,13 @@ function lightHex(h) {
   return 0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255) > 160;
 }
 const COLORS = ['#2440f0', '#ff4f9a', '#ffd23f', '#22b35e', '#8a4dff', '#ff6b2c', '#19c3e6', '#e4232b', '#0d0e1a', '#f4f1ea'];
-function showcaseCard(name, balance, sc, wallId, editable, xp = null) {
+function showcaseCard(name, balance, sc, wallId, editable, xp = null, st = null) {
   const wp = wallById(wallId);
   const hex = isHex(wallId) ? wallId : null;
   const bg = wp ? `background-image:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.6)),url('${esc(wp.image)}')` : hex ? `background:${hex}` : '';
   const lvl = xp === null || xp === undefined ? '' : `<span class="lvp">Ур. ${levelInfo(xp).level}</span>`;
-  return `<div class="show${hex && lightHex(hex) ? ' light' : ''}" style="${bg}"><div class="who"><span class="ava">${esc(initial(name))}</span><div style="min-width:0"><b>${esc(name)}</b><small>${money(balance, false, true)}${lvl}</small></div></div>
+  const fr = frameCls(st && st.frame), ttl = titleOf(st && st.title);
+  return `<div class="show${hex && lightHex(hex) ? ' light' : ''}${fr}" style="${bg}"><div class="who"><span class="ava${fr}">${esc(initial(name))}</span><div style="min-width:0"><b>${esc(name)}</b><small>${money(balance, false, true)}${lvl}</small>${ttl ? `<span class="ttl">${esc(ttl)}</span>` : ''}</div></div>
     <div class="slots3">${[0, 1, 2].map(i => {
       const it = sc[i] && typeof sc[i] === 'object' ? sc[i] : null;
       if (it) return `<${editable ? 'button' : 'div'} class="sl r-${rar(it.rarity)}"${editable ? ` data-act="slotTap" data-i="${i}"` : ''} title="${esc(it.name)}"><img src="${esc(icon(it.icon))}" alt=""></${editable ? 'button' : 'div'}>`;
@@ -2210,7 +2328,7 @@ const EYE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
 function asGuest() {
   if (music) music.stop(0.15);
   prof = { mine: false, preview: true, id: userId, name: S.username, balance: S.balance, showcase: S.showcase, wall: S.wall, online: true, music: MUSIC_OFF ? null : S.musicOn, clip: S.musicClip,
-    xp: S.featuresReady ? S.xp : null, reacts: S.featuresReady ? (S.reacts || cleanReacts(null)) : null, myReact: null };
+    xp: S.featuresReady ? S.xp : null, reacts: S.featuresReady ? (S.reacts || cleanReacts(null)) : null, myReact: null, st: S.stats };
   renderProfile();
   $('#sProfile').scrollTop = 0;
   if (S.musicOn && !MUSIC_OFF) playPeer(S.musicOn, S.musicClip);
@@ -2224,8 +2342,9 @@ function renderProfile() {
       return;
     }
     tintProfile(prof.wall);
-    $('#profBody').innerHTML = showcaseCard(prof.name, prof.balance, prof.showcase, prof.wall, false, prof.xp) +
+    $('#profBody').innerHTML = showcaseCard(prof.name, prof.balance, prof.showcase, prof.wall, false, prof.xp, prof.st) +
       reactBar(prof.reacts, prof.myReact, !prof.preview) +
+      statsHTML(prof.st, false) +
       (prof.music ? musicCard(prof.music) : '') +
       (prof.preview
         ? `<p class="note" style="margin:14px 0 0">Так ваш профиль видят другие игроки: тот же цвет и витрина.${MUSIC_OFF ? '' : ' И сохранённый кусок трека.'}</p>
@@ -2241,11 +2360,12 @@ function renderProfile() {
   const kits = MUSIC_KITS.filter(k => S.music.includes(k.id));
   const myHex = isHex(S.wall) ? S.wall : null;
   $('#profBody').innerHTML = `<button class="btn sm guestview" data-act="asGuest">${EYE}Как видят другие</button>` +
-    showcaseCard(S.username, S.balance, S.showcase, S.wall, true, S.featuresReady ? S.xp : null) +
+    showcaseCard(S.username, S.balance, S.showcase, S.wall, true, S.featuresReady ? S.xp : null, S.stats) +
     (S.featuresReady && S.reacts ? reactBar(S.reacts, null, false) : '') +
     (MUSIC_OFF || !MUSIC_KITS.length ? '' : S.musicOn ? musicCard(S.musicOn) : `<div class="mk empty"><div class="top">${MK_BADGE}<small>не выбрана</small></div><div class="side"><b>Поставьте трек — его услышат все, кто откроет ваш профиль</b></div></div>`) +
     `<div class="stats"><div><b>${esc(short(S.inventory.length))}</b><span>предметов</span></div><div><b>${esc(short(S.ton))}</b><span>PON</span></div><div><b>${esc(String(S.refCount))}</b><span>друзей</span></div></div>
-    <button class="fast snd${sndOff ? '' : ' on'}" data-act="sndToggle" aria-pressed="${!sndOff}"><i></i>Звуки в игре</button>
+    ${statsHTML(S.stats, true)}
+    <button class="fast snd${sndOff ? '' : ' on'}" style="margin-top:16px" data-act="sndToggle" aria-pressed="${!sndOff}"><i></i>Звуки в игре</button>
     <span class="lab">Имя в игре</span>
     <div class="linkbox"><input class="field" id="nameIn" maxlength="${LIMITS.NAME_MAX_LENGTH}" value="${esc(S.username)}"><button class="btn sm" data-act="saveName" style="min-height:52px">Сохранить</button></div>
     <span class="lab">Цвет витрины</span>
@@ -2425,7 +2545,7 @@ function openWall(id) {
   else if (own) btn = `<button class="cta" data-act="equipWall" data-id="${esc(id)}">Надеть</button>`;
   else if (w.isExclusive) btn = '<button class="cta" disabled>Только за 5-й день подарков</button>';
   else btn = `<button class="cta" data-act="buyWall" data-id="${esc(id)}"${S.balance < w.price ? ' disabled' : ''}>${S.balance < w.price ? 'Не хватает звёзд' : 'Купить за ' + money(w.price, false, true)}</button>`;
-  $('#wallBody').innerHTML = `<h3>${esc(w.name)}</h3><p class="note">${esc(w.desc || '')}</p>${showcaseCard(S.username, S.balance, S.showcase, id, false)}<div style="margin-top:16px">${btn}</div>`;
+  $('#wallBody').innerHTML = `<h3>${esc(w.name)}</h3><p class="note">${esc(w.desc || '')}</p>${showcaseCard(S.username, S.balance, S.showcase, id, false, null, S.stats)}<div style="margin-top:16px">${btn}</div>`;
   openLayer('sWall');
 }
 async function buyWall(id) {
@@ -3389,6 +3509,111 @@ function showGifts(list) {
   haptic('success');
 }
 
+// ===================== Живая лента =====================
+// Приходит вместе с «пульсом» раз в 15 секунд: последние 15 заметных дропов, если есть новые
+const FD = { last: 0, list: [] };
+const FEED_KIND = { upgrade: '⬆️ ', nft: '💎 NFT: ' };
+function onFeed(list) {
+  if (!list.length) return;
+  const prev = FD.last;
+  FD.list = list;
+  FD.last = list[0].id;
+  const box = $('#feedL');
+  box.innerHTML = list.map(x => `<button class="fd r-${rar(x.item.rarity)}${prev && x.id > prev ? ' in' : ''}" data-act="user" data-id="${esc(x.userId)}"><img src="${esc(icon(x.item.icon))}" alt=""><span class="t"><b>${esc(x.name)}</b><small>${FEED_KIND[x.kind] || ''}${esc(x.item.name)}</small>${itemMoney(x.item, true)}</span></button>`).join('');
+  $('#feed').hidden = false;
+  if (box.scrollLeft < 120) box.scrollLeft = 0;
+}
+
+// ===================== Статистика и достижения =====================
+const ACH = new Map(ACHIEVEMENTS.map(a => [a.id, a]));
+const titleOf = id => (ACH.has(id) && ACH.get(id).title) || '';
+const frameCls = id => (ACH.has(id) && ACH.get(id).frame ? ` fr fr-${ACH.get(id).frame}` : '');
+const achQueue = [];
+// чужая статистика приходит из базы как есть — берём только понятное
+function peerStats(r) {
+  if (!r) return null;
+  const x = r.stats && typeof r.stats === 'object' ? r.stats : {}, n = v => Math.max(0, Math.floor(Number(v)) || 0);
+  return { open: n(x.open), up: n(x.up), wins: n(r.wins), games: n(r.games), best: x.best && x.best.name ? x.best : null,
+    ach: Array.isArray(x.ach) ? x.ach.filter(id => ACH.has(id)) : [], title: r.title, frame: r.frame };
+}
+function statsHTML(st, mine) {
+  if (!st) return '';
+  const done = st.ach.map(id => ACH.get(id)).filter(Boolean);
+  const inner = `<span class="t"><b>Достижения</b>${done.length ? `<span class="em">${done.map(a => a.emoji).join(' ')}</span>` : `<small>${mine ? 'Откройте кейс, чтобы получить первое' : 'Пока нет'}</small>`}</span><span class="n">${done.length}/${ACHIEVEMENTS.length}</span>`;
+  return `<div class="stats"><div><b>${esc(short(st.open))}</b><span>${plural(st.open, 'кейс открыт', 'кейса открыто', 'кейсов открыто')}</span></div><div><b>${esc(short(st.wins))}</b><span>${plural(st.wins, 'победа', 'победы', 'побед')} из ${esc(short(st.games))}</span></div><div><b>${esc(short(st.up))}</b><span>${plural(st.up, 'удачный апгрейд', 'удачных апгрейда', 'удачных апгрейдов')}</span></div></div>` +
+    (st.best ? `<div class="bestd r-${rar(st.best.rarity)}"><img src="${esc(icon(st.best.icon))}" alt=""><span class="t"><small>Лучший дроп</small><b>${esc(st.best.name)}</b>${itemMoney(st.best)}</span></div>` : '') +
+    (mine ? `<button class="achb" data-act="ach">${inner}</button>` : `<div class="achb">${inner}</div>`);
+}
+const rewardHTML = a => `<span class="rw">${a.title ? `Титул <span class="ttl">${esc(a.title)}</span>` : `Рамка <i class="fr fr-${a.frame}"></i>`}</span>`;
+function achRow(a) {
+  const st = S.stats, got = st.ach.includes(a.id), kind = a.title ? 'title' : 'frame', on = st[kind] === a.id;
+  const v = Math.min(a.target, st[a.stat === 'best' ? 'bestPrice' : a.stat] || 0);
+  const near = a.id === 'case1' && st.near && casesData[st.near.k] ? ` · «${casesData[st.near.k].name}» ${st.near.n} из ${st.near.of}` : '';
+  return `<div class="qrow${got ? ' got' : ' lock'}"><span class="qi">${a.emoji}</span><span class="qt"><b>${esc(a.name)}</b><small>${esc(a.text)}</small>${got ? '' : `<span class="meter dark"><i style="width:${Math.round(v / a.target * 100)}%"></i></span><small>${esc(short(v))} / ${esc(short(a.target))}${esc(near)}</small>`}${rewardHTML(a)}</span>
+    ${got ? `<button class="btn sm${on ? '' : ' pink'}" data-act="badge" data-kind="${kind}" data-id="${on ? '' : a.id}">${on ? 'Снять' : 'Надеть'}</button>` : ''}</div>`;
+}
+function paintAch() {
+  const st = S.stats;
+  if (!st) return;
+  st.bestPrice = st.best ? st.best.price : 0;
+  const list = [...ACHIEVEMENTS].sort((a, b) => st.ach.includes(b.id) - st.ach.includes(a.id));
+  $('#achBody').innerHTML = `<h3>Достижения: ${st.ach.length} из ${ACHIEVEMENTS.length}</h3><p class="note">Титул и рамку видят все: в рейтинге и в вашем профиле. Бесплатный кейс «Бомж» в счёт не идёт.</p><div class="qlist">${list.map(achRow).join('')}</div>`;
+}
+async function setBadge(kind, id) {
+  try {
+    await api('badge_set', { kind, id });
+    sfx.pop();
+    haptic('success');
+    toast(id ? (kind === 'title' ? `Титул «${titleOf(id)}» надет` : 'Рамка надета') : kind === 'title' ? 'Титул снят' : 'Рамка снята');
+  } catch (e) { toast(e.message, 'error'); }
+  if (stack.includes('sAch')) paintAch();
+  if (stack.includes('sAchNew')) paintNewAch();
+  if (stack.includes('sProfile') && prof && prof.mine) renderProfile();
+}
+// Новое достижение показываем, когда ничего не крутится и не открыто
+let achNew = [];
+function paintNewAch() {
+  if (!S.stats) return;
+  S.stats.bestPrice = S.stats.best ? S.stats.best.price : 0;
+  $('#achNewBody').innerHTML = `<div class="achn"><div class="big">${achNew.length === 1 ? achNew[0].emoji : '🏅'}</div><h3>${achNew.length === 1 ? 'Новое достижение!' : `Новых достижений: ${achNew.length}`}</h3></div>
+    <div class="qlist" style="margin-top:14px">${achNew.map(achRow).join('')}</div>
+    <div class="row2"><button class="btn" data-act="achAll">Все достижения</button><button class="btn pink" data-act="achOk">Отлично</button></div>`;
+}
+setInterval(() => {
+  if (!achQueue.length || !S.stats || spinning || busy || $('#boot') || document.hidden) return;
+  if (stack.some(id => id !== 'pCase')) return;
+  achNew = [...new Set(achQueue.splice(0))].map(id => ACH.get(id)).filter(Boolean);
+  if (!achNew.length) return;
+  paintNewAch();
+  openLayer('sAchNew');
+  sfx.level();
+  haptic('success');
+}, 700);
+
+// ===================== Поделиться дропом =====================
+const shareBtn = uid => `<button class="btn share" data-act="share" data-uid="${esc(uid)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.5L2.8 10.9c-.9.4-.9 1.2 0 1.5l4.6 1.5 1.8 5.6c.2.7.9.9 1.4.4l2.6-2.4 4.7 3.5c.7.5 1.4.2 1.6-.7l3-15.5c.2-1.1-.4-1.6-1-1.3z" fill="currentColor"/></svg>Поделиться</button>`;
+async function shareDrop(el) {
+  const it = byUid(el.dataset.uid);
+  if (!it || el.disabled) return;
+  haptic('tap');
+  // Telegram новее осени 2024-го отправляет карточку с картинкой, старый — обычную ссылку
+  const card = tg && tg.shareMessage && tg.isVersionAtLeast && tg.isVersionAtLeast('8.0');
+  if (card) {
+    el.disabled = true;
+    try {
+      const d = await api('share_drop', { uid: it.uid });
+      tg.shareMessage(d.id, sent => { if (sent) toast('Карточка отправлена!'); });
+      return;
+    } catch (e) {
+      console.warn('share:', e.message);
+    } finally {
+      el.disabled = false;
+    }
+  }
+  const text = `Смотри, что у меня в Case Battle: ${it.name} — ${fmt(it.price)} ${it.currency === 'ton' ? 'PON' : 'звёзд'}! По моей ссылке дадут бонус на старт.`;
+  openTg(`https://t.me/share/url?url=${encodeURIComponent(refLink())}&text=${encodeURIComponent(text)}`);
+}
+
 // ===================== Реакции и подарки =====================
 const cleanReacts = r => Object.fromEntries(REACTIONS.map(x => [x.id, r && Number(r[x.id]) > 0 ? Number(r[x.id]) : 0]));
 function reactBar(r, mine, click) {
@@ -4114,6 +4339,11 @@ const A = {
   sellAll: () => sellAll(),
   item: el => openItem(el.dataset.uid),
   sellOne: () => sellOne(),
+  share: el => shareDrop(el),
+  ach: () => { paintAch(); openLayer('sAch'); },
+  badge: el => setBadge(el.dataset.kind, el.dataset.id || null),
+  achOk: () => closeLayer('sAchNew'),
+  achAll: () => { closeLayer('sAchNew'); paintAch(); openLayer('sAch'); },
   toShowcase: () => { const p = $('#slotPick'); if (p) p.hidden = false; },
   showcaseSlot: async el => {
     const uid = openedUid;
@@ -4121,6 +4351,7 @@ const A = {
     try { await api('showcase_set', { slot: Number(el.dataset.i), uid }); toast('Предмет на витрине'); } catch (e) { toast(e.message, 'error'); }
   },
   peopleMode: el => { peopleMode = el.dataset.m; renderPeople(); },
+  topMode: el => { topMode = TOPS[el.dataset.m] ? el.dataset.m : 'rich'; haptic('tap'); renderPeople(); },
   invite: el => invite(el.dataset.id, el.dataset.name),
   slotTap: el => slotTap(Number(el.dataset.i)),
   pickedShow: async el => {
@@ -4303,9 +4534,9 @@ async function boot() {
   setTimeout(loadSounds, 800);
   setTimeout(() => $('#boot').remove(), 450);
   if (init.welcomeBonus) toast(`Подарок от друга: +${fmt(init.welcomeBonus)} звёзд`);
-  api('heartbeat').catch(() => { });
+  api('heartbeat', { feed: FD.last }).catch(() => { });
   // «в сети» — только пока игра на экране: в свёрнутом Telegram не дёргаем сервер
-  setInterval(() => { if (!document.hidden) api('heartbeat').catch(() => { }); }, 15000);
+  setInterval(() => { if (!document.hidden) api('heartbeat', { feed: FD.last }).catch(() => { }); }, 15000);
   listen();
   loadBank();
   setTimeout(loadCase3D, 1500);

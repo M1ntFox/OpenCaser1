@@ -3,12 +3,14 @@
 // считаются здесь — по shared/catalog.js.
 const crypto = require('crypto');
 const catalog = require('../../shared/catalog.js');
+const { APP_URL, BOT } = require('./telegram.js');
 
 const {
   casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES,
   RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS,
   XP, xpFor, levelInfo, xpStart, QUESTS, QUEST_REWARD, QUEST_BONUS_REWARD, questDay, questsFor, REACTIONS,
-  casePrice, marketBase, marketFee, CLAN, clanWeek, clanWeekEnd
+  casePrice, marketBase, marketFee, CLAN, clanWeek, clanWeekEnd,
+  ACHIEVEMENTS, itemCode
 } = catalog;
 const STARS_PER_TON = 10000000;  // для опыта: 1 PON считается как 10 млн звёзд
 
@@ -230,8 +232,134 @@ function readState(row) {
     featuresReady: hasOwn(row, 'xp'),
     xp: toInt(row.xp),
     levelPaid: Math.max(1, toInt(row.level_paid, 1)),
-    quests: readQuests(row.quests)
+    quests: readQuests(row.quests),
+    // статистика и достижения: колонки появляются после supabase/migration_stats.sql
+    statsReady: hasOwn(row, 'stats'),
+    stats: readStats(row.stats),
+    wins: toInt(row.wins),     // победы и битвы считает сама база, отсюда их не пишем
+    games: toInt(row.games),
+    title: badgeId(row.title, 'title'),
+    frame: badgeId(row.frame, 'frame'),
+    week: { w: typeof row.wk === 'string' ? row.wk : null, price: toInt(row.wk_price), item: row.wk_item || null }
   };
+}
+
+// ---------------------------------------------------------------------
+// Статистика и достижения
+// ---------------------------------------------------------------------
+const ACH_BY_ID = new Map(ACHIEVEMENTS.map(a => [a.id, a]));
+const badgeId = (id, kind) => (ACH_BY_ID.has(id) && ACH_BY_ID.get(id)[kind] ? id : null);
+const CODE_LEN = itemCode('').length;
+// коды всех предметов каждого кейса — чтобы понять, собран ли он целиком
+const CASE_CODES = new Map(Object.entries(casesData).map(([k, v]) => [k, [...new Set(v.pool.map(i => itemCode(i.name)))]]));
+const codesOf = str => {
+  const out = new Set();
+  if (typeof str === 'string') for (let i = 0; i + CODE_LEN <= str.length; i += CODE_LEN) out.add(str.slice(i, i + CODE_LEN));
+  return out;
+};
+
+function readStats(raw) {
+  const s = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const b = s.best && typeof s.best === 'object' ? ITEM_BY_NAME.get(s.best.name) : null;
+  const col = {};
+  // col: кейс → 1 (собран целиком) или коды найденных предметов подряд
+  if (s.col && typeof s.col === 'object') {
+    for (const k of Object.keys(s.col)) if (CASE_CODES.has(k) && (s.col[k] === 1 || typeof s.col[k] === 'string')) col[k] = s.col[k];
+  }
+  return {
+    open: toInt(s.open), leg: toInt(s.leg), up: toInt(s.up), risk: toInt(s.risk), nft: toInt(s.nft),
+    best: b ? dropOf({ ...b.item, caseKey: b.caseKey }) : null,
+    col,
+    ach: stringArray(s.ach).filter(id => ACH_BY_ID.has(id))
+  };
+}
+// что показываем в статистике, топе и ленте
+function dropOf(it) {
+  return { name: it.name, icon: it.icon, rarity: it.rarity, price: it.price, ...(it.currency === 'ton' ? { currency: 'ton' } : {}) };
+}
+
+// Всё, что побывало в рюкзаке или на витрине, попадает в коллекцию
+function collectItems(st) {
+  const fresh = new Map();
+  for (const it of [...st.inventory, ...st.showcase]) {
+    if (!it || it.unknown || !it.caseKey || st.stats.col[it.caseKey] === 1) continue;
+    if (!fresh.has(it.caseKey)) fresh.set(it.caseKey, codesOf(st.stats.col[it.caseKey]));
+    fresh.get(it.caseKey).add(itemCode(it.name));
+  }
+  for (const [k, set] of fresh) st.stats.col[k] = CASE_CODES.get(k).every(x => set.has(x)) ? 1 : [...set].join('');
+}
+const fullCases = st => Object.values(st.stats.col).filter(v => v === 1).length;
+function achValues(st) {
+  const s = st.stats;
+  return { open: s.open, leg: s.leg, up: s.up, risk: s.risk, nft: s.nft, best: s.best ? s.best.price : 0, cases: fullCases(st), wins: st.wins, level: levelInfo(st.xp).level };
+}
+// новые достижения: записываются навсегда, даже если потом всё продать
+function settleAch(st) {
+  if (!st.statsReady) return [];
+  const v = achValues(st);
+  const got = ACHIEVEMENTS.filter(a => !st.stats.ach.includes(a.id) && v[a.stat] >= a.target).map(a => a.id);
+  st.stats.ach.push(...got);
+  return got;
+}
+// есть ли за что выдать награду: опыт и победы приходят из битв мимо mutate
+function hasPending(st) {
+  if (st.featuresReady && levelInfo(st.xp).level > st.levelPaid) return true;
+  if (!st.statsReady) return false;
+  const v = achValues(st);
+  return ACHIEVEMENTS.some(a => !st.stats.ach.includes(a.id) && v[a.stat] >= a.target);
+}
+// выпавшее из кейса: счётчики, лучший дроп за всё время и за неделю
+function countDrops(st, now, items, paid) {
+  if (!st.statsReady) return;
+  if (paid) {
+    st.stats.open += items.length;
+    st.stats.leg += items.filter(i => i.rarity === 'legendary').length;
+  }
+  const top = items.reduce((a, b) => (b.price > a.price ? b : a));
+  if (!st.stats.best || top.price > st.stats.best.price) st.stats.best = dropOf(top);
+  const w = clanWeek(now);
+  if (st.week.w !== w || top.price > st.week.price) st.week = { w, price: top.price, item: dropOf(top) };
+}
+function publicStats(st) {
+  if (!st.statsReady) return null;
+  // ближе всего к полному кейсу — подсказка к достижению «Собрал весь кейс»
+  let near = null;
+  for (const [k, v] of Object.entries(st.stats.col)) {
+    if (v === 1) continue;
+    const n = codesOf(v).size, of = CASE_CODES.get(k).length;
+    if (!near || of - n < near.of - near.n || (of - n === near.of - near.n && of > near.of)) near = { k, n, of };
+  }
+  return { ...achValues(st), best: st.stats.best, games: st.games, ach: st.stats.ach, title: st.title, frame: st.frame, near };
+}
+
+// ----- Живая лента -----
+const FEED_MIN = 5000;
+// в ленту идёт не всё подряд: легендарки и то, что окупило кейс хотя бы в пять раз
+function notableDrops(caseKey, items) {
+  const c = casesData[caseKey];
+  const cost = c.price * (c.currency === 'ton' ? STARS_PER_TON : 1);
+  return items.filter(i => i.price >= FEED_MIN && i.price >= cost && (i.rarity === 'legendary' || i.price >= cost * 5))
+    .sort((a, b) => b.price - a.price).slice(0, 3);
+}
+async function addFeed(ctx, name, kind, items) {
+  if (!items.length) return;
+  try {
+    await ctx.store.rpc('feed_add', { p_user: ctx.userId, p_name: name, p_rows: items.map(i => ({ kind, item: dropOf(i) })) });
+  } catch (e) {
+    // ленты ещё нет (не запущен SQL) — кейс всё равно открыт
+  }
+}
+async function readFeed(ctx, after) {
+  try {
+    const list = await ctx.store.rpc('feed_list', { p_after: toInt(after), p_limit: 15, p_delay: 7 });
+    return (Array.isArray(list) ? list : []).map(r => ({
+      id: toInt(r.id), userId: String(r.user_id), name: cleanName(r.name) || 'Игрок', kind: String(r.kind),
+      item: dropOf({ name: String(r.item && r.item.name || ''), icon: String(r.item && r.item.icon || ''), rarity: String(r.item && r.item.rarity || ''), price: toInt(r.item && r.item.price), currency: r.item && r.item.currency }),
+      at: iso(r.created_at)
+    }));
+  } catch (e) {
+    return [];
+  }
 }
 
 function readQuests(q) {
@@ -326,7 +454,8 @@ function statePatch(st) {
       equipped_music: st.equippedMusic
     } : {}),
     ...(st.clipReady ? { music_clip: st.musicClip } : {}),
-    ...(st.featuresReady ? { xp: st.xp, level_paid: st.levelPaid, quests: st.quests } : {})
+    ...(st.featuresReady ? { xp: st.xp, level_paid: st.levelPaid, quests: st.quests } : {}),
+    ...(st.statsReady ? { stats: st.stats, title: st.title, frame: st.frame, wk: st.week.w, wk_price: st.week.price, wk_item: st.week.item } : {})
   };
 }
 
@@ -359,6 +488,7 @@ function publicState(st, userId, now) {
     level: levelInfo(st.xp),
     xpToday: xpToday(st, now),
     xpCap: XP.DAILY_CAP,
+    stats: publicStats(st),
     serverTime: now
   };
 }
@@ -375,11 +505,14 @@ async function mutate(ctx, fn) {
     capXp(st);
     const levelUp = settleLevel(st);
     if (levelUp) result.levelUp = levelUp;
+    if (st.statsReady) collectItems(st);
+    const newAch = settleAch(st);
     const patch = statePatch(st);
     const rev = toInt(row.rev);
     patch.rev = rev + 1;
     const saved = await ctx.store.updateUser(ctx.userId, rev, patch);
     if (saved) {
+      if (newAch.length) ctx.newAch = [...(ctx.newAch || []), ...newAch];  // уйдут с ответом, см. handleAction
       return { ...result, state: publicState(readState(saved), ctx.userId, now) };
     }
   }
@@ -429,7 +562,10 @@ function mapRpcError(e) {
 async function freshState(ctx) {
   const row = await ctx.store.getUser(ctx.userId);
   if (!row) throw new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
-  return publicState(readState(row), ctx.userId, ctx.now());
+  const st = readState(row);
+  // победа в битве могла открыть достижение — сохранить его сразу
+  if (st.statsReady && hasPending(st)) return (await mutate(ctx, () => ({}))).state;
+  return publicState(st, ctx.userId, ctx.now());
 }
 
 // ---------------------------------------------------------------------
@@ -490,7 +626,7 @@ const actions = {
     }
 
     const st = readState(row);
-    if (needsPersist(row, st) || (st.featuresReady && levelInfo(st.xp).level > st.levelPaid)) {
+    if (needsPersist(row, st) || hasPending(st) || (st.statsReady && !row.stats)) {
       // Однократная «чистка»: uid у предметов, цены из каталога, валидные обои
       const res = await mutate(ctx, () => ({}));
       return { state: res.state, welcomeBonus, levelUp: res.levelUp, gifts: await takeGifts(ctx) };
@@ -498,11 +634,14 @@ const actions = {
     return { state: publicState(st, userId, ctx.now()), welcomeBonus, gifts: await takeGifts(ctx) };
   },
 
-  async heartbeat(ctx) {
-    await ctx.store.touchUser(ctx.userId, { last_seen: new Date(ctx.now()).toISOString() });
-    // пока игрок в игре, сюда же приходят подарки от других игроков
-    const gifts = await takeGifts(ctx);
-    return gifts.length ? { gifts, state: await freshState(ctx) } : {};
+  async heartbeat(ctx, params) {
+    // пока игрок в игре, сюда же приходят подарки от других игроков и живая лента
+    const [, gifts, feed] = await Promise.all([
+      ctx.store.touchUser(ctx.userId, { last_seen: new Date(ctx.now()).toISOString() }),
+      takeGifts(ctx),
+      readFeed(ctx, params.feed)
+    ]);
+    return { ...(feed.length ? { feed } : {}), ...(gifts.length ? { gifts, state: await freshState(ctx) } : {}) };
   },
 
   async open_case(ctx, params) {
@@ -543,6 +682,7 @@ const actions = {
       const items = [];
       for (let i = 0; i < qty; i++) items.push(makeItem(rollFromCase(caseKey)));
       for (const it of items) st.inventory.unshift(it);
+      countDrops(st, now, items, !free);
       if (free) st.lastFreeOpen = new Date(now).toISOString();
       else {
         st.lastCaseOpen = new Date(now).toISOString();
@@ -562,6 +702,7 @@ const actions = {
         console.error('ton_bank return failed:', e.message);
       }
     }
+    await addFeed(ctx, res.state.username, 'case', notableDrops(caseKey, res.items));
     return res;
   },
 
@@ -609,7 +750,7 @@ const actions = {
   async upgrade(ctx, params) {
     const target = typeof params.targetName === 'string' ? ITEM_BY_NAME.get(params.targetName) : null;
     if (!target) throw new GameError('bad_request', 'Желаемый предмет не найден');
-    return mutate(ctx, (st, now) => {
+    const res = await mutate(ctx, (st, now) => {
       const idx = requireItem(st, params.uid);
       const mine = st.inventory[idx];
       if (!(mine.price > 0)) throw new GameError('bad_request', 'Этот предмет нельзя апгрейдить');
@@ -628,17 +769,21 @@ const actions = {
       if (success) {
         item = makeItem(target);
         st.inventory.unshift(item);
+        st.stats.up += 1;
+        if (shown <= 10) st.stats.risk += 1;
       }
       gainXp(st, xpFor(mine.price));
       questBump(st, now, 'upgrade');
       return { success, chance: shown, item };
     });
+    if (res.success && res.chance <= 35 && res.item.price >= FEED_MIN * 10) await addFeed(ctx, res.state.username, 'upgrade', [res.item]);
+    return res;
   },
 
   async fuse(ctx, params) {
     const name = params.name;
     if (typeof name !== 'string') throw new GameError('bad_request', 'Не указан предмет');
-    return mutate(ctx, (st) => {
+    const res = await mutate(ctx, (st) => {
       const matching = st.inventory.filter(it => !it.isNft && !it.unknown && it.name === name);
       if (matching.length < 5) throw new GameError('bad_request', 'Недостаточно предметов для слияния (нужно 5)');
       const base = findBase(matching[0]);
@@ -665,8 +810,60 @@ const actions = {
         nftColorGlow: color.glow
       };
       st.inventory.unshift(nft);
+      st.stats.nft += 1;
       return { nft };
     });
+    await addFeed(ctx, res.state.username, 'nft', [res.nft]);
+    return res;
+  },
+
+  // Надеть титул или рамку за достижение (id: null — снять)
+  async badge_set(ctx, params) {
+    const kind = params.kind;
+    if (kind !== 'title' && kind !== 'frame') throw new GameError('bad_request', 'Неверный параметр: kind');
+    const id = params.id === null || params.id === undefined || params.id === '' ? null : params.id;
+    if (id !== null && !badgeId(id, kind)) throw new GameError('bad_request', 'Такой награды нет');
+    return mutate(ctx, (st) => {
+      if (!st.statsReady) throw new GameError('not_ready', 'Достижения скоро появятся', 503);
+      settleAch(st);
+      if (id !== null && !st.stats.ach.includes(id)) throw new GameError('not_owned', 'Сначала откройте это достижение');
+      st[kind] = id;
+      return {};
+    });
+  },
+
+  // «Поделиться»: готовит сообщение с карточкой предмета. Картинка, цена и ссылка берутся здесь,
+  // поэтому подделать карточку нельзя.
+  async share_drop(ctx, params) {
+    const row = await ctx.store.getUser(ctx.userId);
+    if (!row) throw new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
+    const st = readState(row);
+    const it = [...st.inventory, ...st.showcase].find(x => x && x.uid === params.uid);
+    if (!it) throw new GameError('item_not_found', 'Предмет не найден. Обновите инвентарь.', 404);
+    if (it.unknown) throw new GameError('bad_request', 'Этим предметом поделиться нельзя');
+    if (!ctx.prepareShare) throw new GameError('share_failed', 'Не получилось подготовить карточку', 503);
+    // у NFT своя карточка — с ценой в PON (tools/cards/build.py)
+    const nftCard = it.isNft && ITEM_BY_NAME.get(it.name).item.price >= LIMITS.FUSE_MIN_PRICE;
+    const card = `${APP_URL}/images/cards/${itemCode(it.name)}${nftCard ? 'n' : ''}.jpg`;
+    const price = it.currency === 'ton' ? `${fmtStars(it.price)} PON` : `${fmtStars(it.price)} ⭐`;
+    try {
+      const id = await ctx.prepareShare(ctx.userId, {
+        type: 'photo',
+        id: itemCode(it.name),
+        photo_url: card,
+        thumbnail_url: card,
+        photo_width: 800,
+        photo_height: 800,
+        caption: `🎁 <b>${htmlEsc(it.name)}</b>${it.isNft ? ` ${it.nftId}` : ''} — ${price}\n\n` +
+          `Моя добыча в Case Battle! Заходи по кнопке — получишь +${fmtStars(LIMITS.REFERRAL_WELCOME_STARS)} ⭐ на старт.`,
+        parse_mode: 'HTML',
+        reply_markup: { inline_keyboard: [[{ text: '🎮 Открыть кейсы', url: `https://t.me/${BOT}?startapp=ref_${ctx.userId}` }]] }
+      });
+      return { id };
+    } catch (e) {
+      console.error('share failed:', e.message);
+      throw new GameError('share_failed', 'Не получилось подготовить карточку', 502);
+    }
   },
 
   async claim_daily(ctx) {
@@ -1476,7 +1673,7 @@ const actions = {
     if (!row) throw new GameError('no_user', 'Профиль не найден. Перезапустите игру.', 404);
     const st = readState(row);
     // опыт за битвы мог поднять уровень — выдать награду
-    if (st.featuresReady && levelInfo(st.xp).level > st.levelPaid) {
+    if (hasPending(st)) {
       const res = await mutate(ctx, () => ({}));
       return { state: res.state, levelUp: res.levelUp };
     }
@@ -1818,7 +2015,9 @@ async function handleAction(action, params, ctx) {
     throw new GameError('unknown_action', 'Неизвестное действие');
   }
   const safeParams = params && typeof params === 'object' && !Array.isArray(params) ? params : {};
-  return actions[action](ctx, safeParams);
+  ctx.newAch = null;
+  const out = await actions[action](ctx, safeParams);
+  return ctx.newAch ? { ...out, newAch: ctx.newAch } : out;
 }
 
 module.exports = {

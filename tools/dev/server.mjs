@@ -34,7 +34,7 @@ const J = v => JSON.stringify(v, (k, x) => (typeof x === 'bigint' ? Number(x) : 
 // ---------- база ----------
 const db = new PGlite();
 await db.exec(`create role anon; create role authenticated; create role service_role;`);
-for (const f of ['migration_security.sql', 'migration_music.sql', 'migration_battles.sql', 'migration_features.sql', 'migration_market_clans.sql']) {
+for (const f of ['migration_security.sql', 'migration_music.sql', 'migration_battles.sql', 'migration_features.sql', 'migration_market_clans.sql', 'migration_stats.sql']) {
   const file = path.join(ROOT, 'supabase', f);
   if (fs.existsSync(file)) await db.exec(fs.readFileSync(file, 'utf8'));
 }
@@ -96,6 +96,7 @@ function stubs(uid) {
   const user = { id: Number(uid), first_name: name };
   return `<script>
 window.Telegram = { WebApp: { initData: ${J(signInitData(user))}, initDataUnsafe: { user: ${J(user)} }, expand(){}, ready(){}, HapticFeedback: null,
+  isVersionAtLeast(){ return true }, shareMessage(id, cb){ console.log('[dev] окно выбора чата, карточка', id); setTimeout(() => cb && cb(true), 300); },
   openTelegramLink(u){ console.log('[dev] ссылка Telegram:', u); } } };
 (function(){
   function q(table){ const d={table, columns:'*', filters:[], order:null, limit:null, single:false};
@@ -173,7 +174,8 @@ const server = http.createServer(async (req, res) => {
       try {
         const out = await handleAction(body.action, body.params, {
           store, userId: auth.user.id, tgUser: auth.user, startParam: auth.startParam, now: () => Date.now(),
-          notify: async (chat, text) => console.log(`[бот → ${chat}]`, text.replace(/<\/?b>/g, '').replace(/\n+/g, ' | '))
+          notify: async (chat, text) => console.log(`[бот → ${chat}]`, text.replace(/<\/?b>/g, '').replace(/\n+/g, ' | ')),
+          prepareShare: async (id, r) => { console.log(`[поделиться, игрок ${id}]`, r.photo_url, r.caption.replace(/\n+/g, ' | '), r.reply_markup.inline_keyboard[0][0].url); return 'DEV'; }
         });
         return sendJSON(res, 200, { ok: true, ...out });
       } catch (e) {

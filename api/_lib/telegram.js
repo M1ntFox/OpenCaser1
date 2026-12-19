@@ -54,6 +54,7 @@ function validateInitData(initData, botToken, { maxAgeSec = DEFAULT_MAX_AGE_SEC,
 }
 
 const APP_URL = 'https://open-caser1.vercel.app';
+const BOT = 'BattleCaser_bot';
 
 // Сообщение игроку от бота (с кнопкой «Открыть игру»). Не ждёт дольше timeoutMs.
 async function sendMessage(botToken, chatId, text, { timeoutMs = 2000, button = '🎮 Открыть игру' } = {}) {
@@ -77,4 +78,30 @@ async function sendMessage(botToken, chatId, text, { timeoutMs = 2000, button = 
   }
 }
 
-module.exports = { validateInitData, sendMessage };
+// Карточка «Поделиться»: бот готовит сообщение, а игрок сам выбирает чат и отправляет.
+// Возвращает id для Telegram.WebApp.shareMessage.
+async function prepareShare(botToken, userId, result, { timeoutMs = 5000 } = {}) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${botToken}/savePreparedInlineMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        user_id: Number(userId),
+        result,
+        allow_user_chats: true,
+        allow_group_chats: true,
+        allow_channel_chats: true
+      })
+    });
+    const d = await res.json().catch(() => ({}));
+    if (!d.ok || !d.result || !d.result.id) throw new Error(`savePreparedInlineMessage: ${d.description || res.status}`);
+    return String(d.result.id);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+module.exports = { validateInitData, sendMessage, prepareShare, APP_URL, BOT };

@@ -857,7 +857,36 @@
     { id: 'gem', emoji: '💎' }
   ];
 
+  // ---------- Достижения ----------
+  // Награда — титул под именем или рамка: звёзд не даём, чтобы не раздувать экономику.
+  // stat — какой счётчик игрока смотреть (их собирает сервер).
+  const ACHIEVEMENTS = [
+    { id: 'open10', emoji: '📦', name: 'Разминка', text: 'Откройте 10 кейсов', stat: 'open', target: 10, title: 'Распаковщик' },
+    { id: 'open100', emoji: '🎁', name: 'Сотня', text: 'Откройте 100 кейсов', stat: 'open', target: 100, frame: 'bronze' },
+    { id: 'open1000', emoji: '🏭', name: 'Тысяча', text: 'Откройте 1000 кейсов', stat: 'open', target: 1000, frame: 'gold' },
+    { id: 'leg1', emoji: '🌟', name: 'Первая легендарка', text: 'Выбейте легендарный предмет из кейса', stat: 'leg', target: 1, title: 'Везунчик' },
+    { id: 'leg10', emoji: '☄️', name: 'Звездопад', text: 'Выбейте 10 легендарных предметов', stat: 'leg', target: 10, frame: 'fire' },
+    { id: 'best1m', emoji: '💰', name: 'Миллион за раз', text: 'Выбейте предмет от 1 млн звёзд', stat: 'best', target: 1e6, title: 'Миллионер' },
+    { id: 'best1b', emoji: '🤑', name: 'Миллиард за раз', text: 'Выбейте предмет от 1 млрд звёзд', stat: 'best', target: 1e9, title: 'Магнат' },
+    { id: 'case1', emoji: '🧩', name: 'Собрал весь кейс', text: 'Соберите все предметы одного кейса', stat: 'cases', target: 1, title: 'Коллекционер' },
+    { id: 'case5', emoji: '🏛️', name: 'Музей', text: 'Соберите целиком 5 кейсов', stat: 'cases', target: 5, frame: 'rainbow' },
+    { id: 'win1', emoji: '⚔️', name: 'Первая победа', text: 'Победите в любой битве', stat: 'wins', target: 1, title: 'Боец' },
+    { id: 'win25', emoji: '🏆', name: 'Гроза арены', text: 'Победите в 25 битвах', stat: 'wins', target: 25, frame: 'neon' },
+    { id: 'win100', emoji: '👑', name: 'Непобедимый', text: 'Победите в 100 битвах', stat: 'wins', target: 100, title: 'Чемпион' },
+    { id: 'up10', emoji: '🔨', name: 'Золотые руки', text: 'Сделайте 10 удачных апгрейдов', stat: 'up', target: 10, title: 'Кузнец' },
+    { id: 'risk', emoji: '🎲', name: 'Один на десять', text: 'Удачный апгрейд с шансом 10% или меньше', stat: 'risk', target: 1, title: 'Рисковый' },
+    { id: 'nft1', emoji: '💎', name: 'Свой NFT', text: 'Сплавьте пять предметов в NFT', stat: 'nft', target: 1, frame: 'diamond' },
+    { id: 'level20', emoji: '🚀', name: 'Двадцатый', text: 'Дойдите до 20 уровня', stat: 'level', target: 20, title: 'Ветеран' }
+  ];
+  // Короткий код предмета по названию: коллекция игрока и имя картинки-карточки (images/cards)
+  function itemCode(name) {
+    let h = 2166136261;
+    for (const b of new TextEncoder().encode(name)) { h ^= b; h = Math.imul(h, 16777619) >>> 0; }
+    return h.toString(36).padStart(7, '0').slice(-5);
+  }
+
   return {
+    ACHIEVEMENTS, itemCode,
     casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES, RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS,
     XP, xpFor, xpToNext, xpStart, levelInfo, QUESTS, QUEST_REWARD, QUEST_BONUS_REWARD, questDay, questsFor, REACTIONS,
     DAILY_CASES, dailyCase, casePrice, marketBase, marketFee, CLAN, clanWeek, clanWeekEnd

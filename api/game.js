@@ -1,7 +1,7 @@
 // Единая точка входа для всех игровых действий: POST /api/game
 // Заголовок X-Telegram-Init-Data — подписанные Telegram данные игрока.
 // Тело: { "action": "open_case", "params": { ... } }
-const { validateInitData, sendMessage } = require('./_lib/telegram');
+const { validateInitData, sendMessage, prepareShare } = require('./_lib/telegram');
 const { createSupabaseStore } = require('./_lib/store');
 const { handleAction, GameError } = require('./_lib/game');
 
@@ -62,7 +62,8 @@ module.exports = async function handler(req, res) {
       tgUser: auth.user,
       startParam: auth.startParam,
       now: () => Date.now(),
-      notify: (chatId, text) => sendMessage(botToken, chatId, text)
+      notify: (chatId, text) => sendMessage(botToken, chatId, text),
+      prepareShare: (userId, result) => prepareShare(botToken, userId, result)
     });
     return send(res, 200, { ok: true, ...result });
   } catch (e) {
