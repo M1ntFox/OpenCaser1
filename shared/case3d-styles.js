@@ -42,28 +42,24 @@ export const STYLES = {
     ...TRUNK, pick: [3, 5, 6], shell: '#a3561c', trim: '#6e3710', inner: '#4a240a', metal: '#e0b64a',
     skin: 'scuff', rough: 0.45, clearcoat: 0.5, lid: 'plain', lidColor: '#b8631f', latches: false,
     glow: '#ffb52a', beam: '#ffe6ae', light: '#ffcf7a',
-    front: { text: 'POOR', style: 'graffiti', color: '#ffe27a' },
     spots: [{ x: -0.64, y: 0.3, z: 0.14, s: 1.25, rot: 0.06 }, { x: 0.02, y: 0.62, z: -0.3, s: 1.5, rot: 0 }, { x: 0.64, y: 0.28, z: 0.16, s: 1.2, rot: -0.04 }]
   },
   romance: {
     ...TRUNK, pick: [3, 2, 5], shell: '#8f1f33', trim: '#5e1222', inner: '#430c18', metal: '#f0c8d0',
     skin: 'scuff', rough: 0.45, clearcoat: 0.5, lid: 'plain', lidColor: '#a32540', latches: false,
     glow: '#ff4766', beam: '#ffd2da', light: '#ff9fb0',
-    front: { text: 'LOVE', style: 'graffiti', color: '#ffb3c4' },
     spots: [{ x: -0.64, y: 0.3, z: 0.14, s: 1.25, rot: 0.06 }, { x: 0.02, y: 0.62, z: -0.3, s: 1.5, rot: 0 }, { x: 0.64, y: 0.28, z: 0.16, s: 1.2, rot: -0.04 }]
   },
   manager: {
     ...TRUNK, pick: [2, 8, 6], shell: '#1c6f78', trim: '#124a52', inner: '#0d383f', metal: '#b8dfe4',
     skin: 'scuff', rough: 0.45, clearcoat: 0.5, lid: 'plain', lidColor: '#1f808b', latches: false,
     glow: '#38f2ff', beam: '#d2fbff', light: '#93f0ff',
-    front: { text: 'BOSS', style: 'graffiti', color: '#7dfbff' },
     spots: [{ x: -0.64, y: 0.3, z: 0.14, s: 1.25, rot: 0.06 }, { x: 0.02, y: 0.62, z: -0.3, s: 1.5, rot: 0 }, { x: 0.64, y: 0.28, z: 0.16, s: 1.2, rot: -0.04 }]
   },
   rich: {
     ...TRUNK, pick: [1, 0, 7], shell: '#2a2415', trim: '#1a160c', inner: '#1d180c', metal: '#d9ae4a',
     skin: 'scuff', rough: 0.45, clearcoat: 0.5, lid: 'plain', lidColor: '#4a3a14', latches: false,
     glow: '#ffb81f', beam: '#ffeab0', light: '#ffd67a',
-    front: { text: 'RICH', style: 'graffiti', color: '#ffd24a' },
     spots: [{ x: -0.64, y: 0.3, z: 0.14, s: 1.25, rot: 0.06 }, { x: 0.02, y: 0.62, z: -0.3, s: 1.5, rot: 0 }, { x: 0.64, y: 0.28, z: 0.16, s: 1.2, rot: -0.04 }]
   },
   bourgeois: {
@@ -122,36 +118,30 @@ export const STYLES = {
     ...TRUNK, pick: [0, 1, 4], shell: '#b0406f', trim: '#7a2549', inner: '#5a1a38', metal: '#ffe3a0',
     skin: 'scuff', rough: 0.45, clearcoat: 0.5, lid: 'plain', lidColor: '#c2547f', latches: false,
     glow: '#ff6a9c', beam: '#ffd6e4', light: '#ffa9c6',
-    front: { text: 'SWEET', style: 'graffiti', color: '#fff0a8' },
     spots: [{ x: -0.64, y: 0.3, z: 0.14, s: 1.25, rot: 0.06 }, { x: 0.02, y: 0.62, z: -0.3, s: 1.5, rot: 0 }, { x: 0.64, y: 0.28, z: 0.16, s: 1.2, rot: -0.04 }]
   },
   winter: {
     ...TRUNK, pick: [3, 0, 5], shell: '#3f6f9c', trim: '#27496c', inner: '#1c3a5a', metal: '#dcecf8',
     skin: 'frost', rough: 0.45, clearcoat: 0.5, lid: 'plain', lidColor: '#3a6a98', latches: false,
     glow: '#4fc4ff', beam: '#dff4ff', light: '#a9dcff',
-    front: { text: 'WINTER', style: 'graffiti', color: '#8fe6ff' },
     spots: [{ x: -0.64, y: 0.3, z: 0.14, s: 1.25, rot: 0.06 }, { x: 0.02, y: 0.62, z: -0.3, s: 1.5, rot: 0 }, { x: 0.64, y: 0.28, z: 0.16, s: 1.2, rot: -0.04 }]
   },
   magic: {
     ...TRUNK, pick: [2, 1, 3], shell: '#43227a', trim: '#2a1450', inner: '#220f44', metal: '#8d7ab0',
     skin: 'scuff', rough: 0.45, clearcoat: 0.5, lid: 'plain', lidColor: '#4a2688', latches: false,
     glow: '#6dff4a', beam: '#dcffd0', light: '#b0ff9a',
-    front: { text: 'MAGIC', style: 'graffiti', color: '#8dff6a' },
     spots: [{ x: -0.64, y: 0.3, z: 0.14, s: 1.25, rot: 0.06 }, { x: 0.02, y: 0.62, z: -0.3, s: 1.5, rot: 0 }, { x: 0.64, y: 0.28, z: 0.16, s: 1.2, rot: -0.04 }]
   },
   shiny: {
     ...TRUNK, pick: [1, 0, 6], shell: '#1d5a3c', trim: '#123a27', inner: '#0f3322', metal: '#e0b64a',
     skin: 'metal', rough: 0.45, clearcoat: 0.5, lid: 'plain', lidColor: '#226b48', latches: false,
     glow: '#ffc23a', beam: '#ffeeb8', light: '#ffd98a',
-    front: { text: 'SHINY', style: 'graffiti', color: '#ffd24a' },
     spots: [{ x: -0.64, y: 0.3, z: 0.14, s: 1.25, rot: 0.06 }, { x: 0.02, y: 0.62, z: -0.3, s: 1.5, rot: 0 }, { x: 0.64, y: 0.28, z: 0.16, s: 1.2, rot: -0.04 }]
   },
   legends: {
     ...TRUNK, pick: [2, 1, 12], shell: '#16224a', trim: '#0c1430', inner: '#101b45', metal: '#d9ae4a',
     skin: 'metal', metalness: 0.4, rough: 0.38, clearcoat: 0.7, lid: 'plain', lidColor: '#1b2c6b', latches: false,
     glow: '#ffc23a', beam: '#ffe9ae', light: '#ffd67a', lightPower: 7,
-    front: { text: 'LEGENDS', style: 'graffiti', color: '#ffc83a' },
-    lidTop: { text: 'LEGENDS', style: 'graffiti', color: '#ffc83a' },
     spots: [{ x: -0.64, y: 0.3, z: 0.14, s: 1.25, rot: 0.06 }, { x: 0.02, y: 0.66, z: -0.3, s: 1.65, rot: 0 }, { x: 0.64, y: 0.28, z: 0.16, s: 1.2, rot: -0.04 }]
   },
   dogs: {
