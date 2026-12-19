@@ -12,6 +12,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <!-- Каталог игры (кейсы, цены, награды) — тот же файл использует сервер -->
 <script src="./shared/catalog.js"></script>
+<script src="./shared/anim.js"></script>
 <style>
 :root{
   --blue:#2440F0; --blue2:#1D36D6; --blue3:#162AA8;
@@ -1130,7 +1131,24 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"'`]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '`': '&#96;' }[c]));
 const FALLBACK = './images/logos/upgrade.png';
-const icon = s => (/^\.?\/images\/[A-Za-z0-9_\-\/]+\.(png|gif|svg|jpe?g|webp)$/.test(String(s || '')) ? s : FALLBACK);
+const iconSrc = s => (/^\.?\/images\/[A-Za-z0-9_\-\/]+\.(png|gif|svg|jpe?g|webp)$/.test(String(s || '')) ? s : FALLBACK);
+// Анимированные подарки (images/anim, список — shared/anim.js). iPhone и Mac получают WebP,
+// остальные — AVIF: он в полтора-два раза легче. На слабых телефонах и при «уменьшении движения» — стоп-кадр.
+const ANIM = window.ITEM_ANIM || {};
+const UA = navigator.userAgent;
+const ANIM_EXT = /Telegram-Android.*\bLOW\b/i.test(UA) || matchMedia('(prefers-reduced-motion: reduce)').matches ? 's.webp'
+  : /iPhone|iPad|iPod|Macintosh/.test(UA) ? 'webp' : 'avif';
+const animSlug = s => { const k = String(s || '').replace(/^\/?images/, './images'); return Object.prototype.hasOwnProperty.call(ANIM, k) ? ANIM[k] : null; };
+const icon = s => { const a = animSlug(s); return a ? `./images/anim/${a}.${ANIM_EXT}` : iconSrc(s); };
+// неподвижная миниатюра: рулетка и текстуры 3D-кейса
+const iconStill = s => { const a = animSlug(s); return a ? `./images/anim/${a}.s.webp` : iconSrc(s); };
+// старый браузер не понял AVIF — берём WebP, не вышло и с ним — стоп-кадр
+document.addEventListener('error', e => {
+  const el = e.target;
+  if (!el || el.tagName !== 'IMG') return;
+  const m = /\/images\/anim\/([a-z0-9-]+)\.(avif|webp)$/.exec(el.src);
+  if (m) el.src = `./images/anim/${m[1]}.${m[2] === 'avif' ? 'webp' : 's.webp'}`;
+}, true);
 const RAR = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
 const rar = r => (RAR.includes(r) ? r : 'common');
 const RAR_RU = { common: 'Обычный', uncommon: 'Необычный', rare: 'Редкий', epic: 'Эпический', legendary: 'Легендарный' };
@@ -1221,6 +1239,8 @@ async function api(action, params = {}) {
     throw new ApiError((data && data.error) || 'server_error', (data && data.message) || 'Ошибка сервера, попробуйте ещё раз', data);
   }
   if (data.state) applyState(data.state);
+  // выпавшее грузим заранее, чтобы к концу прокрутки подарок уже двигался
+  [data.item, ...(Array.isArray(data.items) ? data.items : [])].forEach(it => { if (it && it.icon) new Image().src = icon(it.icon); });
   if (data.levelUp) onLevelUp(data.levelUp);
   if (Array.isArray(data.gifts) && data.gifts.length) setTimeout(() => showGifts(data.gifts), $('#boot') ? 2500 : 0);
   if (QUEST_ACTS.has(action)) { Q.at = 0; clearTimeout(Q.t); Q.t = setTimeout(() => { if (tab === 'cases' || stack.includes('sQuests')) loadQuests(); }, 600); }
@@ -1395,7 +1415,7 @@ function randomFrom(pool) {
   for (const p of pool) { r -= p.chance; if (r <= 0) return p; }
   return pool[pool.length - 1];
 }
-const cellHTML = it => `<div class="cell r-${rar(it.rarity)}"><img src="${esc(icon(it.icon))}" alt=""></div>`;
+const cellHTML = it => `<div class="cell r-${rar(it.rarity)}"><img src="${esc(iconStill(it.icon))}" alt=""></div>`;
 function buildTape(tape, pool, win) {
   const arr = [];
   for (let i = 0; i < WIN_AT + 6; i++) arr.push(i === WIN_AT && win ? win : randomFrom(pool));
@@ -1448,7 +1468,7 @@ async function mount3D(k) {
     try {
       ctl = await mod.mountCase3D($('#c3d'), {
         style: k,
-        pool: casesData[k].pool.map(p => icon(p.icon)),
+        pool: casesData[k].pool.map(p => iconStill(p.icon)),
         onLand: f => { sfx.thud(f); haptic(f > 0.7 ? 'medium' : 'tap'); },
         onOpen: () => { sfx.open(); haptic('heavy'); },
         onTouch: () => $('#c3d').classList.add('touched'),

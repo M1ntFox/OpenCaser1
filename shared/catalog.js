@@ -216,10 +216,10 @@
         { name: 'Lowrider (Сухость Глаз)', rarity: 'epic', price: 900000, chance: 6.1293, icon: './images/case_snoop/item12.png' },
         { name: 'Lowrider (Бомбей)', rarity: 'epic', price: 550000, chance: 8.1212, icon: './images/case_snoop/item11.png' },
         { name: 'Снуп Дог (ИИ Дог)', rarity: 'rare', price: 300000, chance: 12.088, icon: './images/case_snoop/item9.png' },
-        { name: 'Сигара Снупа (Snoop Graffiti)', rarity: 'rare', price: 175000, chance: 15.0064, icon: './images/case_snoop/item13.png' },
+        { name: 'Сигара Снупа (Snoop Graffiti)', rarity: 'rare', price: 175000, chance: 15.0064, icon: './images/case_snoop/item4.png' },
         { name: 'Сигара Снупа (Позолоченная медь)', rarity: 'rare', price: 100000, chance: 17.8797, icon: './images/case_snoop/item3.png' },
         { name: 'Сигара Снупа (Шоссе)', rarity: 'common', price: 65000, chance: 12.8422, icon: './images/case_snoop/item2.png' },
-        { name: 'Сигара Снупа (Фанк Данк)', rarity: 'common', price: 45000, chance: 9.8324, icon: './images/case_snoop/item4.png' },
+        { name: 'Сигара Снупа (Фанк Данк)', rarity: 'common', price: 45000, chance: 9.8324, icon: './images/case_snoop/item14.png' },
         { name: 'Lowrider', rarity: 'common', price: 35000, chance: 10.0949, icon: './images/case_snoop/item1.png' }
       ]
     },
