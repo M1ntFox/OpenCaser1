@@ -280,7 +280,6 @@ body{overflow-x:clip} /* картинка в баннере выступает �
   background:repeating-conic-gradient(var(--rc,var(--c-common)) 0 11deg,transparent 11deg 22deg);opacity:.42;animation:spin 14s linear infinite}
 .burst::after{content:'';position:absolute;inset:38px;border-radius:50%;background:#fff}
 .burst img{position:relative;z-index:1;width:150px;height:150px;object-fit:contain}
-.burst.lost img{filter:grayscale(1);opacity:.55}
 @keyframes spin{to{transform:rotate(360deg)}}
 .rl{display:inline-block;background:var(--rc);color:var(--ink);border:2px solid var(--ink);border-radius:9px;padding:3px 10px;font-weight:800;font-size:13px}
 .win h3{margin:10px 0 6px}
@@ -296,8 +295,19 @@ body{overflow-x:clip} /* картинка в баннере выступает �
 .gauge .val{position:absolute;inset:0;z-index:2;display:grid;place-content:center;text-align:center;color:var(--ink)}
 .gauge .val b{font:46px/1 var(--disp)}
 .gauge .val small{font-size:13px;font-weight:700;color:var(--muted)}
-.needle{position:absolute;z-index:3;left:calc(50% - 11px);top:-14px;width:22px;height:calc(50% + 14px);transform-origin:50% 100%}
-.needle::before{content:'';position:absolute;top:0;left:0;border-left:11px solid transparent;border-right:11px solid transparent;border-top:22px solid var(--ink)}
+.needle{position:absolute;z-index:3;left:calc(50% - 18px);top:-18px;width:36px;height:calc(50% + 18px);transform-origin:50% 100%}
+.needle::before{content:'';position:absolute;inset:0 0 auto;height:40px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 40'%3E%3Cpath d='M4 4h28L18 36z' fill='%23FF1A1A' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+/* результат апгрейда — прямо в круге */
+.gauge .val.res{animation:upres .45s cubic-bezier(.3,.8,.3,1.4)}
+.gauge .val.res b{font-size:24px;color:#159A49}
+.gauge .val.res.lose b{color:var(--bad)}
+.gauge .val.res small{display:block;width:150px;line-height:1.2;margin:4px auto 0;max-height:2.4em;overflow:hidden}
+.gauge .val img{display:block;width:88px;height:88px;object-fit:contain;margin:0 auto 4px}
+.gauge .val.lose img{filter:grayscale(1);opacity:.5}
+.gauge.win::after{background:#E3FBEA}
+.gauge.lose::after{background:#FFE9E7}
+@keyframes upres{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:24px 0 16px}
 .slot{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:168px;padding:12px 8px;text-align:center;
   background:rgba(255,255,255,.12);border:2.5px dashed rgba(255,255,255,.7);border-radius:20px;color:#fff}
@@ -1008,7 +1018,7 @@ button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
       <button data-act="craftMode" data-m="fuse">Слияние</button>
     </div>
     <div id="upView">
-      <div class="gauge" id="gauge"><div class="needle" id="needle"></div><div class="val"><b id="chance">0%</b><small id="chanceT">шанс</small></div></div>
+      <div class="gauge" id="gauge"><div class="needle" id="needle"></div><div class="val" id="upVal"><b>0%</b><small>шанс</small></div></div>
       <div class="pair">
         <button class="slot" data-act="pickMine" id="slotMine"></button>
         <button class="slot" data-act="pickTarget" id="slotTarget"></button>
@@ -1905,7 +1915,7 @@ const byUid = uid => S.inventory.find(i => i.uid === uid);
 
 // ===================== Крафт =====================
 let craftMode = 'up', busy = false;
-const up = { mine: null, target: null };
+const up = { mine: null, target: null, res: null };
 let fuseName = null;
 const ALL_ITEMS = (() => {
   const seenNames = new Set(), out = [];
@@ -1934,9 +1944,15 @@ function paintUpgrade() {
   let ch = 0;
   if (up.mine && up.target) ch = upChance(up.mine, up.target);
   const ok = ch >= LIMITS.UPGRADE_MIN_CHANCE && ch <= LIMITS.UPGRADE_MAX_CHANCE;
-  $('#gauge').style.setProperty('--deg', (ok ? ch * 3.6 : 0) + 'deg');
-  $('#chance').textContent = (ok ? ch : 0) + '%';
-  $('#chanceT').textContent = up.mine && up.target ? 'шанс успеха' : 'выберите предметы';
+  // результат прошлого апгрейда висит в круге, пока не выбран новый предмет
+  if (up.mine || up.target) up.res = null;
+  const r = up.res, g = $('#gauge'), val = $('#upVal');
+  g.className = 'gauge' + (r ? (r.win ? ' win' : ' lose') : '');
+  g.style.setProperty('--deg', (r ? r.chance : ok ? ch : 0) * 3.6 + 'deg');
+  val.className = 'val' + (r ? ' res' + (r.win ? '' : ' lose') : '');
+  val.innerHTML = r ? `<img src="${esc(icon(r.item.icon))}" alt=""><b>${r.win ? 'Выигрыш!' : 'Проигрыш'}</b><small>${r.win ? esc(r.item.name) : `Сгорело: ${esc(r.item.name)}`}</small>`
+    : `<b>${ok ? ch : 0}%</b><small>${up.mine && up.target ? 'шанс успеха' : 'выберите предметы'}</small>`;
+  if (!r && !busy) $('#needle').style.transform = 'rotate(0deg)';
   $('#btnUp').disabled = !ok || busy;
 }
 function pickMine() {
@@ -2019,24 +2035,11 @@ async function doUpgrade() {
   const stop = d.success ? (deg > 16 ? 8 + Math.random() * (deg - 16) : deg / 2) : deg + 8 + Math.random() * (360 - deg - 16);
   const landMs = spin.land(stop);
   await sleep(landMs + 200);
-  if (d.success && d.item) {
-    collect([d.item]);
-    lastWin = [d.item.uid];
-    $('#winBody').innerHTML = `<div class="burst r-${rar(d.item.rarity)}"><img src="${esc(icon(d.item.icon))}" alt=""></div>
-      <span class="rl r-${rar(d.item.rarity)}">Апгрейд удался</span><h3>${esc(d.item.name)}</h3><div class="big-price">${itemMoney(d.item)}</div>`;
-    $('#winBtns').innerHTML = `<button class="btn" data-act="winSell">Продать</button><button class="btn pink" data-act="winKeep">В рюкзак</button>${shareBtn(d.item.uid)}`;
-    sfx.win(); haptic('success');
-  } else {
-    lastWin = [];
-    $('#winBody').innerHTML = `<div class="burst lost r-common"><img src="${esc(icon(mine.icon))}" alt=""></div>
-      <span class="rl r-common">Сгорело</span><h3>Не повезло</h3><p class="note" style="margin:0">Шанс был ${esc(String(d.chance))}%. ${esc(mine.name)} больше нет.</p>`;
-    $('#winBtns').innerHTML = `<button class="btn" data-act="winKeep">Закрыть</button><button class="btn pink" data-act="winKeep" data-again="1">Ещё раз</button>`;
-    sfx.fail(); haptic('error');
-  }
-  openLayer('sWin');
-  spin.cancel();
+  const win = !!(d.success && d.item);
+  if (win) { collect([d.item]); sfx.win(); haptic('success'); } else { sfx.fail(); haptic('error'); }
   busy = false;
   up.mine = null; up.target = null;
+  up.res = { win, item: win ? d.item : mine, chance: d.chance || 1 };
   $('#btnUp').textContent = 'Апгрейд';
   renderCraft();
 }
@@ -4319,7 +4322,7 @@ const A = {
   },
   fast: () => { fastOpen = !fastOpen; try { localStorage.setItem('opencaser_fast', fastOpen ? '1' : '0'); } catch (_) { } paintFast(); },
   winSell: () => winSell(),
-  winKeep: el => { closeLayer('sWin'); if (el.dataset.again) pickMine(); },
+  winKeep: () => closeLayer('sWin'),
   craftMode: el => { if (busy) return; craftMode = el.dataset.m; renderCraft(); },
   pickMine: () => pickMine(),
   pickTarget: () => pickTarget(),
