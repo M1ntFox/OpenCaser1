@@ -111,8 +111,12 @@ window.Telegram = { WebApp: { initData: ${J(signInitData(user))}, initDataUnsafe
 })();
 </script>`;
 }
+// Фоновая музыка на пробу: файлы из tools/sounds/bgm (готовит tools/sounds/bgm.py), выбор в панели DEV
+const BGM_DIR = path.join(ROOT, 'tools', 'sounds', 'bgm');
+const bgmList = () => { try { return JSON.parse(fs.readFileSync(path.join(BGM_DIR, 'list.json'), 'utf8')); } catch { return {}; } };
 // Панель DEV: кто я, сменить игрока, открыть второго в новом окне, добавить звёзд
-function panel(uid) {
+function panel(uid, bgm) {
+  const tracks = Object.keys(bgmList());
   const links = PLAYERS.map(([id, n]) => `<a href="/?uid=${id}"${id === uid ? ' class="on"' : ''}>${n}</a>`).join('');
   const other = (PLAYERS.find(p => p[0] !== uid) || PLAYERS[1])[0];
   return `<style>
@@ -127,6 +131,7 @@ function panel(uid) {
 <div id="devp"><div class="box"><small>Играть за:</small>${links}
 <button onclick="window.open('/?uid=${other}','_blank','width=420,height=860')">Открыть второго игрока в окне</button>
 <button onclick="fetch('/dev/give?uid=${uid}',{method:'POST'}).then(()=>location.reload())">+1 млн звёзд себе</button>
+${tracks.length ? `<small>Музыка на фоне:</small>${tracks.map(t => `<a href="/?uid=${uid}&bgm=${t}"${t === bgm ? ' class="on"' : ''}>${t}</a>`).join('')}` : ''}
 <small>Локальная игра. Перезапуск сервера — всё с нуля.</small></div>
 <button onclick="this.parentNode.classList.toggle('open')">DEV · ${(PLAYERS.find(p => p[0] === uid) || [0, 'Игрок ' + uid])[1]}</button></div>`;
 }
@@ -187,6 +192,11 @@ const server = http.createServer(async (req, res) => {
       await db.query(`update users set balance = balance + 1000000, rev = rev + 1 where user_id = $1`, [url.searchParams.get('uid')]);
       return sendJSON(res, 200, { ok: true });
     }
+    if (url.pathname.startsWith('/dev/bgm/')) {
+      const name = path.basename(url.pathname, '.mp3');
+      if (!bgmList()[name]) { res.statusCode = 404; return res.end('not found'); }
+      res.setHeader('Content-Type', 'audio/mpeg'); return res.end(fs.readFileSync(path.join(BGM_DIR, name + '.mp3')));
+    }
     if (url.pathname === '/version.json') return sendJSON(res, 200, { version: 'dev' });
 
     const rel = url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname);
@@ -197,10 +207,12 @@ const server = http.createServer(async (req, res) => {
     let data = fs.readFileSync(file);
     if (rel === '/index.html') {
       const uid = /^\d{1,12}$/.test(url.searchParams.get('uid') || '') ? url.searchParams.get('uid') : '1';
+      const bgm = url.searchParams.get('bgm'), len = bgmList()[bgm];
       data = Buffer.from(data.toString('utf8')
+        .replace(/const BGM = \{.*?\};/, m => (len ? `const BGM = { src: '/dev/bgm/${bgm}.mp3', len: ${len} };` : m))
         .replace('<script src="https://telegram.org/js/telegram-web-app.js"></script>', '')
         .replace('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>', stubs(uid))
-        .replace('</body>', panel(uid) + '</body>'));
+        .replace('</body>', panel(uid, bgm) + '</body>'));
       res.setHeader('Cache-Control', 'no-store');
     }
     res.setHeader('Content-Type', MIME[path.extname(file).toLowerCase()] || 'application/octet-stream');
