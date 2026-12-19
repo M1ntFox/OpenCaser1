@@ -153,6 +153,7 @@ main{padding:2px 16px calc(var(--navh) + var(--safe-b) + 28px);max-width:640px;m
 .it .ch{position:absolute;top:6px;right:7px;font-size:13px;font-weight:800;color:var(--muted)}
 .it .cnt{position:absolute;top:6px;left:6px;background:var(--ink);color:#fff;border-radius:8px;padding:2px 6px;font:12px/1.2 var(--disp)}
 .it.nft{border-color:var(--nft);box-shadow:0 0 0 2.5px var(--ink),0 0 18px var(--nft)}
+.it .n2{display:block;font-size:11px;line-height:1.35;letter-spacing:-.02em;white-space:nowrap}
 .it .nftid{position:absolute;top:0;left:0;right:0;background:var(--nft);color:#fff;font-size:12px;font-weight:800;padding:2px 0;text-shadow:0 1px 0 rgba(0,0,0,.35)}
 .it.nft img{margin-top:10px}
 .it.locked img{filter:grayscale(1) brightness(.35);opacity:.45}
@@ -1673,13 +1674,14 @@ function sellText(d) {
 }
 
 // ===================== Предметы =====================
-// у псов на плитке только модель: «Пёс (Сияющие Доспехи)» целиком не влезает
-const tileName = n => (n.startsWith('Пёс (') ? n.slice(5, -1) : n);
+// имена псов длинные: на плитке подарок и модель идут двумя строками помельче
+const DOG = 'Resistance Dog (';
+const tileName = n => (n.startsWith(DOG) ? `<span class="n2">Resistance Dog<br>${esc(n.slice(DOG.length - 1))}</span>` : esc(n));
 function itemTile(it, act, extra = '', attrs = '', pic = icon) {
   const nft = it.isNft ? ` nft" style="--nft:${color(it.nftColor)}` : '';
   const tagName = act ? 'button' : 'div';
   const data = act ? ` data-act="${act}" data-uid="${esc(it.uid || '')}" data-name="${esc(it.name)}"` : '';
-  return `<${tagName} class="it r-${rar(it.rarity)}${nft}"${data}${attrs}>${it.isNft ? `<span class="nftid">${esc(it.nftId || 'NFT')}</span>` : ''}<img src="${esc(pic(it.icon))}" alt="" loading="lazy"><span class="n">${esc(tileName(it.name))}</span><span class="p">${it.unknown ? '<span class="np">не продаётся</span>' : itemMoney(it, true)}</span>${extra}</${tagName}>`;
+  return `<${tagName} class="it r-${rar(it.rarity)}${nft}"${data}${attrs}>${it.isNft ? `<span class="nftid">${esc(it.nftId || 'NFT')}</span>` : ''}<img src="${esc(pic(it.icon))}" alt="" loading="lazy"><span class="n">${tileName(it.name)}</span><span class="p">${it.unknown ? '<span class="np">не продаётся</span>' : itemMoney(it, true)}</span>${extra}</${tagName}>`;
 }
 const byUid = uid => S.inventory.find(i => i.uid === uid);
 
@@ -1907,7 +1909,7 @@ function renderBook() {
   $('#bagBook').innerHTML = `<div style="font-weight:800">Найдено ${got} из ${total}</div><div class="meter"><i style="width:${Math.round(got / total * 100)}%"></i></div>` +
     groups.map(g => `<div class="cgroup"><b>${esc(g.c.name)}</b><span>${g.found} / ${g.c.pool.length}</span></div><div class="loot">${g.c.pool.map(it => {
       const has = seen.has(it.name);
-      return `<div class="it r-${rar(it.rarity)}${has ? '' : ' locked'}"><img src="${esc((has ? icon : iconStill)(it.icon))}" alt="" loading="lazy"><span class="n">${has ? esc(tileName(it.name)) : 'Не найден'}</span><span class="p">${has ? itemMoney(it, true) : '???'}</span></div>`;
+      return `<div class="it r-${rar(it.rarity)}${has ? '' : ' locked'}"><img src="${esc((has ? icon : iconStill)(it.icon))}" alt="" loading="lazy"><span class="n">${has ? tileName(it.name) : 'Не найден'}</span><span class="p">${has ? itemMoney(it, true) : '???'}</span></div>`;
     }).join('')}</div>`).join('');
 }
 let openedUid = null;
