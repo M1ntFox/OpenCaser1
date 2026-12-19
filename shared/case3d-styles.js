@@ -38,11 +38,34 @@ export const STYLES = {
       { x: 0.88, y: 0.2, z: 0.22, s: 1.42, rot: -0.1 }
     ]
   },
-  standart: { ...CRATE, pick: [0, 2, 1], spots: [
-    { x: -0.92, y: 0.3, z: 0.05, s: 1.35, rot: 0.12 }, { x: -0.1, y: 0.45, z: -0.35, s: 1.2, rot: 0 }, { x: 0.82, y: 0.28, z: 0.25, s: 1.6, rot: -0.06 }] },
-  romance: { ...CRATE, pick: [0, 5, 2] },
-  manager: { ...CRATE, pick: [5, 8, 6], light: '#9fe8ff', beam: '#bff0ff' },
-  rich: { ...CRATE, pick: [2, 4, 0], beam: '#ffe2a6', light: '#ffc56b' },
+  standart: {
+    ...TRUNK, pick: [3, 5, 6], shell: '#a3561c', trim: '#6e3710', inner: '#4a240a', metal: '#e0b64a',
+    skin: 'scuff', rough: 0.45, clearcoat: 0.5, lid: 'plain', lidColor: '#b8631f', latches: false,
+    glow: '#ffb52a', beam: '#ffe6ae', light: '#ffcf7a',
+    front: { text: 'POOR', style: 'graffiti', color: '#ffe27a' },
+    spots: [{ x: -0.64, y: 0.3, z: 0.14, s: 1.25, rot: 0.06 }, { x: 0.02, y: 0.62, z: -0.3, s: 1.5, rot: 0 }, { x: 0.64, y: 0.28, z: 0.16, s: 1.2, rot: -0.04 }]
+  },
+  romance: {
+    ...TRUNK, pick: [3, 2, 5], shell: '#8f1f33', trim: '#5e1222', inner: '#430c18', metal: '#f0c8d0',
+    skin: 'scuff', rough: 0.45, clearcoat: 0.5, lid: 'plain', lidColor: '#a32540', latches: false,
+    glow: '#ff4766', beam: '#ffd2da', light: '#ff9fb0',
+    front: { text: 'LOVE', style: 'graffiti', color: '#ffb3c4' },
+    spots: [{ x: -0.64, y: 0.3, z: 0.14, s: 1.25, rot: 0.06 }, { x: 0.02, y: 0.62, z: -0.3, s: 1.5, rot: 0 }, { x: 0.64, y: 0.28, z: 0.16, s: 1.2, rot: -0.04 }]
+  },
+  manager: {
+    ...TRUNK, pick: [2, 8, 6], shell: '#1c6f78', trim: '#124a52', inner: '#0d383f', metal: '#b8dfe4',
+    skin: 'scuff', rough: 0.45, clearcoat: 0.5, lid: 'plain', lidColor: '#1f808b', latches: false,
+    glow: '#38f2ff', beam: '#d2fbff', light: '#93f0ff',
+    front: { text: 'BOSS', style: 'graffiti', color: '#7dfbff' },
+    spots: [{ x: -0.64, y: 0.3, z: 0.14, s: 1.25, rot: 0.06 }, { x: 0.02, y: 0.62, z: -0.3, s: 1.5, rot: 0 }, { x: 0.64, y: 0.28, z: 0.16, s: 1.2, rot: -0.04 }]
+  },
+  rich: {
+    ...TRUNK, pick: [1, 0, 7], shell: '#2a2415', trim: '#1a160c', inner: '#1d180c', metal: '#d9ae4a',
+    skin: 'scuff', rough: 0.45, clearcoat: 0.5, lid: 'plain', lidColor: '#4a3a14', latches: false,
+    glow: '#ffb81f', beam: '#ffeab0', light: '#ffd67a',
+    front: { text: 'RICH', style: 'graffiti', color: '#ffd24a' },
+    spots: [{ x: -0.64, y: 0.3, z: 0.14, s: 1.25, rot: 0.06 }, { x: 0.02, y: 0.62, z: -0.3, s: 1.5, rot: 0 }, { x: 0.64, y: 0.28, z: 0.16, s: 1.2, rot: -0.04 }]
+  },
   bourgeois: {
     ...CRATE, pick: [1, 3, 7], shell: '#1f3f86', trim: '#18326c', inner: '#1a2f63', lidColor: '#1c3878',
     rough: 0.5, clearcoat: 0.35, beam: '#cfe0ff', light: '#a8c2ff'
