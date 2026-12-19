@@ -96,7 +96,7 @@ export const STYLES = {
     front: { text: 'Snoop', style: 'gold', color: '#e0b84f' }
   },
   dogs: {
-    ...TRUNK, pick: [2, 0, 3], shell: '#17141c', trim: '#0d0b10', inner: '#2a0a10', metal: '#b3202c',
+    ...TRUNK, pick: [2, 0, 3], shell: '#2b151a', trim: '#170b0e', inner: '#2a0a10', metal: '#b3202c',
     skin: 'metal', metalness: 0.35, rough: 0.42, clearcoat: 0.6, lid: 'plain', lidColor: '#3a0c14', latches: false,
     glow: '#ff2a35', beam: '#ffb9a8', light: '#ff8a70', lightPower: 7,
     front: { text: 'DOGS', style: 'graffiti', color: '#ff3b45' },
