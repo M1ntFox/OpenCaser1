@@ -1202,21 +1202,53 @@ function audio() {
   if (ac.state === 'suspended') ac.resume();
   return ac;
 }
-function beep(freq, dur, type, vol, when = 0) {
+// Живые записи из папки sounds/ (собирает tools/sounds/build.py)
+const SND = ['tick1', 'tick2', 'tick3', 'thud', 'open', 'coin', 'chips', 'card1', 'card2', 'card3', 'pop', 'merge', 'item', 'win', 'jackpot', 'level', 'gift', 'fail'];
+const sndRaw = {}, sndBuf = {};
+let sndOut = null;
+const loadSounds = () => SND.forEach(n => { sndRaw[n] = sndRaw[n] || fetch(`./sounds/${n}.mp3`).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null); });
+function decodeSounds() { // раскодировать можно только после первого касания
   const a = audio(); if (!a) return;
-  const t = a.currentTime + when;
-  const o = a.createOscillator(), g = a.createGain();
-  o.type = type; o.frequency.setValueAtTime(freq, t);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+  loadSounds();
+  SND.forEach(async n => {
+    const d = await sndRaw[n];
+    if (d) a.decodeAudioData(d, b => { sndBuf[n] = b; }, () => { });
+  });
 }
+document.addEventListener('pointerdown', decodeSounds, { once: true, capture: true });
+// iPhone глушит звук после сворачивания и включает его только по нажатию
+document.addEventListener('click', () => { if (ac && ac.state !== 'running') ac.resume(); }, true);
+function play(name, vol = 1, when = 0, rate = 1) {
+  const a = audio(), b = sndBuf[name]; if (!a || !b) return;
+  if (!sndOut) { // общий выход: если звуков много сразу, не хрипит
+    sndOut = a.createDynamicsCompressor();
+    sndOut.threshold.value = -12; sndOut.ratio.value = 6; sndOut.attack.value = 0.002; sndOut.release.value = 0.12;
+    sndOut.connect(a.destination);
+  }
+  const s = a.createBufferSource(), g = a.createGain();
+  s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol;
+  s.connect(g).connect(sndOut); s.start(a.currentTime + when);
+}
+const anyOf = (n, k) => n + (1 + Math.floor(Math.random() * k));
 const sfx = {
-  win: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.2, 'triangle', 0.08, i * 0.08)),
-  coin: () => { beep(988, 0.07, 'square', 0.035); beep(1319, 0.14, 'square', 0.035, 0.07); },
-  fail: () => [330, 247].forEach((f, i) => beep(f, 0.22, 'sawtooth', 0.04, i * 0.13)),
-  thud: (k = 1) => { beep(95, 0.2, 'sine', 0.16 * k); beep(60, 0.28, 'triangle', 0.12 * k, 0.01); },
-  open: () => { beep(220, 0.09, 'square', 0.04); beep(660, 0.12, 'square', 0.03, 0.07); [784, 988, 1175, 1568].forEach((f, i) => beep(f, 0.25, 'triangle', 0.05, 0.12 + i * 0.05)); },
-  ticks: ms => { let t = 0, gap = 40; while (t < ms - 250) { beep(1500, 0.02, 'square', 0.022, t / 1000); t += gap; gap *= 1.075; } }
+  win: () => play('win', 0.6),
+  jackpot: () => play('jackpot', 0.7),
+  item: () => play('item', 0.5),
+  level: () => play('level', 0.5),
+  gift: () => play('gift', 0.6),
+  coin: () => play('coin', 0.9),
+  chips: () => play('chips', 0.75),
+  fail: () => play('fail', 0.36),
+  merge: () => play('merge', 0.5),
+  pop: () => play('pop', 0.5),
+  card: () => play(anyOf('card', 3), 0.8, 0, 0.96 + Math.random() * 0.08),
+  thud: (k = 1) => play('thud', 0.7 * k, 0, 1.06 - 0.1 * k),
+  open: () => play('open', 0.65),
+  tick: (vol = 0.3, when = 0) => play(anyOf('tick', 3), vol, when, 0.95 + Math.random() * 0.1),
+  // щелчки в заданные моменты (мс); слишком частые пропускаем, к концу чуть громче
+  ticks: list => { let last = -99; list.forEach((t, i) => { if (t - last < 42) return; last = t; sfx.tick(0.2 + 0.16 * i / list.length, t / 1000); }); },
+  // короткая прокрутка с замедлением
+  spin: ms => { const l = []; for (let t = 0, gap = 48; t < ms - 60; t += gap, gap *= 1.14) l.push(t); sfx.ticks(l); }
 };
 
 // ===================== Сервер =====================
@@ -1431,6 +1463,13 @@ function spinTape(tape, cellW, gap, dur) {
   void tape.offsetHeight;
   tape.style.transition = `transform ${dur}ms cubic-bezier(.1,.75,.12,1)`;
   tape.style.transform = `translateX(${-x}px)`;
+  // когда через стрелку проходит граница между предметами: та же кривая, что у анимации
+  const times = [], bez = (u, a, b) => 3 * (1 - u) * (1 - u) * u * a + 3 * (1 - u) * u * u * b + u * u * u;
+  let next = Math.ceil((w / 2 + gap / 2) / step);
+  for (let u = 0; u <= 1; u += 0.001) {
+    while (next * step - gap / 2 <= w / 2 + x * bez(u, 0.75, 1)) { times.push(dur * bez(u, 0.1, 0.12)); next++; }
+  }
+  return times;
 }
 function idleTape() {
   const c = casesData[curCase];
@@ -1576,13 +1615,12 @@ async function doOpen() {
   const DUR = fastOpen ? 1500 : 4600;
   if (items.length === 1) {
     buildTape($('#tape'), c.pool, items[0]);
-    requestAnimationFrame(() => spinTape($('#tape'), 96, 8, DUR));
+    requestAnimationFrame(() => sfx.ticks(spinTape($('#tape'), 96, 8, DUR)));
   } else {
     const tapes = $$('#multi .tape');
     tapes.forEach((t, i) => buildTape(t, c.pool, items[i]));
-    requestAnimationFrame(() => tapes.forEach(t => spinTape(t, 72, 6, DUR)));
+    requestAnimationFrame(() => tapes.forEach((t, i) => { const l = spinTape(t, 72, 6, DUR); if (!i) sfx.ticks(l); }));
   }
-  sfx.ticks(DUR);
   haptic('tap');
   await sleep(DUR + 250);
   spinning = false;
@@ -1606,7 +1644,8 @@ function showWin(items) {
   }
   const sellLabel = items.length === 1 ? `Продать за ${itemMoney(items[0], true)}` : 'Продать всё';
   $('#winBtns').innerHTML = `<button class="btn" data-act="winSell">${sellLabel}</button><button class="btn pink" data-act="winKeep">В рюкзак</button>`;
-  if (rar(best.rarity) === 'legendary' || rar(best.rarity) === 'epic') { sfx.win(); haptic('success'); } else { sfx.coin(); haptic('success'); }
+  ({ legendary: sfx.jackpot, epic: sfx.win }[rar(best.rarity)] || sfx.item)();
+  haptic('success');
   openLayer('sWin');
 }
 async function winSell() {
@@ -1696,7 +1735,7 @@ function openPicker(title, note, html, emptyText) {
 function spinNeedle(needle) {
   const MAX = 900; // градусов в секунду
   let ang = 0, speed = 0, last = performance.now(), raf = 0;
-  let target = null, from = 0, t0 = 0, T = 1;
+  let target = null, from = 0, t0 = 0, T = 1, notch = 0, lastTick = 0;
   needle.style.transition = 'none';
   const frame = t => {
     const dt = Math.min(0.05, (t - last) / 1000);
@@ -1710,6 +1749,9 @@ function spinNeedle(needle) {
       if (p >= 1) { needle.style.transform = `rotate(${target}deg)`; return; }
     }
     needle.style.transform = `rotate(${ang}deg)`;
+    const n = Math.floor(ang / 30); // щелчок на каждом делении круга
+    if (n !== notch && t - lastTick > 45) { sfx.tick(0.26); lastTick = t; }
+    notch = n;
     raf = requestAnimationFrame(frame);
   };
   raf = requestAnimationFrame(frame);
@@ -1748,7 +1790,6 @@ async function doUpgrade() {
   const deg = (d.chance || 1) * 3.6;
   const stop = d.success ? (deg > 16 ? 8 + Math.random() * (deg - 16) : deg / 2) : deg + 8 + Math.random() * (360 - deg - 16);
   const landMs = spin.land(stop);
-  sfx.ticks(landMs);
   await sleep(landMs + 200);
   if (d.success && d.item) {
     collect([d.item]);
@@ -1804,7 +1845,7 @@ async function doFuse() {
   $('#btnFuse').disabled = true;
   const forge = $('#forge');
   forge.classList.add('merge'); // анимация идёт параллельно с запросом
-  sfx.ticks(900);
+  sfx.merge();
   let d;
   try {
     [d] = await Promise.all([api('fuse', { name: fuseName }), sleep(950)]);
@@ -2119,7 +2160,7 @@ async function claimDaily() {
     else if (r.type === 'ton') text = `+${fmt(r.amount)} PON`;
     else if (r.type === 'wallpaper') text = 'Новый фон для витрины! Наденьте его в профиле';
     else if (d.item) { text = `Подарок: ${d.item.name}`; collect([d.item]); }
-    sfx.win(); haptic('success');
+    sfx.gift(); haptic('success');
     toast(`День ${d.day}: ${text}`);
   } catch (e) { toast(e.message, 'error'); }
   renderDaily();
@@ -2138,7 +2179,7 @@ async function redeem() {
     res.style.color = 'var(--ok)';
     res.textContent = 'Готово! ' + text;
     $('#promoIn').value = '';
-    sfx.win(); haptic('success');
+    sfx.gift(); haptic('success');
   } catch (e) {
     res.style.color = 'var(--bad)';
     res.textContent = e.message;
@@ -2248,7 +2289,7 @@ async function buyWall(id) {
   if (!okd) return;
   try {
     await api('buy_wallpaper', { id });
-    sfx.win(); toast(`Фон «${w.name}» ваш`);
+    sfx.coin(); toast(`Фон «${w.name}» ваш`);
     closeLayer('sWall');
   } catch (e) { toast(e.message, 'error'); }
 }
@@ -2545,7 +2586,7 @@ async function finishTrade(id) {
   T.done.add(id);
   endTrade();
   await refreshState();
-  sfx.win(); haptic('success');
+  sfx.gift(); haptic('success');
   toast('Обмен состоялся!');
 }
 const worth = items => {
@@ -2760,7 +2801,7 @@ async function loadBattles() {
   // в мою комнату зашли (или игра уже идёт) — сразу за стол
   const live = BT.mine.find(b => b.status === 'playing');
   if (live && !(inRoom() && BT.cur.id === live.id) && !stack.includes('sBattle')) {
-    if (prev.has(live.id)) { toast(`Соперник ${live.opponentName} в комнате — ваш ход!`); sfx.coin(); haptic('success'); }
+    if (prev.has(live.id)) { toast(`Соперник ${live.opponentName} в комнате — ваш ход!`); sfx.chips(); haptic('success'); }
     enterRoom(live);
   }
   // мою комнату доиграл сервер, пока меня не было
@@ -2808,7 +2849,7 @@ function applyRoom(v, instant = false) {
     drawn.forEach((p, i) => setTimeout(() => {
       if (BT.cur !== v) return;
       flipCard(p, v.deck[p]);
-      beep(440 + v.deck[p] * 60, 0.08, 'triangle', 0.06);
+      sfx.card();
       haptic('tap');
       paintSums();
     }, i * 380));
@@ -2936,7 +2977,7 @@ function roomPoll(reset) {
       if (BT.cur && BT.cur.id === d.battle.id && BT.pending === null) {
         const wasOpen = cur.status === 'open';
         applyRoom(d.battle);
-        if (wasOpen && d.battle.status === 'playing') { toast(`Соперник ${d.battle.opponentName} в комнате — ваш ход!`); sfx.coin(); haptic('success'); BT.myOpen.delete(d.battle.id); }
+        if (wasOpen && d.battle.status === 'playing') { toast(`Соперник ${d.battle.opponentName} в комнате — ваш ход!`); sfx.chips(); haptic('success'); BT.myOpen.delete(d.battle.id); }
       }
     } catch (e) {
       if (e.code === 'battle_not_found' || e.code === 'forbidden') { toast(e.message, 'error'); closeLayer('pBattle'); }
@@ -2969,7 +3010,7 @@ async function joinBattle(id) {
     BT.busy = false;
     BT.open = BT.open.filter(x => x.id !== id);
     BT.mine = [d.battle, ...BT.mine.filter(x => x.id !== id)];
-    sfx.coin();
+    sfx.chips();
     enterRoom(d.battle);
   } catch (e) {
     BT.busy = false;
@@ -3066,7 +3107,7 @@ async function createBattle() {
     const d = await api('battle_create', { bet: n.bet, cards: n.cards });
     BT.busy = false;
     closeLayer('sBattle');
-    sfx.coin();
+    sfx.chips();
     BT.open = [d.battle, ...BT.open];
     BT.myOpen.add(d.battle.id);
     BT.loaded = true;
@@ -3192,13 +3233,13 @@ async function claimQuest(el) {
 function onLevelUp(l) {
   setTimeout(() => {
     toast(`Новый уровень ${l.level}! +${fmt(l.reward)} звёзд`);
-    sfx.win();
+    sfx.level();
     haptic('success');
   }, $('#boot') ? 2500 : 300);
 }
 function showGifts(list) {
   for (const g of list) toast(`🎁 ${g.from} подарил(а) вам: ${g.item.name}`);
-  sfx.win();
+  sfx.gift();
   haptic('success');
 }
 
@@ -3235,7 +3276,7 @@ async function react(e) {
   p.myReact = next;
   paintReacts();
   haptic('tap');
-  if (next) beep(880, 0.08, 'triangle', 0.05);
+  if (next) sfx.pop();
   p.reacting = true;
   try {
     const d = await api('react', { to: p.id, emoji: next });
@@ -3264,7 +3305,7 @@ async function giftPick(uid) {
   if (!okd) return;
   try {
     await api('gift', { to: t.id, uid });
-    sfx.win();
+    sfx.gift();
     haptic('success');
     toast(`Подарок отправлен: ${it.name} → ${t.name}`);
   } catch (e) {
@@ -3410,7 +3451,7 @@ function cbPoll() {
       if (v.status !== 'open') { toast('Баттл закрыли — взнос вернулся', 'info'); refreshState(); closeLayer('pCb'); return; }
       const grew = JSON.stringify(v.slots) !== JSON.stringify(CB.cur.slots);
       CB.cur = v;
-      if (grew) { renderCbRoom(); sfx.coin(); haptic('tap'); }
+      if (grew) { renderCbRoom(); sfx.chips(); haptic('tap'); }
     } catch (e) {
       if (e.code === 'forbidden' || e.code === 'battle_not_found') { toast('Баттл закрыли', 'info'); refreshState(); closeLayer('pCb'); return; }
     }
@@ -3454,7 +3495,7 @@ function playCb(b, instant) {
     if (token !== CB.anim) return;
     if (r >= rounds) { finishCb(b, true); return; }
     $$(`#cbRoom .cbcell[data-r="${r}"]`).forEach(c => c.classList.add('spin'));
-    sfx.ticks(950);
+    sfx.spin(950);
     setTimeout(() => {
       if (token !== CB.anim) return;
       for (let i = 0; i < n; i++) {
@@ -3503,7 +3544,7 @@ async function cbJoin() {
   try {
     const d = await api('cbattle_join', { id: b.id });
     CB.busy = false;
-    sfx.coin();
+    sfx.chips();
     if (!CB.cur || CB.cur.id !== b.id) return;
     if (d.battle.status === 'done') playCb(d.battle, false);
     else { CB.cur = d.battle; CB.myOpen.add(d.battle.id); renderCbRoom(); cbPoll(); }
@@ -3558,7 +3599,7 @@ async function createCb() {
     const d = await api('cbattle_create', { players: n.players, cases: n.cases });
     CB.busy = false;
     closeLayer('sCb');
-    sfx.coin();
+    sfx.chips();
     CB.open = [d.battle, ...CB.open];
     CB.myOpen.add(d.battle.id);
     CB.loaded = true;
@@ -3775,6 +3816,7 @@ async function boot() {
   bar.style.width = '100%'; pct.textContent = '100%'; text.textContent = 'В бой!';
   await sleep(250);
   $('#boot').classList.add('hide');
+  setTimeout(loadSounds, 800);
   setTimeout(() => $('#boot').remove(), 450);
   if (init.welcomeBonus) toast(`Подарок от друга: +${fmt(init.welcomeBonus)} звёзд`);
   api('heartbeat').catch(() => { });
