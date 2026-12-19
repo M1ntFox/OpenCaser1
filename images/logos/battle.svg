@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="l" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFE9BE"/><stop offset="1" stop-color="#F2BE78"/></linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D08F45"/><stop offset="1" stop-color="#A9662A"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFDDA0"/><stop offset=".5" stop-color="#E0A253"/><stop offset="1" stop-color="#A86428"/></linearGradient>
+    <linearGradient id="h" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B06C30"/><stop offset=".4" stop-color="#8A4B1C"/><stop offset="1" stop-color="#5E2F0E"/></linearGradient>
+    <radialGradient id="b" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFF0CC"/><stop offset=".5" stop-color="#E3A656"/><stop offset="1" stop-color="#9C5A22"/></radialGradient>
+    <g id="sw">
+      <path d="M64 -2L74 13V82H54V13z" fill="#8F531F"/>
+      <path d="M64 1L56 14V82H64z" fill="url(#l)"/>
+      <path d="M64 1L72 14V82H64z" fill="url(#r)"/>
+      <path d="M58.500 18V76" stroke="#fff" stroke-width="1.800" stroke-linecap="round" opacity=".7"/>
+      <rect x="58" y="90" width="12" height="25" rx="4" fill="url(#h)"/>
+      <path d="M58 97l12-4M58 104l12-4M58 111l12-4" stroke="#E0A253" stroke-width="2.200"/>
+      <rect x="41" y="80" width="46" height="12" rx="6" fill="url(#g)" stroke="#8F531F" stroke-width="1.500"/>
+      <path d="M46 83.500h34" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+      <circle cx="64" cy="119" r="8" fill="url(#b)" stroke="#8F531F" stroke-width="1.500"/>
+    </g>
+  </defs>
+  <use href="#sw" transform="rotate(-45 64 64)"/>
+  <use href="#sw" transform="rotate(45 64 64)"/>
+  <g fill="#F6C77E">
+    <path d="M64 8l2.600 7.400L74 18l-7.400 2.600L64 28l-2.600-7.400L54 18l7.400-2.600z"/>
+    <path d="M14 56l1.800 5.200L21 63l-5.200 1.800L14 70l-1.800-5.200L7 63l5.200-1.800z"/>
+    <path d="M113 54l1.600 4.400 4.400 1.600-4.400 1.600L113 66l-1.600-4.400L107 60l4.400-1.600z"/>
+  </g>
+</svg>
