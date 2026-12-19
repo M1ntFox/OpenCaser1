@@ -152,5 +152,20 @@
  "ton_whale/item3": "Plush Pepe|Puppy Pug",
  "ton_whale/item4": "file:images/case_ton_whale/item4.gif|durov-pon",
  "ton_whale/item5": "Pool Float|Nessie",
- "ton_whale/item6": "Toy Bear|Blueprint"
+ "ton_whale/item6": "Toy Bear|Blueprint",
+ "superhero/item5": "custom:durov-patriot",
+ "superhero/item3": "custom:durov-iron-man",
+ "superhero/item4": "custom:durov-spider-man",
+ "gta6/item1": "custom:durov-jason",
+ "gta6/item2": "custom:durov-lucia",
+ "gta6/item3": "custom:gta-shirt",
+ "gta6/item4": "custom:gta-cap",
+ "gta6/item5": "custom:gta-glasses",
+ "romance/item11": "custom:briefcase",
+ "standart/item4": "custom:bear-rambo",
+ "dornado/item1": "custom:dornado-storm",
+ "dornado/item2": "custom:dornado-bubble",
+ "dornado/item3": "custom:dornado-mango",
+ "dornado/item4": "custom:dornado-skill",
+ "dornado/item5": "custom:dornado-apple"
 }

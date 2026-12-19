@@ -5,6 +5,7 @@
   "romance/item3": "Witch Hat"            обычный (не улучшенный) подарок
   "bomj/item4": "#5168103777563050263"    простой подарок по id
   "my/item1": "file:stickers/cat.tgs|my-cat"  свой стикер .tgs или .gif (путь от папки проекта) и имя латиницей
+  "gta6/item1": "custom:durov-jason"      самодельный, его собирает custom.py
 Названия моделей — на t.me/nft/... или в https://api.changes.tg/models/<Gift>
 
 Запуск:  pip install pillow rlottie-python
@@ -23,6 +24,7 @@ q = lambda s: urllib.parse.quote(s, safe='')
 
 def slug(v):
     if v.startswith('file:'): v = v.partition('|')[2] or os.path.splitext(os.path.basename(v))[0]
+    if v.startswith('custom:'): return v[7:]
     names = {'#5170690322832818290': 'ring', '#5170521118301225164': 'diamond', '#5168103777563050263': 'rose', '#5170145012310081615': 'heart'}
     if v in names: return names[v]
     v = v.lower().replace("'", '').replace('’', '').replace('é', 'e')
@@ -64,6 +66,7 @@ def frames(src, size, fps):
 def job(v):
     n = slug(v); out = lambda e: os.path.join(OUT, f'{n}.{e}')
     if all(os.path.exists(out(e)) for e in ('avif', 'webp', 's.webp')): return n, None
+    if v.startswith('custom:'): return n, 'сначала запусти custom.py ' + n
     try:
         with tempfile.TemporaryDirectory() as tmp:
             src = source(v, tmp)

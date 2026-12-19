@@ -2068,7 +2068,8 @@ function renderProfile() {
     ${owned.length ? '' : '<p class="note" style="margin-top:8px">Картинки для фона продаются в магазине.</p>'}
     ${!MUSIC_OFF && MUSIC_KITS.length ? `<span class="lab">Музыка в профиле</span>
     <div class="wpchips mkchips"><button class="wpchip${S.musicOn ? '' : ' on'}" data-act="mkEquip" data-id=""><i style="background:var(--bg2)"></i><span>Без музыки</span></button>${kits.map(k => `<button class="wpchip${S.musicOn === k.id ? ' on' : ''}" data-act="mkEquip" data-id="${esc(k.id)}"><i data-cover="${esc(k.id)}"></i><span>${esc(k.name)}</span></button>`).join('')}<button class="wpchip" data-act="mkShop"><i style="background:var(--sun);display:grid;place-items:center;font:28px var(--disp)">+</i><span>Ещё треки</span></button></div>
-    ${S.musicOn ? trimHTML(S.musicOn) : ''}` : ''}`;
+    ${S.musicOn ? trimHTML(S.musicOn) : ''}` : ''}
+    <p class="note" style="margin:18px 0 0;text-align:center">Анимации: <a href="#" data-act="giftChanges" style="color:var(--blue);font-weight:800">@GiftChanges</a></p>`;
   paintMusic($('#profBody'));
   bindTrim();
 }
@@ -3587,6 +3588,7 @@ const A = {
   reload: () => location.reload(),
   openBot: () => openTg('https://t.me/' + BOT),
   channel: (el, e) => { e.preventDefault(); openTg(CHANNEL); },
+  giftChanges: (el, e) => { e.preventDefault(); openTg('https://t.me/GiftChanges'); },
   profile: () => { if (music && prof && prof.preview) music.stop(0.15); openProfile(userId); },
   asGuest: () => asGuest(),
   user: el => openProfile(el.dataset.id),
