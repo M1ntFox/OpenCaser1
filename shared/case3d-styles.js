@@ -31,12 +31,10 @@ const SUITCASE = {
 export const STYLES = {
   // ---------- ящики с неоном ----------
   bomj: {
-    ...CRATE, pick: [3, 0, 5],
-    spots: [
-      { x: -0.92, y: 0.12, z: 0.18, s: 1.5, rot: 0.32 },
-      { x: 0.02, y: 0.78, z: -0.45, s: 1.2, rot: 0.08 },
-      { x: 0.88, y: 0.2, z: 0.22, s: 1.42, rot: -0.1 }
-    ]
+    ...TRUNK, pick: [3, 4, 5], shell: '#4f5036', trim: '#333423', inner: '#26271a', metal: '#b9a98a',
+    skin: 'scuff', rough: 0.6, clearcoat: 0.25, lid: 'plain', lidColor: '#5a3a1c', latches: false,
+    glow: '#ff8a2a', beam: '#ffddb4', light: '#ffb877',
+    spots: [{ x: -0.64, y: 0.3, z: 0.14, s: 1.2, rot: 0.06 }, { x: -0.02, y: 0.62, z: -0.3, s: 1.35, rot: 0 }, { x: 0.64, y: 0.28, z: 0.16, s: 1.2, rot: -0.04 }]
   },
   standart: {
     ...TRUNK, pick: [3, 5, 6], shell: '#a3561c', trim: '#6e3710', inner: '#4a240a', metal: '#e0b64a',
