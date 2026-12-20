@@ -116,8 +116,8 @@
         { name: 'Имбирьное Печенье (Санта)', rarity: 'epic', price: 2350, chance: 2.5649, icon: './images/case_manager/item3.png' },
         { name: 'Пасхальное Яйцо (Крипер)', rarity: 'rare', price: 1425, chance: 5.2743, icon: './images/case_manager/item4.png' },
         { name: 'Кристальный Шар (Череп)', rarity: 'rare', price: 1150, chance: 7.2667, icon: './images/case_manager/item5.png' },
-        { name: 'Конфета (Вишневый шарп)', rarity: 'common', price: 675, chance: 19.1751, icon: './images/case_manager/item2.png' },
-        { name: 'Джек в Коробке (Иннопланеятни)', rarity: 'common', price: 475, chance: 26.8447, icon: './images/case_manager/item1.png' },
+        { name: 'Конфета (Вишневый шарм)', rarity: 'common', price: 675, chance: 19.1751, icon: './images/case_manager/item2.png' },
+        { name: 'Джек в Коробке (Инопланетяне)', rarity: 'common', price: 475, chance: 26.8447, icon: './images/case_manager/item1.png' },
         { name: 'Лоли-Поп', rarity: 'common', price: 325, chance: 36.4071, icon: './images/case_manager/item7.png' }
       ]
     },
@@ -188,7 +188,7 @@
       price: 120000,
       pool: [
         { name: 'Плюшевый Пепе (Санта Пепе)', rarity: 'legendary', price: 6985225, chance: 0.1505, icon: './images/case_lux/item10.png' },
-        { name: 'Медальон Cердца (Цирк)', rarity: 'legendary', price: 1135075, chance: 0.2547, icon: './images/case_lux/item1.png' },
+        { name: 'Медальон Сердца (Цирк)', rarity: 'legendary', price: 1135075, chance: 0.2547, icon: './images/case_lux/item1.png' },
         { name: 'Кепка Дурова (Сокол)', rarity: 'epic', price: 545725, chance: 1.1906, icon: './images/case_lux/item2.png' },
         { name: 'Драгоценный Персик (Ангел)', rarity: 'epic', price: 245050, chance: 3.3182, icon: './images/case_lux/item3.png' },
         { name: 'Браслет Из Гвоздя (Интерстеллар)', rarity: 'rare', price: 197425, chance: 5.4216, icon: './images/case_lux/item4.png' },
@@ -222,9 +222,9 @@
       pool: [
         { name: 'Драгоценный Персик (Метель)', rarity: 'legendary', price: 202750, chance: 0.3802, icon: './images/case_frosty/item2.png' },
         { name: 'Астральный Осколок (Арктика)', rarity: 'legendary', price: 28950, chance: 1.2469, icon: './images/case_frosty/item4.png' },
-        { name: 'Лягушка (Ледянная Жаба)', rarity: 'epic', price: 10500, chance: 3.4723, icon: './images/case_frosty/item7.png' },
+        { name: 'Лягушка (Ледяная Жаба)', rarity: 'epic', price: 10500, chance: 3.4723, icon: './images/case_frosty/item7.png' },
         { name: 'Безумная Тыква (Обморожение)', rarity: 'rare', price: 6025, chance: 9.2089, icon: './images/case_frosty/item3.png' },
-        { name: 'Амулет Купидона (Ледянное Стекло)', rarity: 'rare', price: 3375, chance: 22.5266, icon: './images/case_frosty/item1.png' },
+        { name: 'Амулет Купидона (Ледяное Стекло)', rarity: 'rare', price: 3375, chance: 22.5266, icon: './images/case_frosty/item1.png' },
         { name: 'Любовное Зелье (Снежная Королева)', rarity: 'rare', price: 2550, chance: 15.1357, icon: './images/case_frosty/item5.png' },
         { name: 'Вечная Свеча (Айсберг)', rarity: 'common', price: 1775, chance: 48.0294, icon: './images/case_frosty/item6.png' }
       ]
@@ -275,7 +275,7 @@
       name: 'Снуп Дог',
       price: 1000000,
       pool: [
-        { name: 'Снуп Дог (Кароль Snoop)', rarity: 'legendary', price: 120000000, chance: 0.2175, icon: './images/case_snoop/item8.png' },
+        { name: 'Снуп Дог (Король Snoop)', rarity: 'legendary', price: 120000000, chance: 0.2175, icon: './images/case_snoop/item8.png' },
         { name: 'Снуп Дог (Голдиззл)', rarity: 'legendary', price: 30000000, chance: 0.5341, icon: './images/case_snoop/item7.png' },
         { name: 'Снуп Дог (ДогФазер)', rarity: 'legendary', price: 12000000, chance: 1.0559, icon: './images/case_snoop/item6.png' },
         { name: 'Lowrider (Золотая лихорадка)', rarity: 'legendary', price: 4500000, chance: 2.0855, icon: './images/case_snoop/item10.png' },
@@ -302,7 +302,7 @@
         { name: 'Плюшевый Пепе (Мармелад)', rarity: 'epic', price: 6985225, chance: 7.6739, icon: './images/case_pepe/item4.png' },
         { name: 'Плюшевый Пепе (Эмо Бой)', rarity: 'epic', price: 5036225, chance: 9.7167, icon: './images/case_pepe/item2.png' },
         { name: 'Плюшевый Пепе (Аква)', rarity: 'rare', price: 3625000, chance: 11.8118, icon: './images/case_pepe/item1.png' },
-        { name: 'Плюшевый Пепе (Пятьдесят Оттенковм)', rarity: 'rare', price: 1625025, chance: 12.1907, icon: './images/case_pepe/item8.png' },
+        { name: 'Плюшевый Пепе (Пятьдесят Оттенков)', rarity: 'rare', price: 1625025, chance: 12.1907, icon: './images/case_pepe/item8.png' },
         { name: 'Плюшевый Пепе (Хью Джестер)', rarity: 'common', price: 1337250, chance: 22.5216, icon: './images/case_pepe/item3.png' },
         { name: 'Плюшевый Пепе (Стальная Лягушка)', rarity: 'common', price: 1205075, chance: 25.6977, icon: './images/case_pepe/item10.png' }
       ]
@@ -495,7 +495,7 @@
       ]
     },
     dornado: {
-      name: 'Dorndado Energy',
+      name: 'Dornado Energy',
       price: 1666666666,
       pool: [
         { name: 'Dornado (Bubble)', rarity: 'legendary', price: 276555666555, chance: 0.0234, icon: './images/case_dornado/item2.png' },
@@ -535,7 +535,7 @@
       pool: [
         { name: 'Фигурка Дурова (Омни-Мэн)', rarity: 'legendary', price: 250555555555, chance: 0.0303, icon: './images/case_superhero/item1.gif' },
         { name: 'Фигурка Дурова (Патриот)', rarity: 'legendary', price: 57888888888, chance: 0.3096, icon: './images/case_superhero/item5.png' },
-        { name: 'Фигурка Дурова (Сумер-Мэн)', rarity: 'epic', price: 12333333333, chance: 3.4249, icon: './images/case_superhero/item2.gif' },
+        { name: 'Фигурка Дурова (Супер-Мэн)', rarity: 'epic', price: 12333333333, chance: 3.4249, icon: './images/case_superhero/item2.gif' },
         { name: 'Фигурка Дурова (Железный Человек)', rarity: 'rare', price: 4666666666, chance: 20.3037, icon: './images/case_superhero/item3.png' },
         { name: 'Фигурка Дурова (Человек-Паук)', rarity: 'common', price: 1777777777, chance: 75.9315, icon: './images/case_superhero/item4.png' }
       ]
@@ -885,8 +885,19 @@
     { id: 'level20', emoji: '🚀', name: 'Двадцатый', text: 'Дойдите до 20 уровня', stat: 'level', target: 20, title: 'Ветеран' }
   ];
   // Переименованные предметы: старое название → новое. Старые названия остались в рюкзаках, лотах и промокодах,
-  // поэтому строки отсюда не удалять. («Злой Глаз» с большой буквы — другой предмет.)
-  const RENAMED = { 'Драгоценный значок': 'Перстень с самоцветом', 'Злой глаз': 'Милый букет' };
+  // поэтому строки отсюда не удалять. («Злой Глаз» с большой буквы — другой предмет; в старом «Медальон Cердца» первая буква C латинская.)
+  const RENAMED = {
+    'Драгоценный значок': 'Перстень с самоцветом',
+    'Злой глаз': 'Милый букет',
+    'Конфета (Вишневый шарп)': 'Конфета (Вишневый шарм)',
+    'Джек в Коробке (Иннопланеятни)': 'Джек в Коробке (Инопланетяне)',
+    'Медальон Cердца (Цирк)': 'Медальон Сердца (Цирк)',
+    'Лягушка (Ледянная Жаба)': 'Лягушка (Ледяная Жаба)',
+    'Амулет Купидона (Ледянное Стекло)': 'Амулет Купидона (Ледяное Стекло)',
+    'Снуп Дог (Кароль Snoop)': 'Снуп Дог (Король Snoop)',
+    'Плюшевый Пепе (Пятьдесят Оттенковм)': 'Плюшевый Пепе (Пятьдесят Оттенков)',
+    'Фигурка Дурова (Сумер-Мэн)': 'Фигурка Дурова (Супер-Мэн)'
+  };
   const itemName = name => (Object.prototype.hasOwnProperty.call(RENAMED, name) ? RENAMED[name] : name);
   // Короткий код предмета по названию: коллекция игрока и имя картинки-карточки (images/cards)
   function itemCode(name) {
