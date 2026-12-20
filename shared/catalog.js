@@ -701,8 +701,8 @@
     MAX_CASES_PER_OPEN: 5,
     FREE_CASE_MAX_QTY: 1,                   // бесплатный кейс — только по одному, иначе это ферма
     REFERRAL_WELCOME_STARS: 10000,          // новичку, пришедшему по ссылке друга
-    REFERRAL_BASE_REWARD: 25000,            // пригласившему за первого друга (в звёздах)
-    REFERRAL_STEP_REWARD: 5000,             // +за каждого следующего
+    REFERRAL_BASE_REWARD: 50000,            // пригласившему за первого друга (в звёздах)
+    REFERRAL_STEP_REWARD: 10000,            // +за каждого следующего
     REFERRAL_MAX_REWARD: 100000,            // но не больше этого за одного друга (иначе твинки — бесконечная ферма)
     NAME_MAX_LENGTH: 32,
     MAX_TRADE_ITEMS: 20,
