@@ -6,7 +6,8 @@
 //   node tools/broadcast/broadcast.mjs update-2026-12 --test 123  — отправить только игроку с id 123 (себе, посмотреть)
 //   node tools/broadcast/broadcast.mjs update-2026-12 --send      — разослать всем
 //
-// Текст берётся из tools/broadcast/<имя>.txt. Кому уже отправлено, записывается в
+// Текст берётся из tools/broadcast/<имя>.txt. Если рядом лежит <имя>.jpg, пост уходит картинкой
+// с подписью (тогда текст — не длиннее 1024 символов). Кому уже отправлено, записывается в
 // tools/broadcast/sent/<имя>.json (в git не попадает) — повторный запуск дошлёт только
 // тем, кому ещё не ушло, и никому не пришлёт второй раз.
 import fs from 'node:fs';
@@ -35,7 +36,10 @@ if (!name || !/^[\w-]+$/.test(name)) die('Укажите имя поста, на
 const textFile = path.join(DIR, name + '.txt');
 if (!fs.existsSync(textFile)) die('Нет файла с текстом: ' + textFile);
 const text = fs.readFileSync(textFile, 'utf8').replace(/\r\n/g, '\n').trim();
-if (!text || text.length > 4096) die('Текст пустой или длиннее 4096 символов');
+const photoFile = path.join(DIR, name + '.jpg');
+const photo = fs.existsSync(photoFile) ? fs.readFileSync(photoFile) : null;
+const maxLen = photo ? 1024 : 4096;
+if (!text || text.length > maxLen) die(`Текст пустой или длиннее ${maxLen} символов`);
 if (testId !== null && !/^\d{1,20}$/.test(testId || '')) die('После --test нужен числовой id игрока');
 
 const token = (process.env.BOT_TOKEN || '').trim();
@@ -50,7 +54,8 @@ async function tg(method, body) {
   for (let attempt = 0; attempt < 5; attempt++) {
     let d;
     try {
-      const r = await fetch(`${TG_API}/bot${token}/${method}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const r = await fetch(`${TG_API}/bot${token}/${method}`, body instanceof FormData ? { method: 'POST', body }
+        : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       d = await r.json();
     } catch (e) { await sleep(2000); continue; }
     if (d.ok) return d;
@@ -75,12 +80,21 @@ async function playerIds() {
   return [...new Set(ids)];
 }
 
-const message = chatId => ({
-  chat_id: chatId,
-  text,
-  link_preview_options: { is_disabled: true },
-  reply_markup: { inline_keyboard: [[{ text: '🎮 Играть', web_app: { url: APP_URL } }], [{ text: '📢 Наш канал', url: CHANNEL }]] }
-});
+const keyboard = { inline_keyboard: [[{ text: '🎮 Играть', web_app: { url: APP_URL } }], [{ text: '📢 Наш канал', url: CHANNEL }]] };
+// картинка загружается в Telegram один раз, дальше отправляется по её file_id
+let photoId = null;
+async function sendPost(chatId) {
+  if (!photo) return tg('sendMessage', { chat_id: chatId, text, link_preview_options: { is_disabled: true }, reply_markup: keyboard });
+  if (photoId) return tg('sendPhoto', { chat_id: chatId, photo: photoId, caption: text, reply_markup: keyboard });
+  const form = new FormData();
+  form.append('chat_id', chatId);
+  form.append('caption', text);
+  form.append('reply_markup', JSON.stringify(keyboard));
+  form.append('photo', new Blob([photo], { type: 'image/jpeg' }), name + '.jpg');
+  const d = await tg('sendPhoto', form);
+  if (d.ok) photoId = d.result.photo.at(-1).file_id;
+  return d;
+}
 
 // навсегда недоступные: бот заблокирован, чат не найден, аккаунт удалён
 const isGone = d => d.error_code === 403 || (d.error_code === 400 && /chat not found|user not found|deactivated|PEER_ID_INVALID/i.test(d.description || ''));
@@ -92,7 +106,7 @@ if (send || testId) {
 }
 
 if (testId) {
-  const d = await tg('sendMessage', message(testId));
+  const d = await sendPost(testId);
   console.log(d.ok ? `✔ Тестовое сообщение отправлено игроку ${testId}. В список «отправлено» не записано.` : '✖ ' + d.description);
   process.exit(d.ok ? 0 : 1);
 }
@@ -105,7 +119,7 @@ if (!send) { console.log('Это была проверка. Чтобы разо�
 let ok = 0, gone = 0, failed = 0;
 for (const [i, id] of todo.entries()) {
   const t0 = Date.now();
-  const d = await tg('sendMessage', message(id));
+  const d = await sendPost(id);
   if (d.ok) { log.sent.push(id); ok++; }
   else if (isGone(d)) { log.gone[id] = (d.description || '').slice(0, 80); gone++; }
   else { failed++; console.log(`  ${id}: ${d.description}`); }
