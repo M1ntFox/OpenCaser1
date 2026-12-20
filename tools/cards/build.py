@@ -5,7 +5,7 @@
 #
 # Название, цена и редкость берутся из shared/catalog.js, поэтому после изменения цен
 # карточки нужно пересобрать. Для предметов, которые можно сплавить в NFT, рядом лежит
-# вторая карточка <код>n.jpg — с ценой в PON. Рисует их Chrome или Edge без окна — теми же шрифтами, что в игре.
+# вторая карточка <код>n.jpg — с ценой в PON. Рисует их Chrome или Edge без окна — тем же шрифтом, что в игре.
 # Нужны node и Pillow.
 import html
 import json
@@ -36,43 +36,38 @@ for (const [k, v] of Object.entries(c.casesData)) for (const i of v.pool) {
 }
 console.log(JSON.stringify(out));
 """
-RAR = {'common': ('Обычный', '#A9B1C3', '#6C7690', '#4A5270'), 'uncommon': ('Необычный', '#3FBF6A', '#2FA35A', '#176B38'),
-       'rare': ('Редкий', '#3D8BFF', '#2F6BF2', '#1A3FB8'), 'epic': ('Эпический', '#B05CFF', '#9A45EE', '#5B1FA8'),
-       'legendary': ('Легендарный', '#FFB020', '#FFA61A', '#D9520B'), 'nft': ('NFT', '', '#16B8C9', '#3B1C8C')}
-STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.2 1.2-6.5-4.8-4.6 6.6-.9z" fill="#FFD23F" stroke="#0D0E1A" stroke-width="2" stroke-linejoin="round"/></svg>'
+RAR = {'common': ('Обычный', '#97979F'), 'uncommon': ('Необычный', '#4CAF6A'), 'rare': ('Редкий', '#4A8DF0'),
+       'epic': ('Эпический', '#A067E0'), 'legendary': ('Легендарный', '#E8A93A'), 'nft': ('NFT', '#2FA8E5')}
+STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.2 1.2-6.5-4.8-4.6 6.6-.9z" fill="#FFC53D"/></svg>'
 TON = f'<img src="{(ROOT / "images/logos/ton.svg").as_uri()}">'
 CSS = """
 *{box-sizing:border-box;margin:0}body{width:3200px;display:grid;grid-template-columns:repeat(4,800px);font-family:'Golos Text'}
-.c{position:relative;width:800px;height:800px;overflow:hidden;color:#fff;background:radial-gradient(circle at 50% 42%,var(--a),var(--b) 78%);text-align:center}
-.c::before{content:'';position:absolute;left:50%;top:42%;width:1500px;height:1500px;margin:-750px;background:repeating-conic-gradient(rgba(255,255,255,.17) 0 9deg,transparent 9deg 18deg)}
-.gl{position:absolute;left:50%;top:42%;width:560px;height:560px;margin:-280px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.85),rgba(255,255,255,.25) 45%,transparent 70%)}
-.logo{position:absolute;left:34px;top:30px;font:34px/1 'Dela Gothic One';background:#0D0E1A;border-radius:18px;padding:14px 20px 15px}
-.logo b{color:#FFD23F;font-weight:400}
-.rar{position:absolute;right:34px;top:32px;background:#fff;color:#0D0E1A;border:5px solid #0D0E1A;border-radius:18px;padding:8px 20px 10px;font:800 30px/1 'Golos Text'}
-.c>img{position:absolute;left:50%;top:336px;width:430px;height:430px;transform:translate(-50%,-50%);object-fit:contain;filter:drop-shadow(0 16px 0 rgba(13,14,26,.28))}
-.bt{position:absolute;left:34px;right:34px;bottom:34px;height:196px;background:#fff;color:#0D0E1A;border:6px solid #0D0E1A;border-radius:36px;box-shadow:0 10px 0 #0D0E1A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 24px}
-.bt h1{font-family:'Dela Gothic One';font-weight:400;line-height:1.08;text-wrap:balance}
-.pr{display:flex;align-items:center;gap:12px;font:50px/1 'Dela Gothic One';white-space:nowrap}.pr svg,.pr img{width:56px;height:56px}
+.c{position:relative;width:800px;height:800px;overflow:hidden;color:#F3F3F4;background:#0F0F11;text-align:center}
+.logo{position:absolute;left:0;right:0;top:44px;font:500 28px/1 'Golos Text';color:#97979F}
+.c>img{position:absolute;left:50%;top:316px;width:410px;height:410px;transform:translate(-50%,-50%);object-fit:contain}
+.bt{position:absolute;left:48px;right:48px;bottom:48px;height:212px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:14px}
+.rar{font:500 28px/1 'Golos Text'}
+.bt h1{font-family:'Golos Text';font-weight:600;line-height:1.12;text-wrap:balance}
+.pr{display:flex;align-items:center;gap:12px;font:600 44px/1 'Golos Text';white-space:nowrap}.pr svg,.pr img{width:44px;height:44px}
 """
 
 
 def card(i):
-    label, _, a, b = RAR[i['rarity']]
+    label, color = RAR[i['rarity']]
     n = len(i['name'])
-    size = 50 if n <= 18 else 42 if n <= 24 else 35 if n <= 44 else 31
+    size = 52 if n <= 22 else 46 if n <= 30 else 38
     price = f"{i['price']:,}".replace(',', ' ')
     pic = (ROOT / i['pic']).as_uri()
     coin = TON if i['rarity'] == 'nft' else STAR
-    return (f'<div class="c" style="--a:{a};--b:{b}"><div class="gl"></div><img src="{pic}">'
-            f'<div class="logo">CASE <b>BATTLE</b></div><div class="rar">{label}</div>'
-            f'<div class="bt"><h1 style="font-size:{size}px">{html.escape(i["name"])}</h1><div class="pr">{coin}{price}</div></div></div>')
+    return (f'<div class="c"><div class="logo">Case Battle</div><img src="{pic}"><div class="bt"><div class="rar" style="color:{color}">{label}</div>'
+            f'<h1 style="font-size:{size}px">{html.escape(i["name"])}</h1><div class="pr">{coin}{price}</div></div></div>')
 
 
 def sheet(job):
     n, items, tmp, exe = job
     rows = (len(items) + COLS - 1) // COLS
     page, shot = tmp / f'{n}.html', tmp / f'{n}.png'
-    page.write_text('<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Golos+Text:wght@800&display=block">'
+    page.write_text('<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;600&display=block">'
                     f'<style>{CSS}</style><body>' + ''.join(map(card, items)), 'utf8')
     subprocess.run([exe, '--headless=new', '--disable-gpu', '--hide-scrollbars', '--allow-file-access-from-files', '--force-device-scale-factor=1',
                     f'--user-data-dir={tmp / f"p{n}"}', f'--window-size={SIZE * COLS},{SIZE * rows}', '--virtual-time-budget=8000',

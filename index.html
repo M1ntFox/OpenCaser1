@@ -144,6 +144,7 @@ body{overflow-x:clip} /* картинка в баннере выступает �
 .it img{width:64px;height:64px;object-fit:contain;margin-bottom:4px}
 .it .n{font-size:13px;font-weight:700;line-height:1.15;height:2.3em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .it .ch{position:absolute;top:6px;right:7px;font-size:13px;font-weight:600;color:var(--muted)}
+#cLoot .it .ch,#pickGrid .it .ch{position:static;order:-1;align-self:flex-end;margin-bottom:4px;line-height:1}
 .it .cnt{position:absolute;top:6px;left:6px;background:var(--card2);color:#fff;border-radius:8px;padding:2px 6px;font:700 12px/1.2 var(--body)}
 .it.nft{box-shadow:inset 0 0 0 1.5px var(--nft)}
 .it .n:has(.n2){display:block;height:38px;margin-inline:-5px}
@@ -617,7 +618,7 @@ button.achb:active{opacity:.7;box-shadow:none}
 .bside.foe .ava{background:var(--card2)}
 .bside .nm{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bside .nm small{display:block;font-weight:600;font-size:13px;color:var(--muted)}
-.bside .sum{flex:none;min-width:56px;height:46px;padding:0 8px;border-radius:13px;background:var(--card2);display:grid;place-items:center;font:700 24px/1 var(--body)}
+.bside .sum{flex:none;min-width:56px;height:46px;padding:0 8px;border-radius:13px;background:var(--card2);display:grid;place-content:center;margin:0;font:700 24px/1 var(--body)}
 .bside.is-win .sum{color:var(--ok)}
 .bside.is-lose .sum{background:var(--card2);color:var(--muted)}
 .bres{margin:16px 0 0;border-radius:12px;padding:16px 14px;text-align:center;background:var(--card)}
@@ -942,7 +943,7 @@ button.rx:active{opacity:.7;}
   <section class="scr" id="scr-people">
     <div class="seg" id="peopleSeg">
       <button data-act="peopleMode" data-m="top" class="on">Рейтинг</button>
-      <button data-act="peopleMode" data-m="shows">Витрины</button>
+      <button data-act="peopleMode" data-m="shows" id="showsTab">Витрины</button>
       <button data-act="peopleMode" data-m="online">В игре</button>
     </div>
     <div class="tools" id="topChips" hidden>
@@ -2160,7 +2161,7 @@ async function openProfile(id) {
     wall: data.equipped_wallpaper, online: data.last_seen && now() - Date.parse(data.last_seen) < 30000, music: kit, clip,
     xp: meta ? Number(meta.xp) || 0 : null, reacts: meta ? cleanReacts(meta.reacts) : null, myReact: null, st: peerStats(st) };
   renderProfile();
-  if (meta && S.featuresReady) {
+  if (meta && S.featuresReady && !LIMITS.REACTIONS_OFF) {
     const p = prof;
     api('react_get', { to: id }).then(d => { if (prof === p) { p.myReact = d.mine || null; paintReacts(); } }).catch(() => { });
   }
@@ -3517,7 +3518,7 @@ async function shareDrop(el) {
 // ===================== Реакции и подарки =====================
 const cleanReacts = r => Object.fromEntries(REACTIONS.map(x => [x.id, r && Number(r[x.id]) > 0 ? Number(r[x.id]) : 0]));
 function reactBar(r, mine, click) {
-  if (!r) return '';
+  if (!r || LIMITS.REACTIONS_OFF) return '';
   const tag = click ? 'button' : 'span';
   return `<div class="reacts">${REACTIONS.map(x => `<${tag} class="rx${mine === x.id ? ' on' : ''}"${click ? ` data-act="react" data-e="${x.id}" aria-label="Реакция ${x.emoji}"` : ''}><i>${x.emoji}</i><b>${esc(short(r[x.id] || 0))}</b></${tag}>`).join('')}</div>`;
 }
@@ -3526,7 +3527,7 @@ function paintReacts() {
   if (el && prof && prof.reacts) el.outerHTML = reactBar(prof.reacts, prof.myReact, !prof.mine && !prof.preview);
 }
 async function loadMyReacts() {
-  if (!S.featuresReady) return;
+  if (!S.featuresReady || LIMITS.REACTIONS_OFF) return;
   const r = await sb.from('users').select('likes, reacts').eq('user_id', userId).maybeSingle().then(x => x, () => null);
   if (!r || r.error || !r.data) return;
   S.reacts = cleanReacts(r.data.reacts);
@@ -3561,6 +3562,8 @@ async function react(e) {
   p.reacting = false;
   if (prof === p) paintReacts();
 }
+// топ витрин считается по реакциям — без них вкладка не нужна
+if (LIMITS.REACTIONS_OFF) $('#showsTab').remove();
 let giftTarget = null;
 function giftTo() {
   if (!prof || prof.mine) return;

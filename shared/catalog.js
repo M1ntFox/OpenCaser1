@@ -697,6 +697,7 @@
     MUSIC_CLIP_MAX: 30,               // отрезок трека в профиле — не длиннее 30 c
     MUSIC_CLIP_MIN: 3,
     ACHIEVEMENTS_OFF: true,           // достижения, титулы и рамки выключены; открытые раньше остаются в базе
+    REACTIONS_OFF: true,              // реакции на витрину выключены; поставленные раньше остаются в базе
     MUSIC_SOON: true,                 // музыка временно выключена: в магазине «Появится скоро»                // и не короче 3 c
     MAX_CASES_PER_OPEN: 5,
     FREE_CASE_MAX_QTY: 1,                   // бесплатный кейс — только по одному, иначе это ферма
@@ -797,7 +798,8 @@
     const out = [];
     while (out.length < 3) {
       h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
-      out.push(pool.splice(h % pool.length, 1)[0]);
+      const q = pool.splice(h % pool.length, 1)[0];
+      if (!(LIMITS.REACTIONS_OFF && q.id === 'react')) out.push(q);
     }
     return out;
   }
