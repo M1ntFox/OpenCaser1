@@ -295,7 +295,7 @@ function achValues(st) {
 }
 // новые достижения: записываются навсегда, даже если потом всё продать
 function settleAch(st) {
-  if (!st.statsReady) return [];
+  if (!st.statsReady || LIMITS.ACHIEVEMENTS_OFF) return [];
   const v = achValues(st);
   const got = ACHIEVEMENTS.filter(a => !st.stats.ach.includes(a.id) && v[a.stat] >= a.target).map(a => a.id);
   st.stats.ach.push(...got);
@@ -304,7 +304,7 @@ function settleAch(st) {
 // есть ли за что выдать награду: опыт и победы приходят из битв мимо mutate
 function hasPending(st) {
   if (st.featuresReady && levelInfo(st.xp).level > st.levelPaid) return true;
-  if (!st.statsReady) return false;
+  if (!st.statsReady || LIMITS.ACHIEVEMENTS_OFF) return false;
   const v = achValues(st);
   return ACHIEVEMENTS.some(a => !st.stats.ach.includes(a.id) && v[a.stat] >= a.target);
 }
@@ -329,7 +329,8 @@ function publicStats(st) {
     const n = codesOf(v).size, of = CASE_CODES.get(k).length;
     if (!near || of - n < near.of - near.n || (of - n === near.of - near.n && of > near.of)) near = { k, n, of };
   }
-  return { ...achValues(st), best: st.stats.best, games: st.games, ach: st.stats.ach, title: st.title, frame: st.frame, near };
+  const off = LIMITS.ACHIEVEMENTS_OFF;
+  return { ...achValues(st), best: st.stats.best, games: st.games, ach: off ? [] : st.stats.ach, title: off ? null : st.title, frame: off ? null : st.frame, near };
 }
 
 // ----- Живая лента -----
@@ -819,6 +820,7 @@ const actions = {
 
   // Надеть титул или рамку за достижение (id: null — снять)
   async badge_set(ctx, params) {
+    if (LIMITS.ACHIEVEMENTS_OFF) throw new GameError('disabled', 'Достижения сейчас выключены');
     const kind = params.kind;
     if (kind !== 'title' && kind !== 'frame') throw new GameError('bad_request', 'Неверный параметр: kind');
     const id = params.id === null || params.id === undefined || params.id === '' ? null : params.id;

@@ -203,8 +203,8 @@ body{overflow-x:clip} /* картинка в баннере выступает �
 .bar h1{font:23px/1.05 var(--disp);margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar small{display:block;font:600 13px var(--body);opacity:.8}
 .stage{background:#fff;color:var(--ink);border:2.5px solid var(--ink);border-radius:24px;box-shadow:0 5px 0 var(--shc);overflow:hidden}
-.stage-art{height:200px;display:grid;place-items:center;padding:10px;background:radial-gradient(circle at 50% 66%,var(--glow,#E6EAFF) 0 40%,#fff 74%)}
-.stage-art img{height:100%;width:auto;object-fit:contain}
+.stage-art{height:250px;padding:14px;background:radial-gradient(75% 75% at 50% 45%,#7D84AC 0,#474D70 34%,#1F2234 70%,#0E0F16 100%)}
+.stage-art img{display:block;width:100%;height:100%;object-fit:contain}
 .reel{position:relative;height:128px;border-top:2.5px solid var(--ink);background:var(--mist);overflow:hidden}
 /* 3D-кейс */
 .c3d{display:none;position:relative;height:280px;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;
@@ -1717,7 +1717,7 @@ function showReels(n) {
   multi.innerHTML = n > 1 ? Array.from({ length: n }, () => '<div class="reel"><div class="pin"></div><div class="tape"></div></div>').join('') : '';
 }
 // ----- 3D-кейсы -----
-const CASE_3D_ON = true; // 3D у всех кейсов; вид — shared/case3d-styles.js
+const CASE_3D_ON = false; // выключено: вместо 3D — картинка кейса; true вернёт 3D (вид — shared/case3d-styles.js)
 let c3d = null, c3dLoad = null;
 function loadCase3D() {
   if (!c3dLoad) {
@@ -3528,7 +3528,8 @@ function onFeed(list) {
 }
 
 // ===================== Статистика и достижения =====================
-const ACH = new Map(ACHIEVEMENTS.map(a => [a.id, a]));
+// выключаются одним флагом LIMITS.ACHIEVEMENTS_OFF в shared/catalog.js (тогда список пуст: ни титулов, ни рамок)
+const ACH = new Map((LIMITS.ACHIEVEMENTS_OFF ? [] : ACHIEVEMENTS).map(a => [a.id, a]));
 const titleOf = id => (ACH.has(id) && ACH.get(id).title) || '';
 const frameCls = id => (ACH.has(id) && ACH.get(id).frame ? ` fr fr-${ACH.get(id).frame}` : '');
 const achQueue = [];
@@ -3545,7 +3546,7 @@ function statsHTML(st, mine) {
   const inner = `<span class="t"><b>Достижения</b>${done.length ? `<span class="em">${done.map(a => a.emoji).join(' ')}</span>` : `<small>${mine ? 'Откройте кейс, чтобы получить первое' : 'Пока нет'}</small>`}</span><span class="n">${done.length}/${ACHIEVEMENTS.length}</span>`;
   return `<div class="stats"><div><b>${esc(short(st.open))}</b><span>${plural(st.open, 'кейс открыт', 'кейса открыто', 'кейсов открыто')}</span></div><div><b>${esc(short(st.wins))}</b><span>${plural(st.wins, 'победа', 'победы', 'побед')} из ${esc(short(st.games))}</span></div><div><b>${esc(short(st.up))}</b><span>${plural(st.up, 'удачный апгрейд', 'удачных апгрейда', 'удачных апгрейдов')}</span></div></div>` +
     (st.best ? `<div class="bestd r-${rar(st.best.rarity)}"><img src="${esc(icon(st.best.icon))}" alt=""><span class="t"><small>Лучший дроп</small><b>${esc(st.best.name)}</b>${itemMoney(st.best)}</span></div>` : '') +
-    (mine ? `<button class="achb" data-act="ach">${inner}</button>` : `<div class="achb">${inner}</div>`);
+    (!ACH.size ? '' : mine ? `<button class="achb" data-act="ach">${inner}</button>` : `<div class="achb">${inner}</div>`);
 }
 const rewardHTML = a => `<span class="rw">${a.title ? `Титул <span class="ttl">${esc(a.title)}</span>` : `Рамка <i class="fr fr-${a.frame}"></i>`}</span>`;
 function achRow(a) {
@@ -4542,7 +4543,7 @@ async function boot() {
   setInterval(() => { if (!document.hidden) api('heartbeat', { feed: FD.last }).catch(() => { }); }, 15000);
   listen();
   loadBank();
-  setTimeout(loadCase3D, 1500);
+  if (CASE_3D_ON) setTimeout(loadCase3D, 1500);
   setTimeout(loadMusic, 2500);
   // своя комната или незаконченная игра — вернуть за стол
   setTimeout(() => { if (!BT.loaded) loadBattles(); }, 2500);
