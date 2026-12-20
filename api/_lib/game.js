@@ -902,7 +902,7 @@ const actions = {
     if (!ctx.prepareShare) throw new GameError('share_failed', 'Не получилось подготовить карточку', 503);
     // у NFT своя карточка — с ценой в PON (tools/cards/build.py)
     const nftCard = it.isNft && ITEM_BY_NAME.get(it.name).item.price >= LIMITS.FUSE_MIN_PRICE;
-    const card = `${APP_URL}/images/cards/${itemCode(it.name)}${nftCard ? 'n' : ''}.jpg?v=2`; // v — чтобы Telegram не показывал старую картинку из памяти
+    const card = `${APP_URL}/images/cards/${itemCode(it.name)}${nftCard ? 'n' : ''}.jpg?v=3`; // v — чтобы Telegram не показывал старую картинку из памяти
     const price = it.currency === 'ton' ? `${fmtStars(it.price)} PON` : `${fmtStars(it.price)} ⭐`;
     try {
       const id = await ctx.prepareShare(ctx.userId, {
