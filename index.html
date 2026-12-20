@@ -1863,8 +1863,8 @@ async function doOpen() {
   paintOpenBtn();
   showWin(items);
 }
-// кнопки под выигрышем: продажа — главная, «В рюкзак» и «Поделиться» — маленькие под ней
-const winBtns = (sellLabel, uid) => `<button class="btn pink wide big" data-act="winSell">${sellLabel}</button><button class="btn sm" data-act="winKeep">В рюкзак</button>${shareBtn(uid, true)}`;
+// кнопки под выигрышем: «Продолжить» — главная (предметы уже в рюкзаке), под ней маленькие «Продать» и «Поделиться»
+const winBtns = (sellLabel, uid) => `<button class="btn pink wide big" data-act="winKeep">Продолжить</button><button class="btn sm" data-act="winSell">${sellLabel}</button>${shareBtn(uid, true)}`;
 function showWin(items) {
   if (!items.length) return;
   lastWin = items.map(i => i.uid);
