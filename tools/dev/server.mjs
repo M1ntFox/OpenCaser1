@@ -28,6 +28,9 @@ const { handleAction, GameError } = require(path.join(ROOT, 'api/_lib/game.js'))
 const { validateInitData } = require(path.join(ROOT, 'api/_lib/telegram.js'));
 const { USER_COLUMNS } = require(path.join(ROOT, 'api/_lib/store.js'));
 
+// проверить бонусы новичка быстро: DEV_UNLOCK=30 (секунд вместо 10 минут), новый игрок — ?uid=77&start=ref_2
+if (process.env.DEV_UNLOCK) require(path.join(ROOT, 'shared/catalog.js')).LIMITS.UNLOCK_SEC = Number(process.env.DEV_UNLOCK);
+
 const BOT = '123456:LOCAL_DEV_ONLY';
 const J = v => JSON.stringify(v, (k, x) => (typeof x === 'bigint' ? Number(x) : x));
 
@@ -84,18 +87,18 @@ const store = {
 };
 
 // ---------- заглушки Telegram и Supabase для браузера ----------
-function signInitData(user) {
-  const fields = { auth_date: String(Math.floor(Date.now() / 1000)), query_id: 'DEV', user: J(user) };
+function signInitData(user, start) {
+  const fields = { auth_date: String(Math.floor(Date.now() / 1000)), query_id: 'DEV', user: J(user), ...(start ? { start_param: start } : {}) };
   const dcs = Object.keys(fields).sort().map(k => `${k}=${fields[k]}`).join('\n');
   const secret = crypto.createHmac('sha256', 'WebAppData').update(BOT).digest();
   const hash = crypto.createHmac('sha256', secret).update(dcs).digest('hex');
   return new URLSearchParams({ ...fields, hash }).toString();
 }
-function stubs(uid) {
+function stubs(uid, start) {
   const name = (PLAYERS.find(p => p[0] === uid) || [uid, 'Игрок ' + uid])[1];
   const user = { id: Number(uid), first_name: name };
   return `<script>
-window.Telegram = { WebApp: { initData: ${J(signInitData(user))}, initDataUnsafe: { user: ${J(user)} }, expand(){}, ready(){}, HapticFeedback: null,
+window.Telegram = { WebApp: { initData: ${J(signInitData(user, start))}, initDataUnsafe: { user: ${J(user)} }, expand(){}, ready(){}, HapticFeedback: null,
   isVersionAtLeast(){ return true }, shareMessage(id, cb){ console.log('[dev] окно выбора чата, карточка', id); setTimeout(() => cb && cb(true), 300); },
   openTelegramLink(u){ console.log('[dev] ссылка Telegram:', u); } } };
 (function(){
@@ -138,8 +141,9 @@ async function anonQuery(d) {
   if (d.write) return { data: null, error: { message: 'запись из браузера запрещена' } };
   const columns = d.columns === '*' ? '*' : d.columns.split(',').map(s => s.trim()).filter(c => ident.test(c)).join(', ');
   const where = []; const params = [];
-  for (const [op, c, v] of d.filters) {
-    if (!ident.test(c)) continue;
+  for (let [op, c, v] of d.filters) {
+    if (!ident.test(c) && !/^[a-z_]+->>[a-z]+$/.test(c)) continue;
+    c = c.replace(/->>([a-z]+)$/, "->>'$1'");
     params.push(v);
     if (op === 'in') where.push(`${c} = any($${params.length})`);
     else where.push(`${c} ${op === 'eq' ? '=' : op === 'neq' ? '<>' : '>'} $${params.length}`);
@@ -201,7 +205,7 @@ const server = http.createServer(async (req, res) => {
       const uid = /^\d{1,12}$/.test(url.searchParams.get('uid') || '') ? url.searchParams.get('uid') : '1';
       data = Buffer.from(data.toString('utf8')
         .replace('<script src="https://telegram.org/js/telegram-web-app.js"></script>', '')
-        .replace('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>', stubs(uid))
+        .replace('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>', stubs(uid, (url.searchParams.get('start') || '').replace(/\W/g, '')))
         .replace('</body>', panel(uid) + '</body>'));
       res.setHeader('Cache-Control', 'no-store');
     }

@@ -270,9 +270,67 @@ function readStats(raw) {
     open: toInt(s.open), leg: toInt(s.leg), up: toInt(s.up), risk: toInt(s.risk), nft: toInt(s.nft),
     best: b ? dropOf({ ...b.item, caseKey: b.caseKey }) : null,
     col,
-    ach: stringArray(s.ach).filter(id => ACH_BY_ID.has(id))
+    ach: stringArray(s.ach).filter(id => ACH_BY_ID.has(id)),
+    // новичок: сколько миллисекунд отыграл (null — бонусы открыты, в т.ч. у всех старых игроков),
+    // когда был последний «пульс», сколько звёзд ждёт от друга и кто пригласил (ещё не получил награду)
+    play: s.play === undefined || s.play === null ? null : toInt(s.play),
+    beat: toInt(s.beat), wel: toInt(s.wel),
+    ref: typeof s.ref === 'string' && /^\d{1,20}$/.test(s.ref) ? s.ref : null
   };
 }
+
+// ----- Бонусы после 10 минут игры -----
+// Время копится «пульсом» (раз в 15 секунд, только пока игра на экране); перерыв длиннее MAX_BEAT не считается.
+const MAX_BEAT = 40000;
+const sinceBeat = (st, now) => (st.stats.beat && now > st.stats.beat && now - st.stats.beat <= MAX_BEAT ? now - st.stats.beat : 0);
+function unlockLeft(st, now) {
+  if (!st.statsReady || st.stats.play === null) return 0;
+  return Math.max(0, LIMITS.UNLOCK_SEC * 1000 - st.stats.play - sinceBeat(st, now));
+}
+function requireUnlocked(st, now) {
+  const left = unlockLeft(st, now);
+  if (left > 0) throw new GameError('locked', `Бонусы откроются через ${Math.ceil(left / 60000)} мин игры`, 403, { unlockMs: left });
+}
+async function tickPlay(ctx) {
+  try {
+    const res = await mutate(ctx, (st, now) => {
+      if (!st.statsReady || st.stats.play === null) return { open: true };
+      st.stats.play += sinceBeat(st, now);
+      st.stats.beat = now;
+      if (st.stats.play < LIMITS.UNLOCK_SEC * 1000) return {};
+      const welcome = st.stats.wel;
+      st.balance += welcome;
+      st.stats.play = null; st.stats.beat = 0; st.stats.wel = 0;
+      return { unlocked: true, welcome };
+    });
+    if (res.unlocked) return { unlocked: true, welcome: res.welcome, state: res.state };
+    return { unlockMs: res.state.unlockMs };
+  } catch (e) {
+    return {};   // не сохранилось — досчитается в следующий раз
+  }
+}
+// Награда пригласившему: друг поиграл по-настоящему. Повторно база не заплатит (одна запись на друга).
+async function payReferrer(ctx, referrer) {
+  try {
+    const me = await ctx.store.getUser(ctx.userId);
+    const refRow = await ctx.store.getUser(referrer);
+    const name = cleanName(me && me.username) || 'Друг';
+    const reward = refRow ? toInt(await creditReferral(ctx, refRow, name)) : 0;
+    await mutate(ctx, (st) => { st.stats.ref = null; return {}; });
+    if (reward && ctx.notify) {
+      await ctx.notify(referrer, `👥 <b>${htmlEsc(name)} дошёл до ${LIMITS.REFERRAL_LEVEL}-го уровня!</b>\n\nВам за друга: +${fmtStars(reward)} ⭐`);
+    }
+  } catch (e) {
+    console.error('referral reward failed:', e.message);   // отметка осталась — попробуем при следующем действии
+  }
+}
+const creditReferral = (ctx, refRow, name) => ctx.store.rpc('credit_referral', {
+  p_referrer: String(refRow.user_id),
+  p_referee: ctx.userId,
+  p_referee_name: name,
+  p_base: Math.min(LIMITS.REFERRAL_MAX_REWARD, LIMITS.REFERRAL_BASE_REWARD + toInt(refRow.referrals_count) * LIMITS.REFERRAL_STEP_REWARD),
+  p_step: 0
+});
 // что показываем в статистике, топе и ленте
 function dropOf(it) {
   return { name: it.name, icon: it.icon, rarity: it.rarity, price: it.price, ...(it.currency === 'ton' ? { currency: 'ton' } : {}) };
@@ -490,6 +548,8 @@ function publicState(st, userId, now) {
     xpToday: xpToday(st, now),
     xpCap: XP.DAILY_CAP,
     stats: publicStats(st),
+    unlockMs: unlockLeft(st, now),
+    welcomeWait: st.stats.wel,
     serverTime: now
   };
 }
@@ -514,6 +574,7 @@ async function mutate(ctx, fn) {
     const saved = await ctx.store.updateUser(ctx.userId, rev, patch);
     if (saved) {
       if (newAch.length) ctx.newAch = [...(ctx.newAch || []), ...newAch];  // уйдут с ответом, см. handleAction
+      if (st.stats.ref && st.stats.play === null && levelInfo(st.xp).level >= LIMITS.REFERRAL_LEVEL) ctx.payRef = st.stats.ref;
       return { ...result, state: publicState(readState(saved), ctx.userId, now) };
     }
   }
@@ -578,6 +639,7 @@ const actions = {
     const { store, userId } = ctx;
     let row = await store.getUser(userId);
     let welcomeBonus = 0;
+    let setup = null;   // что записать только что созданному игроку
 
     if (!row) {
       const tgName = cleanName([ctx.tgUser && ctx.tgUser.first_name, ctx.tgUser && ctx.tgUser.last_name].filter(Boolean).join(' '));
@@ -588,7 +650,7 @@ const actions = {
       const inserted = await store.insertUser({
         user_id: userId,
         username: tgName || 'Игрок',
-        balance: 1000 + welcome,
+        balance: 1000,
         ton_balance: 0,
         autumn_leaves: 0,
         inventory: [],
@@ -605,20 +667,13 @@ const actions = {
 
       if (inserted) {
         row = inserted;
-        if (refRow) {
+        if (hasOwn(row, 'stats')) {
+          // бонусы откроются после 10 минут игры, пригласивший получит награду, когда друг дойдёт до 2-го уровня
+          setup = (st) => { st.stats.play = 0; st.stats.beat = 0; st.stats.wel = welcome; st.stats.ref = refRow ? referrer : null; return {}; };
+        } else if (refRow) {
           welcomeBonus = welcome;
-          try {
-            await store.rpc('credit_referral', {
-              p_referrer: referrer,
-              p_referee: userId,
-              p_referee_name: tgName || 'Друг',
-              p_base: Math.min(LIMITS.REFERRAL_MAX_REWARD,
-                LIMITS.REFERRAL_BASE_REWARD + toInt(refRow.referrals_count) * LIMITS.REFERRAL_STEP_REWARD),
-              p_step: 0
-            });
-          } catch (e) {
-            console.error('credit_referral failed:', e.message);
-          }
+          setup = (st) => { st.balance += welcome; return {}; };
+          await creditReferral(ctx, refRow, tgName || 'Друг').catch(e => console.error('credit_referral failed:', e.message));
         }
       } else {
         row = await store.getUser(userId);
@@ -627,9 +682,9 @@ const actions = {
     }
 
     const st = readState(row);
-    if (needsPersist(row, st) || hasPending(st) || (st.statsReady && !row.stats)) {
+    if (setup || needsPersist(row, st) || hasPending(st) || (st.statsReady && !row.stats)) {
       // Однократная «чистка»: uid у предметов, цены из каталога, валидные обои
-      const res = await mutate(ctx, () => ({}));
+      const res = await mutate(ctx, setup || (() => ({})));
       return { state: res.state, welcomeBonus, levelUp: res.levelUp, gifts: await takeGifts(ctx) };
     }
     return { state: publicState(st, userId, ctx.now()), welcomeBonus, gifts: await takeGifts(ctx) };
@@ -637,12 +692,13 @@ const actions = {
 
   async heartbeat(ctx, params) {
     // пока игрок в игре, сюда же приходят подарки от других игроков и живая лента
-    const [, gifts, feed] = await Promise.all([
+    const [, gifts, feed, play] = await Promise.all([
       ctx.store.touchUser(ctx.userId, { last_seen: new Date(ctx.now()).toISOString() }),
       takeGifts(ctx),
-      readFeed(ctx, params.feed)
+      readFeed(ctx, params.feed),
+      params.play ? tickPlay(ctx) : {}   // новичок: копим 10 минут до бонусов
     ]);
-    return { ...(feed.length ? { feed } : {}), ...(gifts.length ? { gifts, state: await freshState(ctx) } : {}) };
+    return { ...play, ...(feed.length ? { feed } : {}), ...(gifts.length ? { gifts, state: await freshState(ctx) } : {}) };
   },
 
   async open_case(ctx, params) {
@@ -857,7 +913,7 @@ const actions = {
         photo_width: 800,
         photo_height: 800,
         caption: `🎁 <b>${htmlEsc(it.name)}</b>${it.isNft ? ` ${it.nftId}` : ''} — ${price}\n\n` +
-          `Моя добыча в Case Battle! Заходи по кнопке — получишь +${fmtStars(LIMITS.REFERRAL_WELCOME_STARS)} ⭐ на старт.`,
+          `Моя добыча в Case Battle! Заходи по кнопке — получишь +${fmtStars(LIMITS.REFERRAL_WELCOME_STARS)} ⭐ в подарок.`,
         parse_mode: 'HTML',
         reply_markup: { inline_keyboard: [[{ text: '🎮 Открыть кейсы', url: `https://t.me/${BOT}?startapp=ref_${ctx.userId}` }]] }
       });
@@ -870,6 +926,7 @@ const actions = {
 
   async claim_daily(ctx) {
     return mutate(ctx, (st, now) => {
+      requireUnlocked(st, now);
       const status = getDailyStatus(st, now);
       if (!status.canClaim) {
         throw new GameError('cooldown', 'Ежедневная награда ещё не готова', 429, { remainingMs: status.remainingMs });
@@ -903,6 +960,7 @@ const actions = {
 
     const row = await store.getUser(userId);
     if (!row) throw new GameError('no_user', 'Профиль не найден', 404);
+    requireUnlocked(readState(row), ctx.now());
     if (readState(row).redeemedLegacy.includes(code)) {
       throw new GameError('promo_used', 'Промокод уже был использован');
     }
@@ -1285,6 +1343,7 @@ const actions = {
     const counts = await battleCounts(ctx, day);   // счётчики битв — из таблиц битв, вне mutate
     let reward = 0;
     const res = await mutate(ctx, (st, at) => {
+      requireUnlocked(st, at);
       if (questDay(at) !== day) throw new GameError('quest_day', 'Начался новый день — задания обновились', 409);
       if (st.quests.day !== day) st.quests = { day, c: {}, done: [], bonus: false };
       const list = questsFor(ctx.userId, day);
@@ -2018,7 +2077,9 @@ async function handleAction(action, params, ctx) {
   }
   const safeParams = params && typeof params === 'object' && !Array.isArray(params) ? params : {};
   ctx.newAch = null;
+  ctx.payRef = null;
   const out = await actions[action](ctx, safeParams);
+  if (ctx.payRef) await payReferrer(ctx, ctx.payRef);
   return ctx.newAch ? { ...out, newAch: ctx.newAch } : out;
 }
 

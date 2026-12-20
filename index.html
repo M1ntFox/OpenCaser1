@@ -994,7 +994,7 @@ button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
   <section class="scr on" id="scr-cases">
     <div class="perks">
       <button class="perk" data-act="daily" id="perkDaily"><span class="flag"></span><img src="./images/logos/daily.png" alt=""><b>Подарок</b><span id="perkDailyT">…</span></button>
-      <button class="perk" data-act="promo"><img src="./images/logos/promo.png" alt=""><b>Промокод</b><span>Ввести</span></button>
+      <button class="perk" data-act="promo"><img src="./images/logos/promo.png" alt=""><b>Промокод</b><span id="perkPromoT">Ввести</span></button>
       <button class="perk" data-act="friends"><img src="./images/logos/friends.png" alt=""><b>Друзья</b><span id="perkFriendsT">Бонус</span></button>
       <button class="perk" data-act="tab" data-tab="battle"><img src="./images/logos/battle.svg" alt=""><b>Битвы</b><span>С игроками</span></button>
     </div>
@@ -1270,7 +1270,8 @@ button.rx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--shc)}
   <p class="note">Свежие коды публикуем в канале <a href="#" data-act="channel" style="color:var(--blue);font-weight:800">@BattleCaser</a>.</p>
   <input class="field" id="promoIn" maxlength="32" placeholder="Например, WINTER2026" autocomplete="off" autocapitalize="characters" spellcheck="false">
   <p id="promoRes" style="min-height:22px;margin:10px 2px 0;font-weight:700"></p>
-  <button class="cta" data-act="redeem" style="margin-top:8px">Активировать</button>
+  <p class="note" id="promoLock" style="margin:0 2px 10px" hidden></p>
+  <button class="cta" data-act="redeem" id="btnRedeem" style="margin-top:8px">Активировать</button>
 </div>
 
 <!-- Друзья -->
@@ -1484,11 +1485,45 @@ async function api(action, params = {}) {
   // выпавшее грузим заранее, чтобы к концу прокрутки подарок уже двигался
   [data.item, ...(Array.isArray(data.items) ? data.items : [])].forEach(it => { if (it && it.icon) new Image().src = icon(it.icon); });
   if (data.levelUp) onLevelUp(data.levelUp);
+  if (!data.state && data.unlockMs !== undefined) setUnlock(data.unlockMs);
+  if (data.unlocked) onUnlocked(data.welcome);
   if (Array.isArray(data.newAch)) achQueue.push(...data.newAch);
   if (Array.isArray(data.feed)) onFeed(data.feed);
   if (Array.isArray(data.gifts) && data.gifts.length) setTimeout(() => showGifts(data.gifts), $('#boot') ? 2500 : 0);
   if (QUEST_ACTS.has(action)) { Q.at = 0; clearTimeout(Q.t); Q.t = setTimeout(() => { if (tab === 'cases' || stack.includes('sQuests')) loadQuests(); }, 600); }
   return data;
+}
+
+// ----- Новичок: бонусы открываются после 10 минут игры -----
+// Время считает сервер по «пульсу»; здесь только отсчёт между ответами.
+function setUnlock(ms) { S.unlockMs = Math.max(0, Number(ms) || 0); S.unlockAt = Date.now(); }
+const locked = () => S.unlockMs > 0;
+const unlockLeft = () => Math.max(0, S.unlockMs - (Date.now() - S.unlockAt));
+const unlockT = () => { const ms = unlockLeft(); return ms > 0 ? hms(ms).slice(3) : 'секунду…'; };
+const unlockMin = Math.round(LIMITS.UNLOCK_SEC / 60);
+let lastBeat = 0;
+function beat() {
+  lastBeat = Date.now();
+  return api('heartbeat', { feed: FD.last, ...(locked() ? { play: 1 } : {}) }).catch(() => { });
+}
+function onUnlocked(welcome) {
+  sfx.gift(); haptic('success');
+  toast('Бонусы открыты: подарок дня, промокоды и задания!');
+  if (welcome) toast(`Подарок от друга: +${fmt(welcome)} звёзд`);
+  paintPerks(); paintQCard(); paintLocks();
+  if (stack.includes('sDaily')) renderDaily();
+}
+// открытые окна с замочком: отсчёт идёт прямо на кнопке
+function paintLocks() {
+  const b = $('#btnRedeem'), l = locked();
+  b.disabled = l;
+  b.textContent = l ? `Откроется через ${unlockT()}` : 'Активировать';
+  $('#promoLock').hidden = !l;
+  if (stack.includes('sQuests')) {
+    const n = $('#qLock');
+    if (n && l) n.textContent = `🔒 Награды можно забрать через ${unlockT()} игры`;
+    else if (n || l) renderQuests();
+  }
 }
 
 function applyState(s) {
@@ -1512,6 +1547,8 @@ function applyState(s) {
   S.xpToday = Number(s.xpToday) || 0;
   S.xpCap = Number(s.xpCap) || 0;
   S.stats = s.stats || null;
+  setUnlock(s.unlockMs);
+  S.welcomeWait = Number(s.welcomeWait) || 0;
   if (s.serverTime) offset = Number(s.serverTime) - Date.now();
   collect(S.inventory);
   paintTop();
@@ -1666,9 +1703,10 @@ function dailyStatus() {
   return { can: true, idx: 0, reset: true };
 }
 function paintPerks() {
-  const st = dailyStatus();
-  $('#perkDaily').classList.toggle('ready', st.can);
-  $('#perkDailyT').textContent = st.can ? 'Забрать!' : hms(st.left);
+  const st = dailyStatus(), l = locked();
+  $('#perkDaily').classList.toggle('ready', st.can && !l);
+  $('#perkDailyT').textContent = l ? '🔒 ' + unlockT() : st.can ? 'Забрать!' : hms(st.left);
+  $('#perkPromoT').textContent = l ? '🔒 ' + unlockT() : 'Ввести';
   $('#perkFriendsT').textContent = '+' + (LIMITS.REFERRAL_BASE_REWARD >= 1000 ? fmt(LIMITS.REFERRAL_BASE_REWARD / 1000) + ' тыс' : fmt(LIMITS.REFERRAL_BASE_REWARD));
 }
 
@@ -2418,6 +2456,12 @@ function renderDaily() {
     else val = 'Подарок';
     return `<div class="ticket ${cls}"><small>День ${i + 1}</small><b>${val}</b></div>`;
   }).join('');
+  if (locked()) {
+    $('#btnClaim').disabled = true;
+    $('#btnClaim').textContent = `Откроется через ${unlockT()}`;
+    $('#dailyWait').textContent = `Сначала поиграйте ${unlockMin} минут — потом подарок можно забирать каждый день`;
+    return;
+  }
   $('#btnClaim').disabled = !st.can;
   $('#btnClaim').textContent = st.can ? `Забрать подарок дня ${st.idx + 1}` : 'Уже забрали';
   $('#dailyWait').innerHTML = st.can ? (st.reset && S.lastDailyClaim ? 'Серия прервалась, начинаем с первого дня' : '') : `Следующий подарок через<b>${hms(st.left)}</b>`;
@@ -2440,6 +2484,7 @@ async function claimDaily() {
 async function redeem() {
   const code = $('#promoIn').value.trim().toUpperCase();
   const res = $('#promoRes');
+  if (locked()) return;
   if (!code) { res.style.color = 'var(--bad)'; res.textContent = 'Введите промокод'; return; }
   try {
     const d = await api('redeem_promo', { code });
@@ -2461,15 +2506,17 @@ async function redeem() {
 const refLink = () => `https://t.me/${BOT}?startapp=ref_${userId}`;
 async function openFriends() {
   $('#refReward').innerHTML = `<span class="money">${STAR}+${fmt(LIMITS.REFERRAL_BASE_REWARD)}</span>`;
-  $('#refRewardT').textContent = `за первого друга и на ${short(LIMITS.REFERRAL_STEP_REWARD)} больше за каждого следующего${LIMITS.REFERRAL_MAX_REWARD ? ` (до ${short(LIMITS.REFERRAL_MAX_REWARD)})` : ''}. Другу — ${short(LIMITS.REFERRAL_WELCOME_STARS)} звёзд на старт.`;
+  $('#refRewardT').textContent = `за первого друга и на ${short(LIMITS.REFERRAL_STEP_REWARD)} больше за каждого следующего${LIMITS.REFERRAL_MAX_REWARD ? ` (до ${short(LIMITS.REFERRAL_MAX_REWARD)})` : ''}. Придёт, когда друг дойдёт до ${LIMITS.REFERRAL_LEVEL}-го уровня. Другу — ${short(LIMITS.REFERRAL_WELCOME_STARS)} звёзд через ${unlockMin} минут игры`;
   $('#refLink').value = refLink();
-  $('#refStats').innerHTML = `<div><b>${S.refCount}</b><span>пришло</span></div><div><b>${esc(short(S.refEarn))}</b><span>заработано</span></div><div><b>${esc(short(refNext(S.refCount)))}</b><span>за следующего</span></div>`;
+  $('#refStats').innerHTML = `<div><b>${S.refCount}</b><span>друзей</span></div><div><b>${esc(short(S.refEarn))}</b><span>заработано</span></div><div><b>${esc(short(refNext(S.refCount)))}</b><span>за следующего</span></div>`;
   $('#refList').innerHTML = '';
   openLayer('sFriends');
-  const { data } = await sb.from('referrals').select('referee_name, reward_stars, created_at').eq('referrer_id', userId).order('created_at', { ascending: false }).limit(50);
-  if (data && data.length) {
-    $('#refList').innerHTML = data.map(r => `<div class="lrow"><span class="nm">${esc(r.referee_name || 'Друг')}<small>${esc(r.created_at ? new Date(r.created_at).toLocaleDateString('ru-RU') : '')}</small></span>${money(r.reward_stars || 0, false, true)}</div>`).join('');
-  }
+  const [paid, wait] = await Promise.all([
+    sb.from('referrals').select('referee_name, reward_stars, created_at').eq('referrer_id', userId).order('created_at', { ascending: false }).limit(50),
+    sb.from('users').select('username, xp').eq('stats->>ref', userId).limit(50)   // пришли, но ещё не доросли до награды
+  ]);
+  $('#refList').innerHTML = (wait.data || []).map(r => `<div class="lrow"><span class="nm">${esc(r.username || 'Друг')}<small>Сейчас ${levelInfo(Number(r.xp) || 0).level}-й уровень</small></span><span class="vl" style="color:var(--muted)">⏳ ждём ${LIMITS.REFERRAL_LEVEL}-й</span></div>`).join('') +
+    (paid.data || []).map(r => `<div class="lrow"><span class="nm">${esc(r.referee_name || 'Друг')}<small>${esc(r.created_at ? new Date(r.created_at).toLocaleDateString('ru-RU') : '')}</small></span>${money(r.reward_stars || 0, false, true)}</div>`).join('');
 }
 async function copyRef() {
   const link = refLink();
@@ -2477,7 +2524,7 @@ async function copyRef() {
   catch (_) { const el = $('#refLink'); el.select(); try { document.execCommand('copy'); toast('Ссылка скопирована'); } catch (__) { toast('Скопируйте ссылку вручную', 'info'); } }
 }
 function shareRef() {
-  const text = 'Залетай в Case Battle! Открываем кейсы с мемными игрушками, по моей ссылке дадут бонус на старт.';
+  const text = 'Залетай в Case Battle! Открываем кейсы с мемными игрушками, по моей ссылке дадут бонус.';
   openTg(`https://t.me/share/url?url=${encodeURIComponent(refLink())}&text=${encodeURIComponent(text)}`);
 }
 
@@ -2960,7 +3007,7 @@ function listen() {
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'referrals', filter: `referrer_id=eq.${userId}` }, async payload => {
       const r = payload.new || {};
       await refreshState();
-      toast(`${r.referee_name || 'Друг'} пришёл по вашей ссылке: +${fmt(r.reward_stars || 0)} звёзд`);
+      toast(`${r.referee_name || 'Друг'} дошёл до ${LIMITS.REFERRAL_LEVEL}-го уровня: +${fmt(r.reward_stars || 0)} звёзд`);
     }).subscribe();
 }
 
@@ -3424,10 +3471,10 @@ function paintQCard() {
   if (card.hidden) return;
   const L = levelInfo(S.xp), q = Q.data;
   const done = q ? q.list.filter(x => x.claimed).length : 0;
-  const ready = questReady(q);
+  const ready = questReady(q) && !locked();
   card.classList.toggle('ready', ready);
   card.innerHTML = `<span class="flag"></span><span class="qic">🎯</span>
-    <span class="qtx"><b>Задания дня</b><small>${!q ? 'Награды за простые дела' : ready ? 'Есть награда — заберите!' : q.bonusClaimed ? 'Всё выполнено — новые завтра' : `Выполнено ${done} из 3`}</small></span>
+    <span class="qtx"><b>Задания дня</b><small>${!q ? 'Награды за простые дела' : locked() ? `После ${unlockMin} минут игры` : ready ? 'Есть награда — заберите!' : q.bonusClaimed ? 'Всё выполнено — новые завтра' : `Выполнено ${done} из 3`}</small></span>
     <span class="qdots">${[0, 1, 2].map(i => `<i${q && q.list[i] && q.list[i].claimed ? ' class="on"' : ''}></i>`).join('')}</span>
     <span class="qlv"><span class="lvp">Ур. ${L.level}</span><span class="meter dark"><i style="width:${L.need ? Math.round(L.into / L.need * 100) : 100}%"></i></span></span>`;
 }
@@ -3461,18 +3508,18 @@ function renderQuests() {
       <small>${L.need ? `${fmt(L.into)} / ${fmt(L.need)} опыта · за ${L.level + 1}-й ${money((L.level + 1) * XP.LEVEL_REWARD, false, true)}` : 'Максимальный уровень!'}</small></div></div>
     ${S.xpCap ? `<div class="xpday${S.xpToday >= S.xpCap ? ' full' : ''}"><span>Опыт за сегодня</span><b>${fmt(S.xpToday)} / ${fmt(S.xpCap)}</b></div>` : ''}
     <p class="note">Опыт дают платные кейсы, апгрейды, битвы, задания и ежедневный подарок${S.xpCap ? ` — не больше ${fmt(S.xpCap)} в день` : ''}. За каждый новый уровень — звёзды, а сам уровень видят все в вашем профиле.</p>
-    <div class="qhead"><h3 style="margin:0">Задания дня</h3><span id="qReset"></span></div>` +
+    <div class="qhead"><h3 style="margin:0">Задания дня</h3><span id="qReset"></span></div>${locked() ? '<p class="note" id="qLock" style="margin:8px 0 0">🔒 Награды можно забрать через ' + unlockT() + ' игры</p>' : ''}` +
     (!q ? '<div class="empty dark" style="margin-top:10px">Загружаем задания…</div>'
       : `<div class="qlist">${q.list.map(x => qRow(x, q)).join('')}
       <div class="qrow bonus${q.bonusClaimed ? ' got' : ''}"><span class="qi">🎁</span><span class="qt"><b>Все три задания</b><small>Бонус за полный день</small></span>${q.bonusClaimed ? '<span class="qok">✓</span>'
-        : `<button class="btn sm${allDone ? ' pink' : ''}" data-act="qClaim" data-bonus="1"${allDone && !Q.busy ? '' : ' disabled'}>${money(q.bonusReward, false, true)}</button>`}</div></div>`);
+        : `<button class="btn sm${allDone ? ' pink' : ''}" data-act="qClaim" data-bonus="1"${allDone && !Q.busy && !locked() ? '' : ' disabled'}>${money(q.bonusReward, false, true)}</button>`}</div></div>`);
   paintQReset();
 }
 function qRow(x, q) {
   const can = !x.claimed && x.progress >= x.target;
   return `<div class="qrow${x.claimed ? ' got' : ''}"><span class="qi">${QICON[x.id] || '⭐'}</span>
     <span class="qt"><b>${esc(x.title)}</b><span class="meter dark"><i style="width:${Math.round(x.progress / x.target * 100)}%"></i></span><small>${x.progress} / ${x.target}</small></span>
-    ${x.claimed ? '<span class="qok">✓</span>' : `<button class="btn sm${can ? ' pink' : ''}" data-act="qClaim" data-id="${esc(x.id)}"${can && !Q.busy ? '' : ' disabled'}>${money(q.reward, false, true)}</button>`}</div>`;
+    ${x.claimed ? '<span class="qok">✓</span>' : `<button class="btn sm${can ? ' pink' : ''}" data-act="qClaim" data-id="${esc(x.id)}"${can && !Q.busy && !locked() ? '' : ' disabled'}>${money(q.reward, false, true)}</button>`}</div>`;
 }
 function paintQReset() {
   const el = $('#qReset');
@@ -3617,7 +3664,7 @@ async function shareDrop(el) {
       el.disabled = false;
     }
   }
-  const text = `Смотри, что у меня в Case Battle: ${it.name} — ${fmt(it.price)} ${it.currency === 'ton' ? 'PON' : 'звёзд'}! По моей ссылке дадут бонус на старт.`;
+  const text = `Смотри, что у меня в Case Battle: ${it.name} — ${fmt(it.price)} ${it.currency === 'ton' ? 'PON' : 'звёзд'}! По моей ссылке дадут бонус.`;
   openTg(`https://t.me/share/url?url=${encodeURIComponent(refLink())}&text=${encodeURIComponent(text)}`);
 }
 
@@ -4378,7 +4425,7 @@ const A = {
   mkTrimReset: () => resetTrim(),
   daily: () => { renderDaily(); openLayer('sDaily'); },
   claim: () => claimDaily(),
-  promo: () => { $('#promoRes').textContent = ''; openLayer('sPromo'); },
+  promo: () => { $('#promoRes').textContent = ''; $('#promoLock').textContent = `🔒 Промокоды откроются после ${unlockMin} минут игры`; paintLocks(); openLayer('sPromo'); },
   redeem: () => redeem(),
   friends: () => openFriends(),
   copyRef: () => copyRef(),
@@ -4485,7 +4532,14 @@ setInterval(() => {
   if (tab === 'cases') paintPerks();
   tickDay();
   if (stack.includes('sDaily')) renderDaily();
+  if (locked()) {
+    if (stack.includes('sPromo') || stack.includes('sQuests')) paintLocks();
+    // отсчёт дошёл до нуля — сразу спрашиваем сервер, а не ждём очередного «пульса»
+    if (!document.hidden && !$('#boot') && unlockLeft() <= 0 && Date.now() - lastBeat > 3000) beat();
+  }
 }, 1000);
+// вернулись в игру — время, пока она была свёрнута, не считается
+document.addEventListener('visibilitychange', () => { if (!document.hidden && locked() && !$('#boot')) beat(); });
 
 let firstVersion = null;
 async function checkVersion() {
@@ -4541,9 +4595,10 @@ async function boot() {
   setTimeout(loadSounds, 800);
   setTimeout(() => $('#boot').remove(), 450);
   if (init.welcomeBonus) toast(`Подарок от друга: +${fmt(init.welcomeBonus)} звёзд`);
-  api('heartbeat', { feed: FD.last }).catch(() => { });
+  if (locked() && S.welcomeWait) toast(`Друг дарит вам ${fmt(S.welcomeWait)} звёзд — придут через ${unlockMin} минут игры`);
+  beat();
   // «в сети» — только пока игра на экране: в свёрнутом Telegram не дёргаем сервер
-  setInterval(() => { if (!document.hidden) api('heartbeat', { feed: FD.last }).catch(() => { }); }, 15000);
+  setInterval(() => { if (!document.hidden) beat(); }, 15000);
   listen();
   loadBank();
   if (CASE_3D_ON) setTimeout(loadCase3D, 1500);
