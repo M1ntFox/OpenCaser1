@@ -126,11 +126,11 @@
       price: 1365,
       pool: [
         { name: 'Героический шлем', rarity: 'legendary', price: 48625, chance: 0.047, icon: './images/case_/item1.png' },
-        { name: 'Драгоценный значок', rarity: 'legendary', price: 14775, chance: 0.3798, icon: './images/case_/item2.png' },
+        { name: 'Перстень с самоцветом', rarity: 'legendary', price: 14775, chance: 0.3798, icon: './images/case_/item2.png' },
         { name: 'Шлем неко', rarity: 'epic', price: 5750, chance: 2.3675, icon: './images/case_/item3.png' },
         { name: 'Ионный сушильник', rarity: 'epic', price: 3850, chance: 3.3349, icon: './images/case_/item4.png' },
         { name: 'Безумная тыква', rarity: 'epic', price: 3500, chance: 6.1756, icon: './images/case_/item5.png' },
-        { name: 'Злой глаз', rarity: 'rare', price: 925, chance: 21.4182, icon: './images/case_/item6.png' },
+        { name: 'Милый букет', rarity: 'rare', price: 925, chance: 21.4182, icon: './images/case_/item6.png' },
         { name: 'Мармеладный зайчик', rarity: 'rare', price: 800, chance: 26.6246, icon: './images/case_/item7.png' },
         { name: 'Роскошный букет', rarity: 'common', price: 650, chance: 39.6524, icon: './images/case_/item8.png' }
       ]
@@ -884,6 +884,10 @@
     { id: 'nft1', emoji: '💎', name: 'Свой NFT', text: 'Сплавьте пять предметов в NFT', stat: 'nft', target: 1, frame: 'diamond' },
     { id: 'level20', emoji: '🚀', name: 'Двадцатый', text: 'Дойдите до 20 уровня', stat: 'level', target: 20, title: 'Ветеран' }
   ];
+  // Переименованные предметы: старое название → новое. Старые названия остались в рюкзаках, лотах и промокодах,
+  // поэтому строки отсюда не удалять. («Злой Глаз» с большой буквы — другой предмет.)
+  const RENAMED = { 'Драгоценный значок': 'Перстень с самоцветом', 'Злой глаз': 'Милый букет' };
+  const itemName = name => (Object.prototype.hasOwnProperty.call(RENAMED, name) ? RENAMED[name] : name);
   // Короткий код предмета по названию: коллекция игрока и имя картинки-карточки (images/cards)
   function itemCode(name) {
     let h = 2166136261;
@@ -892,7 +896,7 @@
   }
 
   return {
-    ACHIEVEMENTS, itemCode,
+    ACHIEVEMENTS, itemCode, RENAMED, itemName,
     casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES, RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS,
     XP, xpFor, xpToNext, xpStart, levelInfo, QUESTS, QUEST_REWARD, QUEST_BONUS_REWARD, questDay, questsFor, REACTIONS,
     DAILY_CASES, dailyCase, casePrice, marketBase, marketFee, CLAN, clanWeek, clanWeekEnd

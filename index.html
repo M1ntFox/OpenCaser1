@@ -1278,7 +1278,7 @@ button.rx:active{opacity:.7;}
 // ===================== Основа =====================
 const tg = (window.Telegram && window.Telegram.WebApp) || null;
 const { casesData, WALLPAPERS, MUSIC_KITS, dailyRewards, TON_PACKAGES, TON_BANK_TOTAL, LIMITS, XP, levelInfo, REACTIONS,
-  questDay, dailyCase, casePrice, marketBase, marketFee, CLAN, clanWeek, clanWeekEnd, ACHIEVEMENTS } = window.GAME_CATALOG;
+  questDay, dailyCase, casePrice, marketBase, marketFee, CLAN, clanWeek, clanWeekEnd, ACHIEVEMENTS, itemName } = window.GAME_CATALOG;
 // награда за следующего друга (растёт, но с потолком)
 const refNext = n => Math.min(LIMITS.REFERRAL_MAX_REWARD || Infinity, LIMITS.REFERRAL_BASE_REWARD + n * LIMITS.REFERRAL_STEP_REWARD);
 // Публичный ключ: им можно ТОЛЬКО читать публичные данные. Все изменения делает сервер /api/game.
@@ -1526,7 +1526,7 @@ async function refreshState() { try { await api('state'); } catch (e) { console.
 // ===================== Коллекция (видели ли предмет) =====================
 let seen = new Set();
 const seenKey = () => 'opencaser_bestiary_' + userId;
-function loadSeen() { try { seen = new Set(JSON.parse(localStorage.getItem(seenKey()) || '[]')); } catch (_) { seen = new Set(); } }
+function loadSeen() { try { seen = new Set(JSON.parse(localStorage.getItem(seenKey()) || '[]').map(itemName)); } catch (_) { seen = new Set(); } }
 function collect(items) {
   let changed = false;
   for (const it of items || []) {
@@ -2206,7 +2206,7 @@ const TOPS = {
     load: c => sb.from('users').select(c).neq('user_id', OWNER_ID).eq('wk', clanWeek(now())).gt('wk_price', 0).order('wk_price', { ascending: false }).limit(30),
     val: u => money(u.wk_price, false, true),
     pic: u => `<img class="dp" src="${esc(icon(u.wk_item && u.wk_item.icon))}" alt="">`,
-    sub: u => esc(u.wk_item && u.wk_item.name || '')
+    sub: u => esc(u.wk_item && itemName(u.wk_item.name) || '')
   },
   wins: {
     lead: 'Победы в битвах на картах и в кейс-баттлах за всё время.',

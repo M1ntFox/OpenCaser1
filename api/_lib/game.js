@@ -10,7 +10,7 @@ const {
   RAINBOW_COLORS, TON_BANK_TOTAL, LIMITS,
   XP, xpFor, levelInfo, xpStart, QUESTS, QUEST_REWARD, QUEST_BONUS_REWARD, questDay, questsFor, REACTIONS,
   casePrice, marketBase, marketFee, CLAN, clanWeek, clanWeekEnd,
-  ACHIEVEMENTS, itemCode
+  ACHIEVEMENTS, itemCode, RENAMED, itemName
 } = catalog;
 const STARS_PER_TON = 10000000;  // для опыта: 1 PON считается как 10 млн звёзд
 
@@ -37,6 +37,8 @@ for (const [caseKey, c] of Object.entries(casesData)) {
     if (item.rarity === 'legendary') LEGENDARY_POOL.push(ref);
   }
 }
+// старые названия ведут к тем же предметам
+for (const [old, name] of Object.entries(RENAMED)) ITEM_BY_NAME.set(old, ITEM_BY_NAME.get(name));
 const WALLPAPER_BY_ID = new Map(WALLPAPERS.map(w => [w.id, w]));
 const MUSIC_BY_ID = new Map(MUSIC_KITS.map(k => [k.id, k]));
 const FREE_MUSIC = MUSIC_KITS.filter(k => k.price === 0).map(k => k.id);
@@ -116,7 +118,7 @@ function generateNftId(existing) {
 function findBase(raw) {
   if (typeof raw.name !== 'string') return null;
   if (typeof raw.caseKey === 'string') {
-    const exact = ITEM_BY_KEY.get(`${raw.caseKey}::${raw.name}`);
+    const exact = ITEM_BY_KEY.get(`${raw.caseKey}::${itemName(raw.name)}`);
     if (exact) return exact;
   }
   return ITEM_BY_NAME.get(raw.name) || null;
@@ -240,7 +242,7 @@ function readState(row) {
     games: toInt(row.games),
     title: badgeId(row.title, 'title'),
     frame: badgeId(row.frame, 'frame'),
-    week: { w: typeof row.wk === 'string' ? row.wk : null, price: toInt(row.wk_price), item: row.wk_item || null }
+    week: { w: typeof row.wk === 'string' ? row.wk : null, price: toInt(row.wk_price), item: row.wk_item ? { ...row.wk_item, name: itemName(row.wk_item.name) } : null }
   };
 }
 
@@ -252,9 +254,13 @@ const badgeId = (id, kind) => (ACH_BY_ID.has(id) && ACH_BY_ID.get(id)[kind] ? id
 const CODE_LEN = itemCode('').length;
 // коды всех предметов каждого кейса — чтобы понять, собран ли он целиком
 const CASE_CODES = new Map(Object.entries(casesData).map(([k, v]) => [k, [...new Set(v.pool.map(i => itemCode(i.name)))]]));
+const RENAMED_CODES = new Map(Object.entries(RENAMED).map(([old, name]) => [itemCode(old), itemCode(name)]));
 const codesOf = str => {
   const out = new Set();
-  if (typeof str === 'string') for (let i = 0; i + CODE_LEN <= str.length; i += CODE_LEN) out.add(str.slice(i, i + CODE_LEN));
+  if (typeof str === 'string') for (let i = 0; i + CODE_LEN <= str.length; i += CODE_LEN) {
+    const code = str.slice(i, i + CODE_LEN);
+    out.add(RENAMED_CODES.get(code) || code);
+  }
   return out;
 };
 
@@ -333,7 +339,7 @@ const creditReferral = (ctx, refRow, name) => ctx.store.rpc('credit_referral', {
 });
 // что показываем в статистике, топе и ленте
 function dropOf(it) {
-  return { name: it.name, icon: it.icon, rarity: it.rarity, price: it.price, ...(it.currency === 'ton' ? { currency: 'ton' } : {}) };
+  return { name: itemName(it.name), icon: it.icon, rarity: it.rarity, price: it.price, ...(it.currency === 'ton' ? { currency: 'ton' } : {}) };
 }
 
 // Всё, что побывало в рюкзаке или на витрине, попадает в коллекцию
@@ -838,7 +844,7 @@ const actions = {
   },
 
   async fuse(ctx, params) {
-    const name = params.name;
+    const name = itemName(params.name);
     if (typeof name !== 'string') throw new GameError('bad_request', 'Не указан предмет');
     const res = await mutate(ctx, (st) => {
       const matching = st.inventory.filter(it => !it.isNft && !it.unknown && it.name === name);
@@ -1562,7 +1568,7 @@ const actions = {
     const offset = intIn(params.offset ?? 0, 0, 100000, 'offset');
     const q = cleanName(params.q).toLowerCase();
     // в базу уходят только названия из каталога, а не текст игрока
-    const names = q ? [...ITEM_BY_NAME.keys()].filter(n => n.toLowerCase().includes(q)) : null;
+    const names = q ? [...ITEM_BY_NAME].filter(([, ref]) => ref.item.name.toLowerCase().includes(q)).map(([n]) => n) : null;
     let list, mine;
     try {
       [list, mine] = await Promise.all([
@@ -1814,7 +1820,7 @@ async function takeGifts(ctx) {
     const list = await ctx.store.rpc('gifts_take', { p_user: ctx.userId });
     return (Array.isArray(list) ? list : []).slice(0, 20).map(g => ({
       from: cleanName(g && g.from) || 'Игрок',
-      item: g && g.item ? { name: String(g.item.name || ''), icon: String(g.item.icon || ''), rarity: String(g.item.rarity || ''), price: toInt(g.item.price), currency: g.item.currency === 'ton' ? 'ton' : 'stars' } : null
+      item: g && g.item ? { name: itemName(String(g.item.name || '')), icon: String(g.item.icon || ''), rarity: String(g.item.rarity || ''), price: toInt(g.item.price), currency: g.item.currency === 'ton' ? 'ton' : 'stars' } : null
     })).filter(g => g.item);
   } catch (e) {
     return [];  // подарков ещё нет (не запущен SQL) — не мешаем игре
@@ -1876,7 +1882,7 @@ function cbView(b) {
     createdAt: iso(b.created_at),
     ...(done ? {
       rolls: (Array.isArray(b.rolls) ? b.rolls : []).map(r => (Array.isArray(r) ? r : []).map(it => ({
-        name: String(it && it.name || ''), icon: String(it && it.icon || ''), rarity: String(it && it.rarity || ''), price: toInt(it && it.price)
+        name: itemName(String(it && it.name || '')), icon: String(it && it.icon || ''), rarity: String(it && it.rarity || ''), price: toInt(it && it.price)
       }))),
       totals: Array.isArray(b.totals) ? b.totals.map(n => toInt(n)) : [],
       winnerId: b.winner_id ? String(b.winner_id) : null,
