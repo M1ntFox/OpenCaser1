@@ -432,7 +432,8 @@ button.achb:active{transform:translateY(3px);box-shadow:none}
 .achn{text-align:center}
 .achn .big{font-size:76px;line-height:1.1;animation:bpop .5s cubic-bezier(.3,.8,.3,1.4)}
 .btn.share{width:100%;background:#2AABEE;color:#fff}
-.row2>.btn.share{grid-column:1/-1}
+.row2>.btn.big{grid-column:1/-1;min-height:54px;font-size:17px;flex-wrap:nowrap}
+.btn.share.sm svg{width:16px;height:16px}
 .btn.share svg{width:20px;height:20px;flex:none}
 
 /* --- обмен --- */
@@ -1862,6 +1863,8 @@ async function doOpen() {
   paintOpenBtn();
   showWin(items);
 }
+// кнопки под выигрышем: продажа — главная, «В рюкзак» и «Поделиться» — маленькие под ней
+const winBtns = (sellLabel, uid) => `<button class="btn pink wide big" data-act="winSell">${sellLabel}</button><button class="btn sm" data-act="winKeep">В рюкзак</button>${shareBtn(uid, true)}`;
 function showWin(items) {
   if (!items.length) return;
   lastWin = items.map(i => i.uid);
@@ -1878,7 +1881,7 @@ function showWin(items) {
       <div class="total"><span>Всего</span><span style="display:flex;gap:12px">${stars ? money(stars, false, true) : ''}${pon ? money(pon, true, true) : ''}</span></div>`;
   }
   const sellLabel = items.length === 1 ? `Продать за ${itemMoney(items[0], true)}` : 'Продать всё';
-  $('#winBtns').innerHTML = `<button class="btn" data-act="winSell">${sellLabel}</button><button class="btn pink" data-act="winKeep">В рюкзак</button>${shareBtn(items.reduce((a, b) => (b.price > a.price ? b : a)).uid)}`;
+  $('#winBtns').innerHTML = winBtns(sellLabel, items.reduce((a, b) => (b.price > a.price ? b : a)).uid);
   ({ legendary: sfx.jackpot, epic: sfx.win }[rar(best.rarity)] || sfx.item)();
   haptic('success');
   openLayer('sWin');
@@ -2091,7 +2094,7 @@ async function doFuse() {
   $('#winBody').innerHTML = `<div class="burst" style="--rc:${color(nft.nftColor)}"><img src="${esc(icon(nft.icon))}" alt=""></div>
     <span class="rl" style="--rc:${color(nft.nftColor)};color:#fff">${esc(nft.nftColorName || 'NFT')} · ${esc(nft.nftId || '')}</span>
     <h3>${esc(nft.name)}</h3><div class="big-price">${itemMoney(nft)}</div>`;
-  $('#winBtns').innerHTML = `<button class="btn" data-act="winSell">Продать</button><button class="btn pink" data-act="winKeep">В рюкзак</button>${shareBtn(d.nft.uid)}`;
+  $('#winBtns').innerHTML = winBtns('Продать', d.nft.uid);
   sfx.win(); haptic('success');
   openLayer('sWin');
   busy = false;
@@ -3595,7 +3598,7 @@ setInterval(() => {
 }, 700);
 
 // ===================== Поделиться дропом =====================
-const shareBtn = uid => `<button class="btn share" data-act="share" data-uid="${esc(uid)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.5L2.8 10.9c-.9.4-.9 1.2 0 1.5l4.6 1.5 1.8 5.6c.2.7.9.9 1.4.4l2.6-2.4 4.7 3.5c.7.5 1.4.2 1.6-.7l3-15.5c.2-1.1-.4-1.6-1-1.3z" fill="currentColor"/></svg>Поделиться</button>`;
+const shareBtn = (uid, small) => `<button class="btn share${small ? ' sm' : ''}" data-act="share" data-uid="${esc(uid)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.5L2.8 10.9c-.9.4-.9 1.2 0 1.5l4.6 1.5 1.8 5.6c.2.7.9.9 1.4.4l2.6-2.4 4.7 3.5c.7.5 1.4.2 1.6-.7l3-15.5c.2-1.1-.4-1.6-1-1.3z" fill="currentColor"/></svg>Поделиться</button>`;
 async function shareDrop(el) {
   const it = byUid(el.dataset.uid);
   if (!it || el.disabled) return;
