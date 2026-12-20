@@ -1379,6 +1379,8 @@ const itemMoney = (it, compact) => money(it.price, it.currency === 'ton', compac
 const caseImage = k => (k === 'rich' ? './images/case_/case_rich.png' : `./images/case_${k}/case_${k}.png`);
 const isTonCase = k => casesData[k] && casesData[k].currency === 'ton';
 const plural = (n, a, b, c) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? a : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20) ? b : c; };
+const isBot = id => String(id || '').startsWith('bot:');
+const avaOf = (id, name) => (isBot(id) ? '🤖' : initial(name));
 const initial = name => (Array.from(String(name || '?').trim())[0] || '?').toUpperCase();
 const hms = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return [s / 3600 | 0, (s % 3600) / 60 | 0, s % 60].map(x => String(x).padStart(2, '0')).join(':'); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -3082,7 +3084,7 @@ function openRow(b) {
 function liveRow(b) {
   const foe = b.creatorId === userId ? b.opponentName : b.creatorName;
   return `<div class="lrow brow mine">
-    <span class="ava">${esc(initial(foe))}</span>
+    <span class="ava">${esc(avaOf(b.creatorId === userId ? b.opponentId : b.creatorId, foe))}</span>
     <button class="nm" data-act="bResume" data-id="${esc(b.id)}" style="flex:1;text-align:left">Идёт игра<small>против ${esc(foe)}</small></button>
     <div class="bt">${money(b.bet, false, true)}<button class="btn sm pink" data-act="bResume" data-id="${esc(b.id)}">Вернуться</button></div>
   </div>`;
@@ -3159,6 +3161,7 @@ function applyRoom(v, instant = false) {
   const known = p => prev && prev.deck && Number.isInteger(prev.deck[p]);
   const fresh = instant ? [] : [...Array(10).keys()].filter(p => v.deck && Number.isInteger(v.deck[p]) && !known(p));
   const finishing = v.status === 'done' && !instant && !(prev && prev.status === 'done');
+  if (finishing) Q.at = 0;   // битва сыграна — задания перечитаются
   if (!fresh.length && !finishing) { renderRoom(); return; }
   renderRoom({ hide: fresh, noResult: finishing });
   const picked = new Set([...v.creatorPicks, ...v.opponentPicks]);
@@ -3227,7 +3230,7 @@ function renderRoom({ hide = [], noResult = false } = {}) {
     cards.push(cardHTML(pos, {
       value: v,
       cls: isFoe ? 'foe' : isMe ? 'sel' : BT.pending === pos ? 'wait' : done && v !== null ? 'dim' : '',
-      tag: isFoe ? initial(foeName) : isMe ? 'Я' : '',
+      tag: isFoe ? avaOf(foe.id, foeName) : isMe ? 'Я' : '',
       act: myTurn && !isFoe && !isMe && BT.pending === null ? 'bDraw' : ''
     }));
   }
@@ -3239,12 +3242,12 @@ function renderRoom({ hide = [], noResult = false } = {}) {
   const meNote = done && !noResult ? (r === 'win' ? 'Победа' : r === 'lose' ? 'Проигрыш' : 'Ничья')
     : open ? (creator ? 'Ждёте соперника' : 'Ещё не в игре') : myTurn ? `Ваш ход · ${count(me.picks)}` : `Карт: ${count(me.picks)}`;
   const side = (cls, ava, name, note, sum, id, sumId) =>
-    `<div class="bside ${cls}">${id ? `<button class="ava" data-act="user" data-id="${esc(id)}">${esc(ava)}</button>` : `<span class="ava">${esc(ava)}</span>`}<div class="nm">${esc(name)}<small>${esc(note)}</small></div><span class="sum" id="${sumId}">${sum}</span></div>`;
+    `<div class="bside ${cls}">${id && !isBot(id) ? `<button class="ava" data-act="user" data-id="${esc(id)}">${esc(ava)}</button>` : `<span class="ava">${esc(ava)}</span>`}<div class="nm">${esc(name)}<small>${esc(note)}</small></div><span class="sum" id="${sumId}">${sum}</span></div>`;
 
   let mid = '', foot = '';
   if (open && creator) {
-    mid = `<div class="bturn">Ждём соперника…<small>Как только кто-то зайдёт, игра начнётся — первым тянете вы.</small></div>`;
-    foot = `<div class="bacts"><button class="btn wide" data-act="bCancel" data-id="${esc(b.id)}">Закрыть комнату и вернуть ставку</button></div>`;
+    mid = `<div class="bturn">Ждём соперника…<small>Как только кто-то зайдёт, игра начнётся — первым тянете вы. Не хотите ждать — позовите бота.</small></div>`;
+    foot = `<div class="bacts"><button class="cta" data-act="bBot"${BT.busy ? ' disabled' : ''}>${BT.busy ? 'Зовём…' : '🤖 Позвать бота'}</button><button class="btn wide" data-act="bCancel" data-id="${esc(b.id)}">Закрыть комнату и вернуть ставку</button></div>`;
   } else if (open) {
     const poor = S.balance < b.bet;
     mid = `<div class="bturn">Комната ${esc(b.creatorName)}<small>Первым тянет создатель, потом вы — по очереди, пока у каждого не будет ${cardsWord(b.cards)}.</small></div>`;
@@ -3260,7 +3263,7 @@ function renderRoom({ hide = [], noResult = false } = {}) {
       <div class="bacts"><button class="cta" data-act="bNew">Создать комнату</button><button class="btn wide" data-act="back">К списку битв</button></div>`;
   }
   $('#bView').innerHTML =
-    side('foe' + (r === 'lose' ? ' is-win' : r === 'win' ? ' is-lose' : ''), open && creator ? '?' : initial(foeName), open && creator ? 'Соперник' : foeName, foeNote, shownSum(foe.picks), open && creator ? null : foe.id, 'sumFoe') +
+    side('foe' + (r === 'lose' ? ' is-win' : r === 'win' ? ' is-lose' : ''), open && creator ? '?' : avaOf(foe.id, foeName), open && creator ? 'Соперник' : foeName, foeNote, shownSum(foe.picks), open && creator ? null : foe.id, 'sumFoe') +
     mid +
     `<div class="table5${myTurn && BT.pending === null ? ' my' : ''}" id="bTable" style="margin-top:12px">${cards.join('')}</div>` +
     side('me' + (r === 'win' ? ' is-win' : r === 'lose' ? ' is-lose' : ''), initial(S.username), 'Вы', meNote, shownSum(me.picks), null, 'sumMe') +
@@ -3335,6 +3338,27 @@ async function joinBattle(id) {
     BT.busy = false;
     toast(e.message, 'error');
     if (e.code === 'battle_taken' || e.code === 'battle_not_found') { closeLayer('pBattle'); loadBattles(); return; }
+    renderRoom();
+  }
+}
+async function callBot() {
+  const b = BT.cur;
+  if (!b || b.status !== 'open' || BT.busy) return;
+  BT.busy = true;
+  renderRoom();
+  try {
+    const d = await api('battle_bot', { id: b.id });
+    BT.busy = false;
+    BT.myOpen.delete(b.id);
+    BT.open = BT.open.filter(x => x.id !== b.id);
+    BT.mine = [d.battle, ...BT.mine.filter(x => x.id !== b.id)];
+    sfx.chips(); haptic('success');
+    toast(`${d.battle.opponentName} за столом — ваш ход!`);
+    enterRoom(d.battle);
+  } catch (e) {
+    BT.busy = false;
+    if (e.code === 'battle_taken') { roomPoll(true); return; }   // живой соперник успел раньше — покажет опрос
+    toast(e.message, 'error');
     renderRoom();
   }
 }
@@ -3452,7 +3476,7 @@ setInterval(() => {
 // ===================== Уровень, задания дня =====================
 const Q = { data: null, at: 0, loading: false, busy: false, t: 0 };
 // после этих действий прогресс заданий мог измениться
-const QUEST_ACTS = new Set(['open_case', 'sell', 'sell_all', 'upgrade', 'claim_daily', 'showcase_set', 'react', 'gift', 'battle_draw', 'cbattle_join', 'cbattle_create']);
+const QUEST_ACTS = new Set(['open_case', 'sell', 'sell_all', 'upgrade', 'claim_daily', 'showcase_set', 'react', 'gift', 'battle_draw', 'cbattle_join', 'cbattle_create', 'cbattle_bots']);
 const QICON = { open5: '📦', open15: '📦', openbig: '💰', upgrade: '⬆️', sell: '💸', battle: '🃏', cbattle: '⚔️', react: '🔥', showcase: '🖼️', gift: '🎁' };
 function paintLevel() {
   const b = $('#lvB'), card = $('#qCard');
@@ -3891,11 +3915,11 @@ function renderCbRoom() {
   $('#cbTitle').textContent = own ? 'Ваш кейс-баттл' : 'Кейс-баттл';
   $('#cbRoom').innerHTML = `<div class="cbinfo">${casesStrip(b.cases, 'big')}<div class="cbcost"><span>Взнос</span>${money(b.cost, false, true)}</div></div>
     <div class="cbcols" style="--n:${b.players}">${slots.map(p => p
-      ? `<div class="cbcol"><div class="cbhead"><span class="ava">${esc(initial(p.name))}</span><b>${p.id === userId ? 'Вы' : esc(p.name)}</b></div>${b.cases.map(k => `<div class="cbcell"><img class="cs" src="${esc(caseImage(k))}" alt=""></div>`).join('')}</div>`
+      ? `<div class="cbcol"><div class="cbhead"><span class="ava">${esc(avaOf(p.id, p.name))}</span><b>${p.id === userId ? 'Вы' : esc(p.name)}</b></div>${b.cases.map(k => `<div class="cbcell"><img class="cs" src="${esc(caseImage(k))}" alt=""></div>`).join('')}</div>`
       : '<div class="cbcol wait"><div class="cbhead"><span class="ava">?</span><b>Ждём…</b></div></div>').join('')}</div>
-    <p class="bnote">${me ? `Когда соберутся ${playersAll(b.players)}, кейсы откроются сами. Можно выйти — бот напишет результат.`
+    <p class="bnote">${me ? `Когда соберутся ${playersAll(b.players)}, кейсы откроются сами. ${own ? 'Не хотите ждать — позовите ботов. ' : ''}Можно выйти — результат придёт сообщением в Telegram.`
       : `Взнос — ${fmt(b.cost)} звёзд. Кто вытащит дороже всех, забирает все предметы баттла. При ничьей каждый оставляет своё.`}</p>
-    ${own ? '<button class="btn wide" data-act="cbCancel">Закрыть баттл и вернуть взносы</button>'
+    ${own ? `<div class="bacts"><button class="cta" data-act="cbBots"${CB.busy ? ' disabled' : ''}>${CB.busy ? 'Зовём…' : b.players - b.slots.length > 1 ? '🤖 Позвать ботов' : '🤖 Позвать бота'}</button><button class="btn wide" data-act="cbCancel">Закрыть баттл и вернуть взносы</button></div>`
       : me ? '<button class="cta" disabled>Ждём игроков…</button>'
         : `<button class="cta" data-act="cbJoin"${CB.busy ? ' disabled' : ''}>${CB.busy ? 'Заходим…' : `Войти за ${esc(short(b.cost))} ★`}</button>`}`;
 }
@@ -3907,7 +3931,7 @@ function playCb(b, instant) {
   const n = b.slots.length, rounds = b.cases.length;
   $('#cbTitle').textContent = 'Кейс-баттл';
   $('#cbRoom').innerHTML = `<div class="cbinfo">${casesStrip(b.cases, 'big')}<div class="cbcost"><span>Банк</span><b id="cbBank">${money(instant ? cbBank(b) : 0, false, true)}</b></div></div>
-    <div class="cbcols" style="--n:${n}">${b.slots.map((p, i) => `<div class="cbcol"><div class="cbhead"><span class="ava">${esc(initial(p.name))}</span><b>${p.id === userId ? 'Вы' : esc(p.name)}</b><span class="cbsum" data-i="${i}">${esc(short(instant ? b.totals[i] : 0))}</span></div>
+    <div class="cbcols" style="--n:${n}">${b.slots.map((p, i) => `<div class="cbcol"><div class="cbhead"><span class="ava">${esc(avaOf(p.id, p.name))}</span><b>${p.id === userId ? 'Вы' : esc(p.name)}</b><span class="cbsum" data-i="${i}">${esc(short(instant ? b.totals[i] : 0))}</span></div>
       ${b.cases.map((k, r) => {
         const it = instant ? b.rolls[i][r] : null;
         return `<div class="cbcell${it ? ' r-' + rar(it.rarity) : ''}" data-i="${i}" data-r="${r}">${it ? cellItem(it) : `<img class="cs" src="${esc(caseImage(k))}" alt="">`}</div>`;
@@ -3978,6 +4002,26 @@ async function cbJoin() {
     toast(e.message, 'error');
     if (e.code === 'battle_taken' || e.code === 'battle_not_found') closeLayer('pCb');
     else if (CB.cur && CB.cur.id === b.id && CB.cur.status === 'open') renderCbRoom();
+  }
+}
+async function cbBots() {
+  const b = CB.cur;
+  if (!b || b.status !== 'open' || CB.busy) return;
+  CB.busy = true;
+  clearTimeout(cbTimer);
+  renderCbRoom();
+  try {
+    const d = await api('cbattle_bots', { id: b.id });
+    CB.busy = false;
+    CB.myOpen.delete(b.id);
+    CB.open = CB.open.filter(x => x.id !== b.id);
+    markShown(b.id);
+    sfx.chips();
+    if (CB.cur && CB.cur.id === b.id) playCb(d.battle, false);
+  } catch (e) {
+    CB.busy = false;
+    if (e.code !== 'battle_taken') toast(e.message, 'error');
+    if (CB.cur && CB.cur.id === b.id && CB.cur.status === 'open') { renderCbRoom(); cbPoll(); }
   }
 }
 async function cbCancel() {
@@ -4495,6 +4539,7 @@ const A = {
   cbShow: el => { const b = findCb(el.dataset.id); if (b) enterCb(b); },
   cbJoin: () => cbJoin(),
   cbCancel: () => cbCancel(),
+  cbBots: () => cbBots(),
   cbAgain: () => { closeLayer('pCb'); openNewCb(); },
   cbPl: el => { CB.nw.players = Number(el.dataset.p) || 2; renderNewCb(); },
   cbAdd: el => { if (CB.nw.cases.length < LIMITS.CB_MAX_CASES && casesData[el.dataset.k]) { CB.nw.cases.push(el.dataset.k); haptic('tap'); renderNewCb(); } },
@@ -4504,6 +4549,7 @@ const A = {
   bResume: el => resumeBattle(el.dataset.id),
   bShow: el => showResult(el.dataset.id),
   bCancel: el => cancelBattle(el.dataset.id),
+  bBot: () => callBot(),
   bJoin: el => joinBattle(el.dataset.id),
   bDraw: el => drawCard(Number(el.dataset.pos)),
   bBet: el => {

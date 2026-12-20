@@ -1249,6 +1249,7 @@ const actions = {
     try {
       await tickBattles(ctx, id);
       row = await ctx.store.getBattle(id);
+      if (row && String(row.creator_id) === ctx.userId) row = await botMove(ctx, row);
     } catch (e) {
       throw mapBattleError(e);
     }
@@ -1293,6 +1294,20 @@ const actions = {
     const battle = battleView(b, ctx);
     await notifyJoined(ctx, battle);
     return { battle, state: await freshState(ctx) };
+  },
+
+  // Никто не заходит — создатель зовёт бота, и игра начинается сразу
+  async battle_bot(ctx, params) {
+    const id = checkBattleId(params.id);
+    const [bot] = pickBots(1);
+    try {
+      const b = await ctx.store.rpc('battle_bot', {
+        p_battle_id: id, p_user_id: ctx.userId, p_bot_id: bot.id, p_bot_name: bot.name, p_first_sec: LIMITS.BATTLE_FIRST_TURN_SEC
+      });
+      return { battle: battleView(b, ctx) };
+    } catch (e) {
+      throw botError(mapBattleError(e));
+    }
   },
 
   async battle_draw(ctx, params) {
@@ -1512,6 +1527,21 @@ const actions = {
     const battle = cbView(b);
     if (battle.status === 'done') await notifyCaseBattle(ctx, battle);
     const res = await mutate(ctx, () => ({}));  // начислить награду за уровень, если опыт перевалил
+    return { battle, state: res.state, levelUp: res.levelUp };
+  },
+
+  // Свободные места занимают боты — кейсы открываются сразу
+  async cbattle_bots(ctx, params) {
+    const id = checkBattleId(params.id);
+    let b;
+    try {
+      b = await ctx.store.rpc('cbattle_bots', { p_id: id, p_user_id: ctx.userId, p_bots: pickBots(LIMITS.CB_MAX_PLAYERS - 1), p_max_inv: MAX_INVENTORY });
+    } catch (e) {
+      throw botError(mapFeatureError(e));
+    }
+    const battle = cbView(b);
+    await notifyCaseBattle(ctx, battle);
+    const res = await mutate(ctx, () => ({}));
     return { battle, state: res.state, levelUp: res.levelUp };
   },
 
@@ -1977,6 +2007,32 @@ function shuffledDeck() {
   return d;
 }
 
+// ----- Боты: садятся в комнату, когда их позвал создатель -----
+const BOT_NAMES = ['Гоша', 'Кеша', 'Жора', 'Тоша', 'Боря', 'Лёва', 'Сёма', 'Веня'];
+const isBot = id => String(id || '').startsWith('bot:');
+function pickBots(n) {
+  const left = BOT_NAMES.map((name, i) => ({ id: 'bot:' + (i + 1), name: 'Бот ' + name }));
+  return Array.from({ length: n }, () => left.splice(crypto.randomInt(0, left.length), 1)[0]);
+}
+// Ход бота: любая свободная карта (колода перемешана, и что где лежит, он не знает).
+// Ходит, когда игрок спрашивает, что в комнате; если никто не спросит — карту вытянет battle_tick.
+async function botMove(ctx, row) {
+  if (!row || row.status !== 'playing' || !isBot(row.turn_id)) return row;
+  const waited = LIMITS.BATTLE_TURN_SEC * 1000 - (Date.parse(row.turn_deadline) - ctx.now());
+  if (waited < LIMITS.BOT_THINK_MS) return row;
+  const taken = new Set([...numArray(row.creator_picks), ...numArray(row.opponent_picks)]);
+  const free = Array.from({ length: LIMITS.BATTLE_DECK }, (_, i) => i).filter(i => !taken.has(i));
+  try {
+    return await ctx.store.rpc('battle_draw', {
+      p_battle_id: Number(row.id), p_user_id: String(row.turn_id), p_pos: pick(free),
+      p_turn_sec: LIMITS.BATTLE_TURN_SEC, p_fee_pct: LIMITS.BATTLE_FEE_PCT
+    });
+  } catch (e) {
+    if (/not_your_turn|battle_not_playing|card_taken/.test(String(e && e.message))) return row;   // уже походил по соседнему запросу
+    throw e;
+  }
+}
+
 function checkBattleId(id) {
   const s = id === undefined || id === null ? '' : String(id);
   if (!/^\d{1,15}$/.test(s)) throw new GameError('bad_request', 'Неверная битва');
@@ -2030,6 +2086,7 @@ function battleView(b, ctx) {
   };
 }
 
+const botError = e => (e.code === 'not_ready' ? new GameError('not_ready', 'Боты скоро появятся', 503) : e);
 function mapBattleError(e) {
   if (e instanceof GameError) return e;
   const msg = String(e && e.message || '');
